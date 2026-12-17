@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Link } from 'react-router-dom'
 
 interface PermissionGuardProps {
-  module: keyof UserPermissions
+  module?: keyof UserPermissions
   children: ReactNode
 }
 
@@ -54,7 +54,7 @@ export function PermissionGuard({ module, children }: PermissionGuardProps) {
   }
 
   // Feature permission check
-  const hasAccess = isAdmin || permissions[module]
+  const hasAccess = !module || isAdmin || permissions[module]
   if (!hasAccess) {
     const moduleNames: Record<keyof UserPermissions, string> = {
       attendance: 'Presensi / Absensi',
@@ -73,7 +73,7 @@ export function PermissionGuard({ module, children }: PermissionGuardProps) {
               Akses Modul Dibatasi
             </h2>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Anda tidak memiliki izin untuk mengakses modul <strong>{moduleNames[module]}</strong>. Hubungi Administrator untuk meminta akses fitur ini.
+              Anda tidak memiliki izin untuk mengakses modul <strong>{module ? moduleNames[module] : ''}</strong>. Hubungi Administrator untuk meminta akses fitur ini.
             </p>
           </div>
           <Link to="/app" className="block">

@@ -40,3 +40,7 @@ dev-dist/
 
 # Browser profiles may contain live sessions — never commit
 .temp_browser_profile/
+
+# Agent tooling and generated PWA dev output — not app source
+.agents/
+dev-dist/

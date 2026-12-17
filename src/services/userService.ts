@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { supabase } from '@/lib/supabase'
+import { supabase, isSupabaseConfigured } from '@/lib/supabase'
 import type { Profile, UserRole, UserPermissions } from '@/types'
 import type { User } from '@supabase/supabase-js'
 
@@ -32,7 +32,7 @@ export async function ensureUserProfile(user: User): Promise<Profile> {
     'User'
 
   // 1. If online, ALWAYS fetch the latest permissions and role from Supabase first
-  if (typeof navigator !== 'undefined' && navigator.onLine) {
+  if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
     try {
       const { data: cloudProfile, error } = await (supabase.from('profiles') as any)
         .select('*')
@@ -95,7 +95,7 @@ export async function ensureUserProfile(user: User): Promise<Profile> {
 
   // Sync to Supabase profiles table if available
   try {
-    if (typeof navigator !== 'undefined' && navigator.onLine) {
+    if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
       await (supabase.from('profiles') as any).upsert({
         id: newProfile.id,
         email: newProfile.email,
@@ -120,7 +120,7 @@ export async function ensureUserProfile(user: User): Promise<Profile> {
 export async function getAllUsers(): Promise<Profile[]> {
   try {
     // First try fetching from Supabase if online
-    if (typeof navigator !== 'undefined' && navigator.onLine) {
+    if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
       const { data, error } = await (supabase.from('profiles') as any)
         .select('*')
         .order('created_at', { ascending: false })
@@ -182,7 +182,7 @@ export async function updateUserRole(userId: string, role: UserRole): Promise<Pr
   await db.profiles.put(updated)
 
   try {
-    if (typeof navigator !== 'undefined' && navigator.onLine) {
+    if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
       await (supabase.from('profiles') as any).update({
         role: updated.role,
         permissions: updated.permissions,
@@ -222,7 +222,7 @@ export async function updateUserPermissions(
   await db.profiles.put(updated)
 
   try {
-    if (typeof navigator !== 'undefined' && navigator.onLine) {
+    if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
       await (supabase.from('profiles') as any).update({
         permissions: updated.permissions,
         updated_at: updated.updated_at,
@@ -253,7 +253,7 @@ export async function toggleUserStatus(userId: string, isActive: boolean): Promi
   await db.profiles.put(updated)
 
   try {
-    if (typeof navigator !== 'undefined' && navigator.onLine) {
+    if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
       await (supabase.from('profiles') as any).update({
         is_active: updated.is_active,
         updated_at: updated.updated_at,

@@ -53,21 +53,64 @@ export function isReminderDue(reminderAt: string): boolean {
 
 const activeTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
+// setTimeout overflows above 2^31-1 ms (~24.8 days) and fires immediately.
+const MAX_TIMEOUT_MS = 2_147_483_647
+const FIRED_KEY = 'worksphere-reminders-fired'
+
+function firedKey(taskId: string, reminderAt: string): string {
+  return `${taskId}@${reminderAt}`
+}
+
+function loadFired(): Set<string> {
+  try {
+    const raw = localStorage.getItem(FIRED_KEY)
+    return new Set(raw ? (JSON.parse(raw) as string[]) : [])
+  } catch {
+    return new Set()
+  }
+}
+
+function markFired(key: string): void {
+  try {
+    const fired = loadFired()
+    fired.add(key)
+    // Keep the list bounded; oldest entries drop first.
+    localStorage.setItem(FIRED_KEY, JSON.stringify([...fired].slice(-200)))
+  } catch {
+    // Storage unavailable: in-memory timers still prevent repeats this session.
+  }
+}
+
 export function scheduleReminder(taskId: string, reminderAt: string, taskTitle: string): void {
   clearReminder(taskId)
 
-  const delay = new Date(reminderAt).getTime() - Date.now()
-  if (delay <= 0) {
+  const key = firedKey(taskId, reminderAt)
+  if (loadFired().has(key)) return
+
+  const fire = () => {
+    markFired(key)
     showNotification('Pengingat Tugas', { body: taskTitle })
+    activeTimers.delete(taskId)
+  }
+
+  const delay = new Date(reminderAt).getTime() - Date.now()
+  if (!Number.isFinite(delay)) return
+  if (delay <= 0) {
+    fire()
     return
   }
 
-  const timer = setTimeout(() => {
-    showNotification('Pengingat Tugas', { body: taskTitle })
-    activeTimers.delete(taskId)
-  }, delay)
-
-  activeTimers.set(taskId, timer)
+  // Re-arm in chunks so far-future reminders never overflow setTimeout.
+  const arm = (remaining: number) => {
+    const chunk = Math.min(remaining, MAX_TIMEOUT_MS)
+    const timer = setTimeout(() => {
+      const left = new Date(reminderAt).getTime() - Date.now()
+      if (left > 0) arm(left)
+      else fire()
+    }, chunk)
+    activeTimers.set(taskId, timer)
+  }
+  arm(delay)
 }
 
 export function clearReminder(taskId: string): void {

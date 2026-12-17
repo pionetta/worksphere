@@ -36,7 +36,10 @@ export function formatAmount(amount: number): string {
  * parseAmount("Rp1.500.000") // 1500000
  */
 export function parseAmount(value: string): number {
-  const cleaned = value.replace(/[^\d]/g, '')
+  // Indonesian format: dot = thousands, comma = decimal. Drop the decimal
+  // part so "1.500,50" is 1500, not 150050 (#42).
+  const integerPart = value.split(',')[0]
+  const cleaned = integerPart.replace(/[^\d]/g, '')
   const parsed = parseInt(cleaned, 10)
   return isNaN(parsed) ? 0 : parsed
 }

@@ -52,6 +52,8 @@ describe('currency utilities', () => {
 
     it('should ignore non-digit characters', () => {
       expect(parseAmount('100a.b000')).toBe(100000)
+      expect(parseAmount('1.500,50')).toBe(1500)
+      expect(parseAmount('Rp 2.750.000,00')).toBe(2750000)
     })
   })
 })

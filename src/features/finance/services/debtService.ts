@@ -1,3 +1,4 @@
+import { db } from '@/lib/db'
 import * as debtRepo from '@/features/finance/repositories/debtRepository'
 import {
   createDebtSchema,
@@ -266,6 +267,9 @@ export async function payDebt(
   incrementInstallment = true
 ): Promise<void> {
   const data = validate(payDebtSchema, { amount: paymentAmount, increment_installment: incrementInstallment })
+  // Read-modify-write inside one Dexie transaction (#39): concurrent
+  // payments in the same browser cannot overwrite each other.
+  return db.transaction('rw', db.debts, db.sync_queue, async () => {
   const debt = await debtRepo.getDebtById(id)
   if (!debt) throw new Error('Data utang/piutang tidak ditemukan.')
 
@@ -291,6 +295,7 @@ export async function payDebt(
     paid_amount: newPaidAmount,
     status: newStatus,
     ...(debt.is_installment && { installment_paid_count: newPaidCount }),
+  })
   })
 }
 
