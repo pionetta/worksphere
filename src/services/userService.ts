@@ -3,29 +3,28 @@ import { supabase } from '@/lib/supabase'
 import type { Profile, UserRole, UserPermissions } from '@/types'
 import type { User } from '@supabase/supabase-js'
 
-export const ADMIN_EMAILS = [
-  'rusdiaristiawan@gmail.com',
-  'admin@worksphere.local',
-]
-
 export const DEFAULT_PERMISSIONS: UserPermissions = {
   attendance: true,
   finance: true,
   todo: true,
 }
 
-export function isDefaultAdminEmail(email?: string | null): boolean {
-  if (!email) return false
-  return ADMIN_EMAILS.some(adminEmail => adminEmail.toLowerCase() === email.trim().toLowerCase())
+/**
+ * Role comes only from the profiles table (protected by RLS).
+ * Never derive it from email, user_metadata, or local storage:
+ * all of those are client-controlled and forgeable (issue #19).
+ */
+function sanitizeRole(value: unknown): UserRole {
+  return value === 'admin' ? 'admin' : 'user'
 }
 
 /**
  * Ensures user profile exists in Dexie (and Supabase if online).
- * Automatically assigns 'admin' role if the email is in the admin whitelist.
+ * New profiles always start as 'user'; only an existing admin can
+ * promote an account, enforced server-side by RLS + guard trigger.
  */
 export async function ensureUserProfile(user: User): Promise<Profile> {
-  const isAdmin = isDefaultAdminEmail(user.email)
-  const defaultRole: UserRole = isAdmin ? 'admin' : (user.user_metadata?.role as UserRole) || 'user'
+  const defaultRole: UserRole = 'user'
   const displayName =
     user.user_metadata?.full_name ||
     user.user_metadata?.username ||
@@ -41,10 +40,11 @@ export async function ensureUserProfile(user: User): Promise<Profile> {
         .maybeSingle()
 
       if (!error && cloudProfile) {
-        const syncedRole = isAdmin ? 'admin' : (cloudProfile.role as UserRole) || defaultRole
-        const syncedPermissions = isAdmin
-          ? { attendance: true, finance: true, todo: true }
-          : cloudProfile.permissions || { ...DEFAULT_PERMISSIONS }
+        const syncedRole = sanitizeRole(cloudProfile.role)
+        const syncedPermissions =
+          syncedRole === 'admin'
+            ? { attendance: true, finance: true, todo: true }
+            : cloudProfile.permissions || { ...DEFAULT_PERMISSIONS }
 
         const syncedProfile: Profile = {
           id: user.id,
@@ -68,15 +68,13 @@ export async function ensureUserProfile(user: User): Promise<Profile> {
   // 2. Fall back to local Dexie cache
   const existing = await db.profiles.get(user.id)
   if (existing) {
-    if (isAdmin && existing.role !== 'admin') {
-      const updated: Profile = {
-        ...existing,
-        role: 'admin',
-        permissions: { attendance: true, finance: true, todo: true },
-        updated_at: new Date().toISOString(),
-      }
-      await db.profiles.put(updated)
-      return updated
+    // The local cache is client-writable, so it must never grant
+    // admin on its own. Without a cloud profile confirming the
+    // role, fall back to plain user (issue #19).
+    if (existing.role !== 'user') {
+      const downgraded: Profile = { ...existing, role: 'user' }
+      await db.profiles.put(downgraded)
+      return downgraded
     }
     return existing
   }
@@ -87,9 +85,7 @@ export async function ensureUserProfile(user: User): Promise<Profile> {
     email: user.email || '',
     display_name: displayName,
     role: defaultRole,
-    permissions: isAdmin
-      ? { attendance: true, finance: true, todo: true }
-      : { ...DEFAULT_PERMISSIONS },
+    permissions: { ...DEFAULT_PERMISSIONS },
     is_active: true,
     created_at: user.created_at || new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -134,15 +130,16 @@ export async function getAllUsers(): Promise<Profile[]> {
       } else if (data && data.length > 0) {
         // Cache to Dexie
         for (const item of data) {
-          const isAdmin = isDefaultAdminEmail(item.email)
+          const itemRole = sanitizeRole(item.role)
           await db.profiles.put({
             id: item.id,
             email: item.email || '',
             display_name: item.display_name || item.email?.split('@')[0] || 'User',
-            role: isAdmin ? 'admin' : (item.role as UserRole) || 'user',
-            permissions: isAdmin
-              ? { attendance: true, finance: true, todo: true }
-              : item.permissions || { ...DEFAULT_PERMISSIONS },
+            role: itemRole,
+            permissions:
+              itemRole === 'admin'
+                ? { attendance: true, finance: true, todo: true }
+                : item.permissions || { ...DEFAULT_PERMISSIONS },
             is_active: item.is_active !== false,
             created_at: item.created_at || new Date().toISOString(),
             updated_at: item.updated_at || new Date().toISOString(),

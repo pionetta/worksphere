@@ -81,7 +81,8 @@ describe('Auth', () => {
         email: 'new@example.com',
         password: 'password123',
         options: {
-          data: { username: 'testuser', full_name: 'testuser', role: 'user' },
+          // Role must never travel in user_metadata (issue #19)
+          data: { username: 'testuser', full_name: 'testuser' },
           emailRedirectTo: expect.any(String),
         },
       })
