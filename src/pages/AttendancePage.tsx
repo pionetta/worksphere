@@ -59,13 +59,14 @@ export function AttendancePage() {
       }))
       await attendanceHook.saveBulk(entries)
       setPendingStatuses(new Map())
+      await weeklyHook.refresh()
       toast.success('Data absensi berhasil disimpan!')
     } catch {
       toast.error('Gagal menyimpan data absensi.')
     } finally {
       setSaving(false)
     }
-  }, [pendingStatuses, attendanceHook])
+  }, [pendingStatuses, attendanceHook, weeklyHook])
 
   const handleExportPdf = useCallback(async () => {
     setExportLoading(true)
@@ -132,14 +133,14 @@ export function AttendancePage() {
   return (
     <div className="max-w-5xl mx-auto space-y-4 sm:space-y-5 pb-32">
       {/* Tab Navigation: Segmented Pill Control */}
-      <div className="bg-slate-200/50 dark:bg-slate-800/50 p-1.5 rounded-2xl flex items-center justify-between gap-1 border border-white/60 dark:border-white/5 shadow-inner">
+      <div role="tablist" aria-label="Bagian absensi" className="bg-slate-200/50 dark:bg-slate-800/50 p-1.5 rounded-2xl flex items-center justify-between gap-1 border border-white/60 dark:border-white/5 shadow-inner">
         {tabs.map(t => (
           <button
             key={t.key}
             type="button"
             onClick={() => setTab(t.key)}
             className={cn(
-              'py-2 flex-1 text-center text-xs sm:text-sm transition-all cursor-pointer select-none',
+              'py-2 min-h-11 flex-1 text-center text-xs sm:text-sm transition-all cursor-pointer select-none',
               tab === t.key
                 ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 font-semibold shadow-sm rounded-xl'
                 : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 font-medium'

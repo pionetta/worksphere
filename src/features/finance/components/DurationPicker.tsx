@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Input } from '@/components/ui/Input'
 import { cn } from '@/lib/utils'
+import { toISODate } from '@/utils/date'
 
 export type TimeUnit = 'days' | 'weeks' | 'months'
 
@@ -32,13 +33,13 @@ export function DurationPicker({
     } else if (unit === 'months') {
       d.setMonth(d.getMonth() + num)
     }
-    onChangeDeadline(d.toISOString().split('T')[0])
+    onChangeDeadline(toISODate(d))
   }
 
   const applyPresetMonths = (months: number) => {
     const d = new Date()
     d.setMonth(d.getMonth() + months)
-    onChangeDeadline(d.toISOString().split('T')[0])
+    onChangeDeadline(toISODate(d))
   }
 
   const handleCustomValueChange = (val: string) => {

@@ -159,3 +159,12 @@ export function safeParseDate(date: string | Date | null | undefined): Date | nu
 export function toISODate(date: Date): string {
   return format(date, 'yyyy-MM-dd')
 }
+
+/**
+ * Tanggal lokal hari ini (YYYY-MM-DD).
+ * Jangan pakai new Date().toISOString().split('T')[0]: itu tanggal UTC,
+ * sehingga pukul 00.00-07.59 WITA hasilnya masih tanggal kemarin.
+ */
+export function todayLocalISO(now: Date = new Date()): string {
+  return toISODate(now)
+}

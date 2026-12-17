@@ -29,6 +29,7 @@ import {
   Check,
 } from 'lucide-react'
 import type { WalletWithBalance, Category, Transaction } from '@/types'
+import { todayLocalISO } from '@/utils/date'
 
 interface TransactionFormProps {
   wallets: WalletWithBalance[]
@@ -100,7 +101,7 @@ export function TransactionForm({
   const [amount, setAmount] = useState(initialData ? String(initialData.amount) : '')
   const [categoryId, setCategoryId] = useState<string>(initialData?.category_id || '')
   const [date, setDate] = useState(
-    () => initialData?.transaction_date || new Date().toISOString().split('T')[0]
+    () => initialData?.transaction_date || todayLocalISO()
   )
   const [note, setNote] = useState(initialData?.note || '')
   const [loading, setLoading] = useState(false)

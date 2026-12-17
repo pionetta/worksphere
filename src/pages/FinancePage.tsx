@@ -68,8 +68,6 @@ import {
   X,
   ChevronDown,
   ChevronUp,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatCurrency } from '@/utils/currency'
@@ -92,6 +90,9 @@ type Tab =
 
 const SUB_TABS: { id: Tab; label: string }[] = [
   { id: 'summary', label: 'Ringkasan' },
+  { id: 'wallets', label: 'Dompet' },
+  { id: 'transactions', label: 'Transaksi' },
+  { id: 'categories', label: 'Kategori' },
   { id: 'recurring', label: 'Rutin' },
   { id: 'budgets', label: 'Anggaran' },
   { id: 'savings', label: 'Tabungan' },
@@ -112,53 +113,21 @@ export function FinancePage() {
     }
   }, [tab, activeTabIndex])
 
-  const handlePrevTab = () => {
-    setActiveTabIndex(prev => {
-      const nextIndex = prev > 0 ? prev - 1 : SUB_TABS.length - 1
-      setTab(SUB_TABS[nextIndex].id)
-      return nextIndex
-    })
-  }
-
-  const handleNextTab = () => {
-    setActiveTabIndex(prev => {
-      const nextIndex = prev < SUB_TABS.length - 1 ? prev + 1 : 0
-      setTab(SUB_TABS[nextIndex].id)
-      return nextIndex
-    })
-  }
-
   const handleSelectTab = (index: number) => {
     setActiveTabIndex(index)
     setTab(SUB_TABS[index].id)
   }
 
-  // Touch swipe gesture handlers for horizontal tab switching
-  const [touchStartX, setTouchStartX] = useState<number | null>(null)
-  const [touchStartY, setTouchStartY] = useState<number | null>(null)
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStartX(e.touches[0].clientX)
-    setTouchStartY(e.touches[0].clientY)
-  }
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX === null || touchStartY === null) return
-    const touchEndX = e.changedTouches[0].clientX
-    const touchEndY = e.changedTouches[0].clientY
-    const diffX = touchStartX - touchEndX
-    const diffY = touchStartY - touchEndY
-
-    // Only trigger swipe if horizontal movement is dominant and > 50px
-    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
-      if (diffX > 0) {
-        handleNextTab()
-      } else {
-        handlePrevTab()
-      }
-    }
-    setTouchStartX(null)
-    setTouchStartY(null)
+  const handleTabKeyDown = (e: React.KeyboardEvent, index: number) => {
+    let next: number | null = null
+    if (e.key === 'ArrowRight') next = (index + 1) % SUB_TABS.length
+    else if (e.key === 'ArrowLeft') next = (index - 1 + SUB_TABS.length) % SUB_TABS.length
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = SUB_TABS.length - 1
+    if (next === null) return
+    e.preventDefault()
+    handleSelectTab(next)
+    document.getElementById(`finance-tab-${SUB_TABS[next].id}`)?.focus()
   }
 
   const now = new Date()
@@ -209,6 +178,21 @@ export function FinancePage() {
     }
     init()
   }, [userId, refreshCategories])
+
+  // Kategori dan ringkasan tidak boleh basi setelah sync dari perangkat lain.
+  useEffect(() => {
+    const onSynced = () => {
+      refreshCategories()
+    }
+    window.addEventListener('worksphere-data-synced', onSynced)
+    return () => window.removeEventListener('worksphere-data-synced', onSynced)
+  }, [refreshCategories])
+
+  // Perubahan transaksi/dompet lokal langsung menyegarkan ringkasan.
+  const summaryRefresh = summaryHook.refresh
+  useEffect(() => {
+    summaryRefresh()
+  }, [transactionsHook.transactions, walletsHook.wallets, summaryRefresh])
 
   const categoryMap = useMemo(() => {
     const map: Record<string, string> = {}
@@ -595,100 +579,45 @@ export function FinancePage() {
             Keuangan
           </h1>
           <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
-            Ringkasan finansial dan arus kas Anda
+            {SUB_TABS.find(t => t.id === tab)?.label ?? 'Ringkasan'} — ringkasan finansial dan arus kas Anda
           </p>
         </div>
       </div>
 
-      {/* ─── Carousel Pager Navigasi Tunggal & Swipe Container ─── */}
+      {/* ─── Bilah Tab Keuangan ─── */}
       <div
-        className="flex flex-col items-center justify-center w-full px-1 my-3 touch-pan-y"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        role="tablist"
+        aria-label="Bagian keuangan"
+        className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 touch-pan-x"
       >
-        {/* Baris Kapsul Utama Penuh */}
-        <div className="w-full flex items-center justify-between px-4 py-2.5 bg-white/80 dark:bg-slate-800/80 rounded-2xl border border-slate-200/70 dark:border-white/10 shadow-sm">
-          <button
-            type="button"
-            onClick={handlePrevTab}
-            className="p-1.5 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all cursor-pointer"
-            title="Tab sebelumnya"
-            aria-label="Tab sebelumnya"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-
-          <span
-            key={SUB_TABS[activeTabIndex]?.id || tab}
-            className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-wide text-center flex-1 select-none animate-fade-in"
-          >
-            {SUB_TABS[activeTabIndex]?.label || 'Ringkasan'}
-          </span>
-
-          <button
-            type="button"
-            onClick={handleNextTab}
-            className="p-1.5 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all cursor-pointer"
-            title="Tab berikutnya"
-            aria-label="Tab berikutnya"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Accessible fallback buttons for test compatibility and screen readers */}
-        <div className="sr-only">
-          {SUB_TABS.map((t, idx) => (
-            <button key={t.id} type="button" onClick={() => handleSelectTab(idx)}>
+        {SUB_TABS.map((t, idx) => {
+          const selected = tab === t.id
+          return (
+            <button
+              key={t.id}
+              id={`finance-tab-${t.id}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={`finance-panel-${t.id}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => handleSelectTab(idx)}
+              onKeyDown={e => handleTabKeyDown(e, idx)}
+              className={`shrink-0 min-h-11 px-4 py-2.5 rounded-2xl text-sm font-bold border transition-all cursor-pointer ${
+                selected
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/25'
+                  : 'bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200/70 dark:border-white/10 hover:text-indigo-600'
+              }`}
+            >
               {t.label}
             </button>
-          ))}
-          <button type="button" onClick={() => setTab('wallets')}>
-            Dompet
-          </button>
-          <button type="button" onClick={() => setTab('transactions')}>
-            Transaksi
-          </button>
-          <button type="button" onClick={() => setTab('categories')}>
-            Kategori
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingTransaction(null)
-              setTransactionType('expense')
-              setShowTransactionForm(true)
-            }}
-          >
-            Catat Transaksi
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedTransferSourceId(null)
-              setShowTransferForm(true)
-            }}
-          >
-            Transfer Dana
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingWalletId(null)
-              setShowWalletForm(true)
-            }}
-          >
-            Tambah Dompet
-          </button>
-          <button type="button" onClick={() => setShowCategoryModal(true)}>
-            Kelola Kategori
-          </button>
-        </div>
+          )
+        })}
       </div>
 
       {/* Summary Tab (Halaman Utama Keuangan) */}
       {tab === 'summary' && (
-        <div className="space-y-4 sm:space-y-5 animate-fade-in-up">
+        <div role="tabpanel" id="finance-panel-summary" aria-labelledby="finance-tab-summary" className="space-y-4 sm:space-y-5 animate-fade-in-up">
           {/* Card Total Saldo Bersih & Period Selector with Swipeable Wallet Cards */}
           <FinanceSummary
             totalBalance={summaryHook.summary.totalBalance}
@@ -1207,7 +1136,7 @@ export function FinancePage() {
 
       {/* ─── Recurring Tab (Transaksi Rutin & Tagihan) ─── */}
       {tab === 'recurring' && (
-        <div className="space-y-4 animate-fade-in-up">
+        <div role="tabpanel" id="finance-panel-recurring" aria-labelledby="finance-tab-recurring" className="space-y-4 animate-fade-in-up">
           <div className="flex items-center justify-between p-3.5 sm:p-4 rounded-3xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 shadow-lg shadow-indigo-500/5 transition-colors">
             <div>
               <h3 className="text-sm sm:text-base font-bold text-[#1E1B4B] dark:text-slate-100">
@@ -1299,7 +1228,7 @@ export function FinancePage() {
 
       {/* Wallets Tab (Halaman Semua Dompet) */}
       {tab === 'wallets' && (
-        <div className="space-y-4 animate-fade-in-up">
+        <div role="tabpanel" id="finance-panel-wallets" aria-labelledby="finance-tab-wallets" className="space-y-4 animate-fade-in-up">
           {/* Tombol Navigasi Kembali ke Halaman Utama Keuangan */}
           <div className="flex items-center justify-between p-3.5 rounded-3xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 shadow-lg shadow-indigo-500/5 transition-colors">
             <button
@@ -1403,7 +1332,7 @@ export function FinancePage() {
 
       {/* Transactions Tab (Halaman Semua Transaksi) */}
       {tab === 'transactions' && (
-        <div className="space-y-3.5 animate-fade-in-up">
+        <div role="tabpanel" id="finance-panel-transactions" aria-labelledby="finance-tab-transactions" className="space-y-3.5 animate-fade-in-up">
           {/* Tombol Navigasi Kembali ke Halaman Utama Keuangan */}
           <div className="flex items-center justify-between p-3.5 rounded-3xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 shadow-lg shadow-indigo-500/5 transition-colors">
             <button
@@ -1543,7 +1472,7 @@ export function FinancePage() {
 
       {/* Categories Tab */}
       {tab === 'categories' && (
-        <div className="rounded-3xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 shadow-lg shadow-indigo-500/5 p-4 sm:p-5 shadow-xs transition-colors">
+        <div role="tabpanel" id="finance-panel-categories" aria-labelledby="finance-tab-categories" className="rounded-3xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 shadow-lg shadow-indigo-500/5 p-4 sm:p-5 shadow-xs transition-colors">
           <CategoryList
             categories={categories}
             loading={categoriesLoading}
@@ -1588,7 +1517,7 @@ export function FinancePage() {
 
           {/* Budgets Tab */}
           {tab === 'budgets' && (
-            <div className="space-y-4">
+            <div role="tabpanel" id="finance-panel-budgets" aria-labelledby="finance-tab-budgets" className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/5">
                 <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   Total Anggaran:{' '}
@@ -1662,7 +1591,7 @@ export function FinancePage() {
 
           {/* Savings Tab */}
           {tab === 'savings' && (
-            <div className="space-y-4">
+            <div role="tabpanel" id="finance-panel-savings" aria-labelledby="finance-tab-savings" className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/5">
                 <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   Total Terkumpul:{' '}
@@ -1738,7 +1667,7 @@ export function FinancePage() {
 
       {/* Debts Tab */}
       {tab === 'debts' && (
-        <div className="space-y-4">
+        <div role="tabpanel" id="finance-panel-debts" aria-labelledby="finance-tab-debts" className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
               Utang & Piutang

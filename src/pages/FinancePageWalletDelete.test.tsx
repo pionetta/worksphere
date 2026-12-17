@@ -128,7 +128,7 @@ describe('FinancePage Wallet Delete Confirmation', () => {
   it('should show wallet delete button on wallet card', async () => {
     renderFinancePage()
 
-    const walletsTab = screen.getByRole('button', { name: 'Dompet' })
+    const walletsTab = screen.getByRole('tab', { name: 'Dompet' })
     await userEvent.click(walletsTab)
 
     await waitFor(() => {
@@ -141,7 +141,7 @@ describe('FinancePage Wallet Delete Confirmation', () => {
   it('should show confirmation dialog when deactivate button is clicked', async () => {
     renderFinancePage()
 
-    const walletsTab = screen.getByRole('button', { name: 'Dompet' })
+    const walletsTab = screen.getByRole('tab', { name: 'Dompet' })
     await userEvent.click(walletsTab)
 
     await waitFor(() => {
@@ -160,7 +160,7 @@ describe('FinancePage Wallet Delete Confirmation', () => {
   it('should close dialog and not deactivate when cancel is clicked', async () => {
     renderFinancePage()
 
-    const walletsTab = screen.getByRole('button', { name: 'Dompet' })
+    const walletsTab = screen.getByRole('tab', { name: 'Dompet' })
     await userEvent.click(walletsTab)
 
     await waitFor(() => {
@@ -187,7 +187,7 @@ describe('FinancePage Wallet Delete Confirmation', () => {
   it('should call deactivateWallet when confirm is clicked', async () => {
     renderFinancePage()
 
-    const walletsTab = screen.getByRole('button', { name: 'Dompet' })
+    const walletsTab = screen.getByRole('tab', { name: 'Dompet' })
     await userEvent.click(walletsTab)
 
     await waitFor(() => {
@@ -212,7 +212,7 @@ describe('FinancePage Wallet Delete Confirmation', () => {
   it('should close dialog when Escape key is pressed', async () => {
     renderFinancePage()
 
-    const walletsTab = screen.getByRole('button', { name: 'Dompet' })
+    const walletsTab = screen.getByRole('tab', { name: 'Dompet' })
     await userEvent.click(walletsTab)
 
     await waitFor(() => {

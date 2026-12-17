@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { useTheme } from '@/hooks/useTheme'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
@@ -70,11 +70,32 @@ function LoadingScreen() {
   )
 }
 
+function NotFoundPage() {
+  return (
+    <main className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
+      <p className="text-5xl font-black text-indigo-600">404</p>
+      <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Halaman tidak ditemukan</h1>
+      <p className="text-sm text-slate-600 dark:text-slate-400">
+        Alamat yang Anda buka tidak ada atau sudah dipindahkan. Periksa kembali tautannya.
+      </p>
+      <Link
+        to="/"
+        className="inline-flex min-h-11 items-center justify-center px-5 py-2.5 rounded-2xl bg-indigo-600 text-white text-sm font-bold"
+      >
+        Kembali ke Beranda
+      </Link>
+    </main>
+  )
+}
+
 export function AppRoutes() {
   const { isAuthenticated, loading } = useAuth()
   const { theme, setTheme } = useTheme()
+  const location = useLocation()
 
-  if (loading) {
+  // Landing publik tidak perlu menunggu sesi: tampilkan segera, tombolnya
+  // menyesuaikan setelah status auth diketahui.
+  if (loading && location.pathname.startsWith('/app')) {
     return <LoadingScreen />
   }
 
@@ -95,7 +116,13 @@ export function AppRoutes() {
       {/* Public Routes */}
       <Route
         path="/login"
-        element={isAuthenticated ? <Navigate to="/app" replace /> : <LoginPage />}
+        element={
+          isAuthenticated && !location.search.includes('reset=true') && !location.hash.includes('type=recovery') ? (
+            <Navigate to="/app" replace />
+          ) : (
+            <LoginPage />
+          )
+        }
       />
 
       {/* Protected Routes with App Shell */}
@@ -167,8 +194,8 @@ export function AppRoutes() {
         />
       </Route>
 
-      {/* Default fallback redirect to Landing Page */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="/app/*" element={<NotFoundPage />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }

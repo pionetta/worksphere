@@ -34,6 +34,14 @@ export function useWeeklyAttendance(userId: string | null, members: Member[]) {
     refresh()
   }, [refresh])
 
+  useEffect(() => {
+    const onSynced = () => {
+      refresh()
+    }
+    window.addEventListener('worksphere-data-synced', onSynced)
+    return () => window.removeEventListener('worksphere-data-synced', onSynced)
+  }, [refresh])
+
   const recap: WeeklyRecap = calculateWeeklyRecap(members, attendance, currentDate)
 
   const goNext = useCallback(() => {
