@@ -2,6 +2,7 @@ import * as walletRepo from '@/features/finance/repositories/walletRepository'
 import * as transactionRepo from '@/features/finance/repositories/transactionRepository'
 import { createWalletSchema, updateWalletSchema } from '@/features/finance/schemas/walletSchema'
 import { validate } from '@/lib/validation'
+import { db } from '@/lib/db'
 import type { Wallet, WalletWithBalance } from '@/types'
 
 export async function getWalletsWithBalance(userId: string): Promise<WalletWithBalance[]> {
@@ -62,6 +63,18 @@ export async function updateWallet(
   id: string,
   data: Partial<Pick<Wallet, 'name' | 'type' | 'initial_balance' | 'note' | 'is_active'>>
 ): Promise<void> {
+  // #31 atomic balance edit: reading the computed balance, writing the
+  // adjustment transaction, and updating initial_balance happen in one
+  // Dexie transaction, so a failure cannot leave a stray adjustment.
+  return db.transaction('rw', db.wallets, db.transactions, db.sync_queue, async () => {
+    await updateWalletInner(id, data)
+  })
+}
+
+async function updateWalletInner(
+  id: string,
+  data: Partial<Pick<Wallet, 'name' | 'type' | 'initial_balance' | 'note' | 'is_active'>>
+): Promise<void> {
   const parsed = validate(updateWalletSchema, {
     name: data.name,
     type: data.type,
@@ -118,11 +131,12 @@ export async function removeWallet(id: string): Promise<void> {
   if (!wallet) return
 
   const transactions = await transactionRepo.listTransactionsByWallet(id)
-  const hasNonTransfer = transactions.some(
-    t => t.type !== 'transfer_in' && t.type !== 'transfer_out'
-  )
-  if (hasNonTransfer) {
-    throw new Error('Dompet memiliki riwayat transaksi dan tidak dapat dihapus.')
+  if (transactions.length > 0) {
+    // #30: deleting a wallet that only has transfer legs would orphan the
+    // counterpart legs in the other wallet and corrupt its balance.
+    throw new Error(
+      'Dompet memiliki riwayat transaksi (termasuk transfer) dan tidak dapat dihapus. Nonaktifkan saja.'
+    )
   }
 
   return walletRepo.deleteWallet(id)

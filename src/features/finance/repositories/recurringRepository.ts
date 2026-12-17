@@ -39,9 +39,11 @@ export async function createRecurring(
     updated_at: timestamp,
   }
 
-  await db.recurring_transactions.add(record)
+  await db.transaction('rw', db.recurring_transactions, db.sync_queue, async () => {
+    await db.recurring_transactions.add(record)
 
-  await queueCreate(data.user_id, 'recurring_transaction', id, record as any)
+    await queueCreate(data.user_id, 'recurring_transaction', id, record as any)
+  })
   return id
 }
 
@@ -54,15 +56,19 @@ export async function updateRecurring(
 
   const timestamp = now()
   const updated = { ...existing, ...data, updated_at: timestamp }
-  await db.recurring_transactions.update(id, { ...data, updated_at: timestamp })
+  await db.transaction('rw', db.recurring_transactions, db.sync_queue, async () => {
+    await db.recurring_transactions.update(id, { ...data, updated_at: timestamp })
 
-  await queueUpdate(existing.user_id, 'recurring_transaction', id, updated as any)
+    await queueUpdate(existing.user_id, 'recurring_transaction', id, updated as any)
+  })
 }
 
 export async function deleteRecurring(id: string): Promise<void> {
   const existing = await db.recurring_transactions.get(id)
   if (!existing) return
 
-  await db.recurring_transactions.delete(id)
-  await queueDelete(existing.user_id, 'recurring_transaction', id)
+  await db.transaction('rw', db.recurring_transactions, db.sync_queue, async () => {
+    await db.recurring_transactions.delete(id)
+    await queueDelete(existing.user_id, 'recurring_transaction', id)
+  })
 }

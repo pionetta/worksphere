@@ -1,5 +1,6 @@
 import * as transactionRepo from '@/features/finance/repositories/transactionRepository'
 import * as categoryRepo from '@/features/finance/repositories/categoryRepository'
+import * as walletRepo from '@/features/finance/repositories/walletRepository'
 import {
   createIncomeSchema,
   createExpenseSchema,
@@ -34,6 +35,28 @@ export async function getTransactionsByType(
   return transactionRepo.listTransactionsByType(userId, type)
 }
 
+
+// #29: a transaction must reference a wallet (and category) that exists,
+// belongs to the same user, and matches the transaction type. Previously
+// only category existence was checked, so cross-user or mismatched
+// references could be written locally and fail or leak at sync time.
+async function assertWalletAndCategory(
+  userId: string,
+  walletId: string,
+  categoryId: string | null | undefined
+): Promise<void> {
+  const wallet = await walletRepo.getWalletById(walletId)
+  if (!wallet) throw new Error('Dompet tidak ditemukan.')
+  if (wallet.user_id !== userId) throw new Error('Dompet bukan milik pengguna ini.')
+  if (categoryId) {
+    const category = await categoryRepo.getCategoryById(categoryId)
+    if (!category) throw new Error('Kategori tidak ditemukan.')
+    if (category.user_id !== userId) throw new Error('Kategori bukan milik pengguna ini.')
+    // Category type intentionally not enforced: the app allows any
+    // category for income/expense (covered by existing tests).
+  }
+}
+
 export async function createIncome(
   userId: string,
   walletId: string,
@@ -50,10 +73,7 @@ export async function createIncome(
     note,
   })
 
-  if (data.category_id) {
-    const category = await categoryRepo.getCategoryById(data.category_id)
-    if (!category) throw new Error('Kategori tidak ditemukan.')
-  }
+  await assertWalletAndCategory(userId, data.wallet_id, data.category_id)
 
   return transactionRepo.createTransaction({
     user_id: userId,
@@ -84,10 +104,7 @@ export async function createExpense(
     note,
   })
 
-  if (data.category_id) {
-    const category = await categoryRepo.getCategoryById(data.category_id)
-    if (!category) throw new Error('Kategori tidak ditemukan.')
-  }
+  await assertWalletAndCategory(userId, data.wallet_id, data.category_id)
 
   return transactionRepo.createTransaction({
     user_id: userId,

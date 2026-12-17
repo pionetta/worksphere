@@ -27,22 +27,24 @@ export async function createMember(
 ): Promise<string> {
   const id = crypto.randomUUID()
   const timestamp = now()
-  await db.members.add({
-    ...data,
-    id,
-    created_at: timestamp,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.members, db.sync_queue, async () => {
+    await db.members.add({
+      ...data,
+      id,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueCreate(data.user_id, 'member', id, {
-    id,
-    user_id: data.user_id,
-    name: data.name,
-    note: data.note,
-    is_active: data.is_active,
-    created_at: timestamp,
-    updated_at: timestamp,
+    // Queue sync
+    await queueCreate(data.user_id, 'member', id, {
+      id,
+      user_id: data.user_id,
+      name: data.name,
+      note: data.note,
+      is_active: data.is_active,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
   })
 
   return id
@@ -56,13 +58,15 @@ export async function updateMember(
   if (!member) return
 
   const timestamp = now()
-  await db.members.update(id, { ...data, updated_at: timestamp })
+  await db.transaction('rw', db.members, db.sync_queue, async () => {
+    await db.members.update(id, { ...data, updated_at: timestamp })
 
-  // Queue sync
-  await queueUpdate(member.user_id, 'member', id, {
-    ...member,
-    ...data,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(member.user_id, 'member', id, {
+      ...member,
+      ...data,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -70,8 +74,10 @@ export async function deleteMember(id: string): Promise<void> {
   const member = await db.members.get(id)
   if (!member) return
 
-  await db.members.delete(id)
+  await db.transaction('rw', db.members, db.sync_queue, async () => {
+    await db.members.delete(id)
 
-  // Queue sync
-  await queueDelete(member.user_id, 'member', id)
+    // Queue sync
+    await queueDelete(member.user_id, 'member', id)
+  })
 }

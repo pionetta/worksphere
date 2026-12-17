@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { sanitizeSyncPayload } from './payloadColumns'
 import type { Database } from '@/types'
 
 // ─── Entity to Supabase table mapping ─────────────────────────────────────────
@@ -98,7 +99,10 @@ export function sortByDependency(items: SyncQueueItem[]): SyncQueueItem[] {
     // Entities not in the list get a high index (processed last)
     const aPriority = aIndex === -1 ? DEPENDENCY_ORDER.length : aIndex
     const bPriority = bIndex === -1 ? DEPENDENCY_ORDER.length : bIndex
-    return aPriority - bPriority
+    if (aPriority !== bPriority) return aPriority - bPriority
+    // Same dependency level: strictly chronological, so an older create or
+    // update can never land after a newer delete for the same entity (#22).
+    return a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0
   })
 }
 
@@ -138,6 +142,15 @@ export async function getPendingCount(userId: string): Promise<number> {
   return db.sync_queue
     .where('status')
     .equals('pending')
+    .and(item => item.user_id === userId)
+    .count()
+}
+
+export async function getFailedCount(userId: string): Promise<number> {
+  const { db } = await import('@/lib/db')
+  return db.sync_queue
+    .where('status')
+    .equals('failed')
     .and(item => item.user_id === userId)
     .count()
 }
@@ -238,7 +251,7 @@ export async function syncItem(item: SyncQueueItem): Promise<boolean> {
           await markFailed(item.id, 'Payload kosong untuk operasi create/update')
           return false
         }
-        result = await upsertToSupabase(tableName, item.payload)
+        result = await upsertToSupabase(tableName, sanitizeSyncPayload(item.entity, item.payload) ?? {})
         break
       case 'delete':
         result = await deleteFromSupabase(tableName, item.entity_id)
@@ -284,6 +297,10 @@ async function executeSyncQueue(userId: string): Promise<SyncResult> {
     // Recovery: reset any stuck processing items
     await recoverStuckItems(userId)
 
+    // #27 automatic retry: failed items whose backoff has elapsed go back
+    // to pending without waiting for a manual retry tap.
+    await requeueEligibleFailedItems(userId)
+
     // Get pending items (already sorted by dependency)
     const items = await listPendingItems(userId)
 
@@ -312,6 +329,9 @@ async function executeSyncQueue(userId: string): Promise<SyncResult> {
     if (result.succeeded > 0) {
       await cleanupOldCompletedItems(userId)
     }
+
+    // #27 schedule the next automatic retry for anything still failed.
+    scheduleRetryTimer(userId)
   } finally {
     isSyncing = false
   }
@@ -345,6 +365,47 @@ export async function processSyncQueue(userId: string): Promise<SyncResult> {
   }
 
   return await executeSyncQueue(userId)
+}
+
+// ─── Automatic Retry (#27) ────────────────────────────────────────────────────
+
+export function isRetryEligible(
+  item: Pick<SyncQueueItem, 'status' | 'retry_count' | 'updated_at'>,
+  nowMs: number = Date.now()
+): boolean {
+  if (item.status !== 'failed') return false
+  if (item.retry_count >= MAX_RETRY_COUNT) return false
+  const elapsed = nowMs - new Date(item.updated_at).getTime()
+  return elapsed >= calculateBackoffDelay(item.retry_count)
+}
+
+export async function requeueEligibleFailedItems(userId: string): Promise<number> {
+  const { db } = await import('@/lib/db')
+  const failed = await listFailedItems(userId)
+  let requeued = 0
+  for (const item of failed) {
+    if (isRetryEligible(item)) {
+      await db.sync_queue.update(item.id, {
+        status: 'pending',
+        updated_at: new Date().toISOString(),
+      })
+      requeued++
+    }
+  }
+  return requeued
+}
+
+let retryTimer: ReturnType<typeof setTimeout> | null = null
+
+function scheduleRetryTimer(userId: string): void {
+  if (typeof setTimeout === 'undefined') return
+  if (retryTimer) clearTimeout(retryTimer)
+  // Poll again after the shortest backoff; eligibility is re-checked then.
+  retryTimer = setTimeout(() => {
+    retryTimer = null
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return
+    processSyncQueue(userId).catch(() => {})
+  }, calculateBackoffDelay(1))
 }
 
 // ─── Retry Failed Items ───────────────────────────────────────────────────────
@@ -408,43 +469,87 @@ export async function pullCloudData(userId: string): Promise<void> {
 
   const { db } = await import('@/lib/db')
 
+  // ownerColumn: workspaces are owned via owner_id, everything else user_id.
   const tablesToSync = [
-    { table: 'workspaces', dexieKey: 'workspaces' as const },
-    { table: 'workspace_members', dexieKey: 'workspace_members' as const },
-    { table: 'members', dexieKey: 'members' as const },
-    { table: 'wallets', dexieKey: 'wallets' as const },
-    { table: 'wallet_members', dexieKey: 'wallet_members' as const },
-    { table: 'categories', dexieKey: 'categories' as const },
-    { table: 'tasks', dexieKey: 'tasks' as const },
-    { table: 'subtasks', dexieKey: 'subtasks' as const },
-    { table: 'habits', dexieKey: 'habits' as const },
-    { table: 'habit_logs', dexieKey: 'habit_logs' as const },
-    { table: 'attendance', dexieKey: 'attendance' as const },
-    { table: 'transactions', dexieKey: 'transactions' as const },
-    { table: 'recurring_transactions', dexieKey: 'recurring_transactions' as const },
-    { table: 'budgets', dexieKey: 'budgets' as const },
-    { table: 'savings_goals', dexieKey: 'savings_goals' as const },
-    { table: 'debts', dexieKey: 'debts' as const },
+    { table: 'workspaces', dexieKey: 'workspaces' as const, ownerColumn: 'owner_id' },
+    { table: 'workspace_members', dexieKey: 'workspace_members' as const, ownerColumn: 'user_id' },
+    { table: 'members', dexieKey: 'members' as const, ownerColumn: 'user_id' },
+    { table: 'wallets', dexieKey: 'wallets' as const, ownerColumn: 'user_id' },
+    { table: 'wallet_members', dexieKey: 'wallet_members' as const, ownerColumn: 'user_id' },
+    { table: 'categories', dexieKey: 'categories' as const, ownerColumn: 'user_id' },
+    { table: 'tasks', dexieKey: 'tasks' as const, ownerColumn: 'user_id' },
+    { table: 'subtasks', dexieKey: 'subtasks' as const, ownerColumn: 'user_id' },
+    { table: 'habits', dexieKey: 'habits' as const, ownerColumn: 'user_id' },
+    { table: 'habit_logs', dexieKey: 'habit_logs' as const, ownerColumn: 'user_id' },
+    { table: 'attendance', dexieKey: 'attendance' as const, ownerColumn: 'user_id' },
+    { table: 'transactions', dexieKey: 'transactions' as const, ownerColumn: 'user_id' },
+    { table: 'recurring_transactions', dexieKey: 'recurring_transactions' as const, ownerColumn: 'user_id' },
+    { table: 'budgets', dexieKey: 'budgets' as const, ownerColumn: 'user_id' },
+    { table: 'savings_goals', dexieKey: 'savings_goals' as const, ownerColumn: 'user_id' },
+    { table: 'debts', dexieKey: 'debts' as const, ownerColumn: 'user_id' },
   ]
 
+  const PAGE_SIZE = 1000
   let hasUpdates = false
 
-  for (const { table, dexieKey } of tablesToSync) {
-    try {
-      const { data, error } = await (supabase.from(table) as any)
-        .select('*')
+  // Entities with unsynced local changes must never be deleted by a pull.
+  const queued = await db.sync_queue
+    .where('user_id')
+    .equals(userId)
+    .and(item => item.status === 'pending' || item.status === 'failed' || item.status === 'processing')
+    .toArray()
+  const queuedEntityIds = new Set(queued.map(item => item.entity_id))
 
-      if (!error && data && Array.isArray(data) && data.length > 0) {
-        for (const item of data) {
-          const local = await (db[dexieKey] as any).get(item.id)
-          if (
-            !local ||
-            !local.updated_at ||
-            new Date(item.updated_at).getTime() > new Date(local.updated_at).getTime()
-          ) {
-            await (db[dexieKey] as any).put(item)
-            hasUpdates = true
-          }
+  for (const { table, dexieKey, ownerColumn } of tablesToSync) {
+    try {
+      // #26 pagination: PostgREST caps a single response, so page through
+      // with range() until a short page comes back.
+      const remoteRows: any[] = []
+      let pageFailed = false
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error } = await (supabase.from(table) as any)
+          .select('*')
+          .eq(ownerColumn, userId)
+          .order('id', { ascending: true })
+          .range(from, from + PAGE_SIZE - 1)
+        if (error || !Array.isArray(data)) {
+          pageFailed = true
+          break
+        }
+        remoteRows.push(...data)
+        if (data.length < PAGE_SIZE) break
+      }
+      // A failed pull (e.g. table does not exist in production yet) must
+      // never trigger delete propagation.
+      if (pageFailed) continue
+
+      const remoteIds = new Set<string>()
+      for (const item of remoteRows) {
+        remoteIds.add(item.id)
+        const local = await (db[dexieKey] as any).get(item.id)
+        if (
+          !local ||
+          !local.updated_at ||
+          new Date(item.updated_at).getTime() > new Date(local.updated_at).getTime()
+        ) {
+          await (db[dexieKey] as any).put(item)
+          hasUpdates = true
+        }
+      }
+
+      // #26 delete propagation: local rows owned by this user that no
+      // longer exist remotely were deleted on another device. Rows with
+      // unsynced queue entries are exempt (they may not have reached the
+      // server yet).
+      const localRows = await (db[dexieKey] as any)
+        .where(ownerColumn)
+        .equals(userId)
+        .toArray()
+        .catch(() => [])
+      for (const local of localRows) {
+        if (!remoteIds.has(local.id) && !queuedEntityIds.has(local.id)) {
+          await (db[dexieKey] as any).delete(local.id)
+          hasUpdates = true
         }
       }
     } catch {

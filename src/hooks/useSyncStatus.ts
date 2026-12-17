@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   processSyncQueue,
   getPendingCount,
+  getFailedCount,
   isSyncInProgress,
   pullCloudData,
   subscribeToUserRealtime,
@@ -35,8 +36,16 @@ export function useSyncStatus(userId: string | null): SyncState {
 
   const updatePendingCount = useCallback(async () => {
     if (!userId) return
-    const count = await getPendingCount(userId)
-    setPendingCount(count)
+    // #27 honest indicator: failed items count as outstanding work and
+    // surface as an error state instead of hiding behind "Tersinkron".
+    const [pending, failed] = await Promise.all([
+      getPendingCount(userId),
+      getFailedCount(userId),
+    ])
+    setPendingCount(pending + failed)
+    if (failed > 0) {
+      setStatus(prev => (prev === 'syncing' ? prev : 'error'))
+    }
   }, [userId])
 
   const doSync = useCallback(async () => {

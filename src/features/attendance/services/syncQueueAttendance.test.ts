@@ -36,9 +36,10 @@ describe('Attendance sync queue', () => {
     const id = await attendanceService.saveAttendance(userId, memberId, '2026-08-20', 'present')
     await attendanceService.removeAttendance(id)
 
+    // #22 coalescing: created and deleted before any sync attempt, so the
+    // pending create is cancelled and no delete needs to reach the server.
     const queue = await db.sync_queue.where('entity').equals('attendance').toArray()
-    const deletes = queue.filter(q => q.operation === 'delete')
-    expect(deletes.length).toBeGreaterThanOrEqual(1)
+    expect(queue).toHaveLength(0)
   })
 
   it('should queue create member', async () => {
@@ -62,8 +63,8 @@ describe('Attendance sync queue', () => {
     const id = await memberService.addMember(userId, 'To Delete', null)
     await memberService.removeMember(id)
 
+    // #22 coalescing: see attendance case above.
     const queue = await db.sync_queue.where('entity').equals('member').toArray()
-    const deletes = queue.filter(q => q.operation === 'delete')
-    expect(deletes.length).toBeGreaterThanOrEqual(1)
+    expect(queue).toHaveLength(0)
   })
 })

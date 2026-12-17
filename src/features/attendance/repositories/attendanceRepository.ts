@@ -67,23 +67,25 @@ export async function createAttendance(
   }
   const id = crypto.randomUUID()
   const timestamp = now()
-  await db.attendance.add({
-    ...data,
-    id,
-    created_at: timestamp,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.attendance, db.sync_queue, async () => {
+    await db.attendance.add({
+      ...data,
+      id,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueCreate(data.user_id, 'attendance', id, {
-    id,
-    user_id: data.user_id,
-    member_id: data.member_id,
-    attendance_date: data.attendance_date,
-    status: data.status,
-    note: data.note,
-    created_at: timestamp,
-    updated_at: timestamp,
+    // Queue sync
+    await queueCreate(data.user_id, 'attendance', id, {
+      id,
+      user_id: data.user_id,
+      member_id: data.member_id,
+      attendance_date: data.attendance_date,
+      status: data.status,
+      note: data.note,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
   })
 
   return id
@@ -97,13 +99,15 @@ export async function updateAttendance(
   if (!attendance) return
 
   const timestamp = now()
-  await db.attendance.update(id, { ...data, updated_at: timestamp })
+  await db.transaction('rw', db.attendance, db.sync_queue, async () => {
+    await db.attendance.update(id, { ...data, updated_at: timestamp })
 
-  // Queue sync
-  await queueUpdate(attendance.user_id, 'attendance', id, {
-    ...attendance,
-    ...data,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(attendance.user_id, 'attendance', id, {
+      ...attendance,
+      ...data,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -132,8 +136,10 @@ export async function deleteAttendance(id: string): Promise<void> {
   const attendance = await db.attendance.get(id)
   if (!attendance) return
 
-  await db.attendance.delete(id)
+  await db.transaction('rw', db.attendance, db.sync_queue, async () => {
+    await db.attendance.delete(id)
 
-  // Queue sync
-  await queueDelete(attendance.user_id, 'attendance', id)
+    // Queue sync
+    await queueDelete(attendance.user_id, 'attendance', id)
+  })
 }

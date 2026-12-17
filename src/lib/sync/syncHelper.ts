@@ -1,9 +1,12 @@
+import Dexie from 'dexie'
 import { db } from '@/lib/db'
 import type { SyncOperationType } from '@/types'
+import { sanitizeSyncPayload } from './payloadColumns'
 
 // ─── Sync Queue Helper ────────────────────────────────────────────────────────
-// This helper is used by repositories to add items to the sync queue
-// after successful local writes.
+// Repositories call this inside the same Dexie transaction as the local
+// write (#23), so a crash can never leave a local change without its sync
+// entry, or a sync entry without the local change.
 
 export interface SyncQueueData {
   user_id: string
@@ -13,9 +16,59 @@ export interface SyncQueueData {
   payload: Record<string, unknown> | null
 }
 
+function triggerSync(userId: string): void {
+  if (typeof navigator === 'undefined' || !navigator.onLine) return
+  import('@/lib/sync/syncEngine').then(({ processSyncQueue }) => {
+    processSyncQueue(userId).catch(() => {})
+  })
+}
+
 export async function addToSyncQueue(data: SyncQueueData): Promise<string> {
   const id = crypto.randomUUID()
   const timestamp = new Date().toISOString()
+
+  // #22 coalescing: a delete supersedes any still-pending create/update for
+  // the same entity, so a stale upsert can never resurrect deleted data.
+  // A create after a pending delete (same id re-created) cancels the delete.
+  const pendingForEntity = await db.sync_queue
+    .where('entity_id')
+    .equals(data.entity_id)
+    .and(
+      item =>
+        item.user_id === data.user_id &&
+        item.entity === data.entity &&
+        (item.status === 'pending' || item.status === 'failed')
+    )
+    .toArray()
+
+  if (data.operation === 'delete') {
+    const superseded = pendingForEntity.filter(item => item.operation !== 'delete')
+    if (superseded.length > 0) {
+      await db.sync_queue.bulkDelete(superseded.map(item => item.id))
+    }
+    // If the row was created offline and never synced, the delete is moot:
+    // nothing exists on the server, so no queue entry is needed at all.
+    const hadUnsyncedCreate = superseded.some(
+      item => item.operation === 'create' && item.status === 'pending' && item.retry_count === 0
+    )
+    const hadSyncedHistory = pendingForEntity.some(item => item.operation === 'delete')
+    if (hadUnsyncedCreate && !hadSyncedHistory) {
+      return id
+    }
+  } else {
+    const pendingDeletes = pendingForEntity.filter(item => item.operation === 'delete')
+    if (pendingDeletes.length > 0) {
+      await db.sync_queue.bulkDelete(pendingDeletes.map(item => item.id))
+    }
+    // An update supersedes earlier pending updates for the same entity:
+    // only the newest payload matters, and ordering stays unambiguous.
+    if (data.operation === 'update') {
+      const staleUpdates = pendingForEntity.filter(item => item.operation === 'update')
+      if (staleUpdates.length > 0) {
+        await db.sync_queue.bulkDelete(staleUpdates.map(item => item.id))
+      }
+    }
+  }
 
   await db.sync_queue.add({
     id,
@@ -23,7 +76,8 @@ export async function addToSyncQueue(data: SyncQueueData): Promise<string> {
     operation: data.operation,
     entity: data.entity,
     entity_id: data.entity_id,
-    payload: data.payload,
+    // #20: never let a local-only field reach PostgREST.
+    payload: sanitizeSyncPayload(data.entity, data.payload),
     status: 'pending',
     retry_count: 0,
     last_error: null,
@@ -31,11 +85,13 @@ export async function addToSyncQueue(data: SyncQueueData): Promise<string> {
     updated_at: timestamp,
   })
 
-  // Trigger immediate push to Supabase Cloud if online
-  if (typeof navigator !== 'undefined' && navigator.onLine) {
-    import('@/lib/sync/syncEngine').then(({ processSyncQueue }) => {
-      processSyncQueue(data.user_id).catch(() => {})
-    })
+  // Trigger immediate push to Supabase Cloud if online. When called inside
+  // a Dexie transaction (#23), wait for commit so the queue row is visible.
+  const currentTx = Dexie.currentTransaction
+  if (currentTx) {
+    currentTx.on('complete', () => triggerSync(data.user_id))
+  } else {
+    triggerSync(data.user_id)
   }
 
   return id

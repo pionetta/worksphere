@@ -21,30 +21,51 @@ const DEFAULT_EXPENSE_CATEGORIES = [
   'Lainnya',
 ]
 
+const seedingInFlight = new Map<string, Promise<void>>()
+
 export async function initializeDefaultCategories(userId: string): Promise<void> {
-  const existing = await categoryRepo.listCategories(userId)
-  if (existing.length > 0) {
-    return
-  }
+  // Idempotent seeding: concurrent calls (double mount, two tabs, pull
+  // racing local seed) share one run, and each default is created only if
+  // no category with the same name+type exists yet. The old version seeded
+  // whenever the local list looked empty, which produced dozens of
+  // duplicate defaults after a cloud pull.
+  const inFlight = seedingInFlight.get(userId)
+  if (inFlight) return inFlight
 
-  for (const name of DEFAULT_INCOME_CATEGORIES) {
-    await categoryRepo.createCategory({
-      user_id: userId,
-      name,
-      type: 'income',
-      icon: null,
-      is_active: true,
-    })
-  }
+  const run = (async () => {
+    const existing = await categoryRepo.listCategories(userId)
+    const existingKeys = new Set(
+      existing.map(c => `${c.type}:${c.name.trim().toLowerCase()}`)
+    )
 
-  for (const name of DEFAULT_EXPENSE_CATEGORIES) {
-    await categoryRepo.createCategory({
-      user_id: userId,
-      name,
-      type: 'expense',
-      icon: null,
-      is_active: true,
-    })
+    for (const name of DEFAULT_INCOME_CATEGORIES) {
+      if (existingKeys.has(`income:${name.toLowerCase()}`)) continue
+      await categoryRepo.createCategory({
+        user_id: userId,
+        name,
+        type: 'income',
+        icon: null,
+        is_active: true,
+      })
+    }
+
+    for (const name of DEFAULT_EXPENSE_CATEGORIES) {
+      if (existingKeys.has(`expense:${name.toLowerCase()}`)) continue
+      await categoryRepo.createCategory({
+        user_id: userId,
+        name,
+        type: 'expense',
+        icon: null,
+        is_active: true,
+      })
+    }
+  })()
+
+  seedingInFlight.set(userId, run)
+  try {
+    await run
+  } finally {
+    seedingInFlight.delete(userId)
   }
 }
 

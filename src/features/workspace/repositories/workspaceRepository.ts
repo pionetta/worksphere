@@ -42,14 +42,16 @@ export async function createWorkspace(
   workspace: Workspace,
   operatorUserId: string
 ): Promise<string> {
-  await db.workspaces.put(workspace)
+  await db.transaction('rw', db.workspaces, db.sync_queue, async () => {
+    await db.workspaces.put(workspace)
 
-  await queueCreate(
-    operatorUserId,
-    ENTITY_NAMES.workspace,
-    workspace.id,
-    workspace as unknown as Record<string, unknown>
-  )
+    await queueCreate(
+      operatorUserId,
+      ENTITY_NAMES.workspace,
+      workspace.id,
+      workspace as unknown as Record<string, unknown>
+    )
+  })
 
   return workspace.id
 }
@@ -68,19 +70,23 @@ export async function updateWorkspace(
     updated_at: new Date().toISOString(),
   }
 
-  await db.workspaces.put(updated)
+  await db.transaction('rw', db.workspaces, db.sync_queue, async () => {
+    await db.workspaces.put(updated)
 
-  await queueUpdate(
-    operatorUserId,
-    ENTITY_NAMES.workspace,
-    id,
-    data as Record<string, unknown>
-  )
+    await queueUpdate(
+      operatorUserId,
+      ENTITY_NAMES.workspace,
+      id,
+      data as Record<string, unknown>
+    )
+  })
 }
 
 export async function deleteWorkspace(id: string, operatorUserId: string): Promise<void> {
-  await db.workspaces.delete(id)
-  await queueDelete(operatorUserId, ENTITY_NAMES.workspace, id)
+  await db.transaction('rw', db.workspaces, db.sync_queue, async () => {
+    await db.workspaces.delete(id)
+    await queueDelete(operatorUserId, ENTITY_NAMES.workspace, id)
+  })
 }
 
 // ─── Workspace Members CRUD ─────────────────────────────────────────────────
@@ -111,14 +117,16 @@ export async function createWorkspaceMember(
   member: WorkspaceMember,
   operatorUserId: string
 ): Promise<string> {
-  await db.workspace_members.put(member)
+  await db.transaction('rw', db.workspace_members, db.sync_queue, async () => {
+    await db.workspace_members.put(member)
 
-  await queueCreate(
-    operatorUserId,
-    ENTITY_NAMES.workspace_member,
-    member.id,
-    member as unknown as Record<string, unknown>
-  )
+    await queueCreate(
+      operatorUserId,
+      ENTITY_NAMES.workspace_member,
+      member.id,
+      member as unknown as Record<string, unknown>
+    )
+  })
 
   return member.id
 }
@@ -137,20 +145,24 @@ export async function updateWorkspaceMember(
     updated_at: new Date().toISOString(),
   }
 
-  await db.workspace_members.put(updated)
+  await db.transaction('rw', db.workspace_members, db.sync_queue, async () => {
+    await db.workspace_members.put(updated)
 
-  await queueUpdate(
-    operatorUserId,
-    ENTITY_NAMES.workspace_member,
-    id,
-    data as Record<string, unknown>
-  )
+    await queueUpdate(
+      operatorUserId,
+      ENTITY_NAMES.workspace_member,
+      id,
+      data as Record<string, unknown>
+    )
+  })
 }
 
 export async function deleteWorkspaceMember(
   id: string,
   operatorUserId: string
 ): Promise<void> {
-  await db.workspace_members.delete(id)
-  await queueDelete(operatorUserId, ENTITY_NAMES.workspace_member, id)
+  await db.transaction('rw', db.workspace_members, db.sync_queue, async () => {
+    await db.workspace_members.delete(id)
+    await queueDelete(operatorUserId, ENTITY_NAMES.workspace_member, id)
+  })
 }

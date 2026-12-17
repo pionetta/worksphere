@@ -500,4 +500,53 @@ describe('Sync Engine', () => {
     const user2Items = items.filter(i => i.user_id === 'user-2')
     expect(user2Items.every(i => i.status === 'pending')).toBe(true)
   })
+
+  it('orders same-entity items chronologically so delete cannot be overtaken (#22)', async () => {
+    const { sortByDependency } = await import('@/lib/sync/syncEngine')
+    const items = [
+      { entity: 'task', id: 'q3', operation: 'delete', created_at: '2026-12-17T03:00:00Z' },
+      { entity: 'task', id: 'q1', operation: 'create', created_at: '2026-12-17T01:00:00Z' },
+      { entity: 'task', id: 'q2', operation: 'update', created_at: '2026-12-17T02:00:00Z' },
+    ]
+    const sorted = sortByDependency(items as never)
+    expect(sorted.map(i => i.id)).toEqual(['q1', 'q2', 'q3'])
+  })
+
+  it('retry eligibility respects backoff and max retries (#27)', async () => {
+    const { isRetryEligible } = await import('@/lib/sync/syncEngine')
+    const now = Date.parse('2026-12-17T12:00:00Z')
+    expect(
+      isRetryEligible(
+        { status: 'failed', retry_count: 1, updated_at: '2026-12-17T11:59:00Z' },
+        now
+      )
+    ).toBe(true)
+    expect(
+      isRetryEligible(
+        { status: 'failed', retry_count: 4, updated_at: '2026-12-17T11:59:59Z' },
+        now
+      )
+    ).toBe(false)
+    expect(
+      isRetryEligible(
+        { status: 'failed', retry_count: 5, updated_at: '2026-12-17T10:00:00Z' },
+        now
+      )
+    ).toBe(false)
+    expect(
+      isRetryEligible(
+        { status: 'pending', retry_count: 0, updated_at: '2026-12-17T10:00:00Z' },
+        now
+      )
+    ).toBe(false)
+  })
+
+  it('delete coalesces away a pending create for the same entity (#22)', async () => {
+    const { queueCreate, queueDelete } = await import('@/lib/sync/syncHelper')
+    await queueCreate('user-1', 'task', 'task-x', { id: 'task-x', user_id: 'user-1', title: 'X' })
+    await queueDelete('user-1', 'task', 'task-x')
+    const items = await db.sync_queue.where('entity_id').equals('task-x').toArray()
+    // Created offline and deleted before any sync attempt: nothing to send.
+    expect(items).toHaveLength(0)
+  })
 })

@@ -90,3 +90,15 @@ describe('recurringService', () => {
     expect(list[0].next_due_date).toBe('2026-10-01')
   })
 })
+
+describe('calculateNextDueDate month-end clamp (#32)', () => {
+  it('clamps Jan 31 + 1 month to Feb 28 instead of overflowing', () => {
+    expect(recurringService.calculateNextDueDate('2026-01-31', 'monthly', 1)).toBe('2026-02-28')
+  })
+  it('clamps to Feb 29 in a leap year', () => {
+    expect(recurringService.calculateNextDueDate('2028-01-31', 'monthly', 1)).toBe('2028-02-29')
+  })
+  it('clamps Feb 29 + 1 year to Feb 28', () => {
+    expect(recurringService.calculateNextDueDate('2028-02-29', 'yearly', 1)).toBe('2029-02-28')
+  })
+})
