@@ -26,10 +26,16 @@ export function calculateNextDueDate(
   } else if (frequency === 'weekly') {
     d.setDate(d.getDate() + intervalCount * 7)
   } else if (frequency === 'monthly') {
-    const targetMonth = d.getMonth() + intervalCount
-    d.setMonth(targetMonth)
+    // #32 month-end clamp: Jan 31 + 1 month must land on Feb 28/29, not
+    // overflow into Mar 3 via setMonth.
+    const target = new Date(year, month - 1 + intervalCount, 1)
+    const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate()
+    return toISODate(new Date(target.getFullYear(), target.getMonth(), Math.min(day, lastDay)))
   } else if (frequency === 'yearly') {
-    d.setFullYear(d.getFullYear() + intervalCount)
+    // Feb 29 + 1 year clamps to Feb 28 instead of overflowing to Mar 1.
+    const targetYear = year + intervalCount
+    const lastDay = new Date(targetYear, month, 0).getDate()
+    return toISODate(new Date(targetYear, month - 1, Math.min(day, lastDay)))
   }
 
   return toISODate(d)
@@ -127,6 +133,8 @@ export async function executeRecurringTransaction(
 /**
  * Automatically processes all due auto_record recurring transactions
  */
+const processingRecurringIds = new Set<string>()
+
 export async function processDueRecurringTransactions(
   userId: string,
   asOfDate?: string
@@ -138,6 +146,12 @@ export async function processDueRecurringTransactions(
 
   for (const item of dueItems) {
     if (!item.auto_record) continue
+    // #32 idempotency: never record the same due date twice, even if this
+    // runs concurrently or is re-triggered before the update syncs.
+    if (item.last_processed_date && item.last_processed_date >= item.next_due_date) continue
+    if (processingRecurringIds.has(item.id)) continue
+    processingRecurringIds.add(item.id)
+    try {
 
     // Record transaction on its next_due_date
     const notePrefix = item.note ? `[Otomatis] ${item.note}` : '[Otomatis Rutin]'
@@ -171,6 +185,9 @@ export async function processDueRecurringTransactions(
     })
 
     processedCount++
+    } finally {
+      processingRecurringIds.delete(item.id)
+    }
   }
 
   return processedCount

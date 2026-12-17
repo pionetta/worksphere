@@ -71,28 +71,30 @@ export async function createTask(
 ): Promise<string> {
   const id = crypto.randomUUID()
   const timestamp = now()
-  await db.tasks.add({
-    ...data,
-    id,
-    created_at: timestamp,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.tasks, db.sync_queue, async () => {
+    await db.tasks.add({
+      ...data,
+      id,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueCreate(data.user_id, 'task', id, {
-    id,
-    user_id: data.user_id,
-    title: data.title,
-    description: data.description,
-    status: data.status,
-    priority: data.priority,
-    category: data.category,
-    due_date: data.due_date,
-    reminder_at: data.reminder_at,
-    completed_at: data.completed_at,
-    deleted_at: data.deleted_at,
-    created_at: timestamp,
-    updated_at: timestamp,
+    // Queue sync
+    await queueCreate(data.user_id, 'task', id, {
+      id,
+      user_id: data.user_id,
+      title: data.title,
+      description: data.description,
+      status: data.status,
+      priority: data.priority,
+      category: data.category,
+      due_date: data.due_date,
+      reminder_at: data.reminder_at,
+      completed_at: data.completed_at,
+      deleted_at: data.deleted_at,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
   })
 
   return id
@@ -118,13 +120,15 @@ export async function updateTask(
   if (!task) return
 
   const timestamp = now()
-  await db.tasks.update(id, { ...data, updated_at: timestamp })
+  await db.transaction('rw', db.tasks, db.sync_queue, async () => {
+    await db.tasks.update(id, { ...data, updated_at: timestamp })
 
-  // Queue sync
-  await queueUpdate(task.user_id, 'task', id, {
-    ...task,
-    ...data,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(task.user_id, 'task', id, {
+      ...task,
+      ...data,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -133,18 +137,20 @@ export async function completeTask(id: string): Promise<void> {
   if (!task) return
 
   const timestamp = now()
-  await db.tasks.update(id, {
-    status: 'completed',
-    completed_at: timestamp,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.tasks, db.sync_queue, async () => {
+    await db.tasks.update(id, {
+      status: 'completed',
+      completed_at: timestamp,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueUpdate(task.user_id, 'task', id, {
-    ...task,
-    status: 'completed',
-    completed_at: timestamp,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(task.user_id, 'task', id, {
+      ...task,
+      status: 'completed',
+      completed_at: timestamp,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -153,18 +159,20 @@ export async function reopenTask(id: string): Promise<void> {
   if (!task) return
 
   const timestamp = now()
-  await db.tasks.update(id, {
-    status: 'todo',
-    completed_at: null,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.tasks, db.sync_queue, async () => {
+    await db.tasks.update(id, {
+      status: 'todo',
+      completed_at: null,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueUpdate(task.user_id, 'task', id, {
-    ...task,
-    status: 'todo',
-    completed_at: null,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(task.user_id, 'task', id, {
+      ...task,
+      status: 'todo',
+      completed_at: null,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -173,16 +181,18 @@ export async function softDeleteTask(id: string): Promise<void> {
   if (!task) return
 
   const timestamp = now()
-  await db.tasks.update(id, {
-    deleted_at: timestamp,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.tasks, db.sync_queue, async () => {
+    await db.tasks.update(id, {
+      deleted_at: timestamp,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueUpdate(task.user_id, 'task', id, {
-    ...task,
-    deleted_at: timestamp,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(task.user_id, 'task', id, {
+      ...task,
+      deleted_at: timestamp,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -190,8 +200,10 @@ export async function deleteTask(id: string): Promise<void> {
   const task = await db.tasks.get(id)
   if (!task) return
 
-  await db.tasks.delete(id)
+  await db.transaction('rw', db.tasks, db.sync_queue, async () => {
+    await db.tasks.delete(id)
 
-  // Queue sync
-  await queueDelete(task.user_id, 'task', id)
+    // Queue sync
+    await queueDelete(task.user_id, 'task', id)
+  })
 }

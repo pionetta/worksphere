@@ -27,24 +27,26 @@ export async function createWallet(
 ): Promise<string> {
   const id = crypto.randomUUID()
   const timestamp = now()
-  await db.wallets.add({
-    ...data,
-    id,
-    created_at: timestamp,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.wallets, db.sync_queue, async () => {
+    await db.wallets.add({
+      ...data,
+      id,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueCreate(data.user_id, 'wallet', id, {
-    id,
-    user_id: data.user_id,
-    name: data.name,
-    type: data.type,
-    initial_balance: data.initial_balance,
-    note: data.note,
-    is_active: data.is_active,
-    created_at: timestamp,
-    updated_at: timestamp,
+    // Queue sync
+    await queueCreate(data.user_id, 'wallet', id, {
+      id,
+      user_id: data.user_id,
+      name: data.name,
+      type: data.type,
+      initial_balance: data.initial_balance,
+      note: data.note,
+      is_active: data.is_active,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
   })
 
   return id
@@ -58,13 +60,15 @@ export async function updateWallet(
   if (!wallet) return
 
   const timestamp = now()
-  await db.wallets.update(id, { ...data, updated_at: timestamp })
+  await db.transaction('rw', db.wallets, db.sync_queue, async () => {
+    await db.wallets.update(id, { ...data, updated_at: timestamp })
 
-  // Queue sync
-  await queueUpdate(wallet.user_id, 'wallet', id, {
-    ...wallet,
-    ...data,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(wallet.user_id, 'wallet', id, {
+      ...wallet,
+      ...data,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -72,8 +76,10 @@ export async function deleteWallet(id: string): Promise<void> {
   const wallet = await db.wallets.get(id)
   if (!wallet) return
 
-  await db.wallets.delete(id)
+  await db.transaction('rw', db.wallets, db.sync_queue, async () => {
+    await db.wallets.delete(id)
 
-  // Queue sync
-  await queueDelete(wallet.user_id, 'wallet', id)
+    // Queue sync
+    await queueDelete(wallet.user_id, 'wallet', id)
+  })
 }

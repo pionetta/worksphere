@@ -62,27 +62,29 @@ export async function createTransaction(
 ): Promise<string> {
   const id = crypto.randomUUID()
   const timestamp = now()
-  await db.transactions.add({
-    ...data,
-    id,
-    created_at: timestamp,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.transactions, db.sync_queue, async () => {
+    await db.transactions.add({
+      ...data,
+      id,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueCreate(data.user_id, 'transaction', id, {
-    id,
-    user_id: data.user_id,
-    wallet_id: data.wallet_id,
-    type: data.type,
-    amount: data.amount,
-    category_id: data.category_id,
-    transaction_date: data.transaction_date,
-    note: data.note,
-    transfer_group_id: data.transfer_group_id,
-    deleted_at: data.deleted_at,
-    created_at: timestamp,
-    updated_at: timestamp,
+    // Queue sync
+    await queueCreate(data.user_id, 'transaction', id, {
+      id,
+      user_id: data.user_id,
+      wallet_id: data.wallet_id,
+      type: data.type,
+      amount: data.amount,
+      category_id: data.category_id,
+      transaction_date: data.transaction_date,
+      note: data.note,
+      transfer_group_id: data.transfer_group_id,
+      deleted_at: data.deleted_at,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
   })
 
   return id
@@ -98,13 +100,15 @@ export async function updateTransaction(
   if (!transaction) return
 
   const timestamp = now()
-  await db.transactions.update(id, { ...data, updated_at: timestamp })
+  await db.transaction('rw', db.transactions, db.sync_queue, async () => {
+    await db.transactions.update(id, { ...data, updated_at: timestamp })
 
-  // Queue sync
-  await queueUpdate(transaction.user_id, 'transaction', id, {
-    ...transaction,
-    ...data,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(transaction.user_id, 'transaction', id, {
+      ...transaction,
+      ...data,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -113,16 +117,18 @@ export async function softDeleteTransaction(id: string): Promise<void> {
   if (!transaction) return
 
   const timestamp = now()
-  await db.transactions.update(id, {
-    deleted_at: timestamp,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.transactions, db.sync_queue, async () => {
+    await db.transactions.update(id, {
+      deleted_at: timestamp,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueUpdate(transaction.user_id, 'transaction', id, {
-    ...transaction,
-    deleted_at: timestamp,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(transaction.user_id, 'transaction', id, {
+      ...transaction,
+      deleted_at: timestamp,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -131,16 +137,18 @@ export async function restoreTransaction(id: string): Promise<void> {
   if (!transaction) return
 
   const timestamp = now()
-  await db.transactions.update(id, {
-    deleted_at: null,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.transactions, db.sync_queue, async () => {
+    await db.transactions.update(id, {
+      deleted_at: null,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueUpdate(transaction.user_id, 'transaction', id, {
-    ...transaction,
-    deleted_at: null,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(transaction.user_id, 'transaction', id, {
+      ...transaction,
+      deleted_at: null,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -148,8 +156,10 @@ export async function deleteTransaction(id: string): Promise<void> {
   const transaction = await db.transactions.get(id)
   if (!transaction) return
 
-  await db.transactions.delete(id)
+  await db.transaction('rw', db.transactions, db.sync_queue, async () => {
+    await db.transactions.delete(id)
 
-  // Queue sync
-  await queueDelete(transaction.user_id, 'transaction', id)
+    // Queue sync
+    await queueDelete(transaction.user_id, 'transaction', id)
+  })
 }

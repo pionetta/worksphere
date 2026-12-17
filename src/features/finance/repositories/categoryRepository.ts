@@ -38,23 +38,25 @@ export async function createCategory(
 ): Promise<string> {
   const id = crypto.randomUUID()
   const timestamp = now()
-  await db.categories.add({
-    ...data,
-    id,
-    created_at: timestamp,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.categories, db.sync_queue, async () => {
+    await db.categories.add({
+      ...data,
+      id,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueCreate(data.user_id, 'category', id, {
-    id,
-    user_id: data.user_id,
-    name: data.name,
-    type: data.type,
-    icon: data.icon,
-    is_active: data.is_active,
-    created_at: timestamp,
-    updated_at: timestamp,
+    // Queue sync
+    await queueCreate(data.user_id, 'category', id, {
+      id,
+      user_id: data.user_id,
+      name: data.name,
+      type: data.type,
+      icon: data.icon,
+      is_active: data.is_active,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
   })
 
   return id
@@ -68,13 +70,15 @@ export async function updateCategory(
   if (!category) return
 
   const timestamp = now()
-  await db.categories.update(id, { ...data, updated_at: timestamp })
+  await db.transaction('rw', db.categories, db.sync_queue, async () => {
+    await db.categories.update(id, { ...data, updated_at: timestamp })
 
-  // Queue sync
-  await queueUpdate(category.user_id, 'category', id, {
-    ...category,
-    ...data,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(category.user_id, 'category', id, {
+      ...category,
+      ...data,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -82,8 +86,10 @@ export async function deleteCategory(id: string): Promise<void> {
   const category = await db.categories.get(id)
   if (!category) return
 
-  await db.categories.delete(id)
+  await db.transaction('rw', db.categories, db.sync_queue, async () => {
+    await db.categories.delete(id)
 
-  // Queue sync
-  await queueDelete(category.user_id, 'category', id)
+    // Queue sync
+    await queueDelete(category.user_id, 'category', id)
+  })
 }

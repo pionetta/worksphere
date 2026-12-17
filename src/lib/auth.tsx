@@ -237,6 +237,10 @@ export async function signOut(): Promise<{ error: AuthError | null }> {
   try {
     localStorage.removeItem(DEMO_STORAGE_KEY)
     const { error } = await supabase.auth.signOut()
+    // #25: wipe local data/cache/workspace so nothing of this user remains
+    // on the device. Cloud data is untouched and re-pulls on next sign-in.
+    const { clearLocalUserData } = await import('@/lib/clearLocalData')
+    await clearLocalUserData()
     return { error }
   } catch (err: any) {
     return { error: err as AuthError }
@@ -403,6 +407,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPermissions(DEFAULT_PERMISSIONS)
     setIsActive(true)
     await supabase.auth.signOut()
+    // #25: see standalone signOut above.
+    const { clearLocalUserData } = await import('@/lib/clearLocalData')
+    await clearLocalUserData()
   }
 
   const value: AuthContextValue = {

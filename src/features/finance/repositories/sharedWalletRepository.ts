@@ -29,14 +29,16 @@ export async function getWalletMemberById(id: string): Promise<WalletMember | un
 }
 
 export async function createWalletMember(member: WalletMember, operatorUserId: string): Promise<string> {
-  await db.wallet_members.put(member)
+  await db.transaction('rw', db.wallet_members, db.sync_queue, async () => {
+    await db.wallet_members.put(member)
 
-  await queueCreate(
-    operatorUserId,
-    ENTITY_NAMES.wallet_member,
-    member.id,
-    member as unknown as Record<string, unknown>
-  )
+    await queueCreate(
+      operatorUserId,
+      ENTITY_NAMES.wallet_member,
+      member.id,
+      member as unknown as Record<string, unknown>
+    )
+  })
 
   return member.id
 }
@@ -55,17 +57,21 @@ export async function updateWalletMember(
     updated_at: new Date().toISOString(),
   }
 
-  await db.wallet_members.put(updated)
+  await db.transaction('rw', db.wallet_members, db.sync_queue, async () => {
+    await db.wallet_members.put(updated)
 
-  await queueUpdate(
-    operatorUserId,
-    ENTITY_NAMES.wallet_member,
-    id,
-    data as Record<string, unknown>
-  )
+    await queueUpdate(
+      operatorUserId,
+      ENTITY_NAMES.wallet_member,
+      id,
+      data as Record<string, unknown>
+    )
+  })
 }
 
 export async function deleteWalletMember(id: string, operatorUserId: string): Promise<void> {
-  await db.wallet_members.delete(id)
-  await queueDelete(operatorUserId, ENTITY_NAMES.wallet_member, id)
+  await db.transaction('rw', db.wallet_members, db.sync_queue, async () => {
+    await db.wallet_members.delete(id)
+    await queueDelete(operatorUserId, ENTITY_NAMES.wallet_member, id)
+  })
 }

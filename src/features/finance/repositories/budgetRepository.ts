@@ -44,24 +44,26 @@ export async function createBudget(
 ): Promise<string> {
   const id = crypto.randomUUID()
   const timestamp = now()
-  await db.budgets.add({
-    ...data,
-    id,
-    created_at: timestamp,
-    updated_at: timestamp,
-  })
+  await db.transaction('rw', db.budgets, db.sync_queue, async () => {
+    await db.budgets.add({
+      ...data,
+      id,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
 
-  // Queue sync
-  await queueCreate(data.user_id, 'budget', id, {
-    id,
-    user_id: data.user_id,
-    category_id: data.category_id,
-    amount: data.amount,
-    month: data.month,
-    year: data.year,
-    note: data.note,
-    created_at: timestamp,
-    updated_at: timestamp,
+    // Queue sync
+    await queueCreate(data.user_id, 'budget', id, {
+      id,
+      user_id: data.user_id,
+      category_id: data.category_id,
+      amount: data.amount,
+      month: data.month,
+      year: data.year,
+      note: data.note,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
   })
 
   return id
@@ -75,13 +77,15 @@ export async function updateBudget(
   if (!budget) return
 
   const timestamp = now()
-  await db.budgets.update(id, { ...data, updated_at: timestamp })
+  await db.transaction('rw', db.budgets, db.sync_queue, async () => {
+    await db.budgets.update(id, { ...data, updated_at: timestamp })
 
-  // Queue sync
-  await queueUpdate(budget.user_id, 'budget', id, {
-    ...budget,
-    ...data,
-    updated_at: timestamp,
+    // Queue sync
+    await queueUpdate(budget.user_id, 'budget', id, {
+      ...budget,
+      ...data,
+      updated_at: timestamp,
+    })
   })
 }
 
@@ -89,8 +93,10 @@ export async function deleteBudget(id: string): Promise<void> {
   const budget = await db.budgets.get(id)
   if (!budget) return
 
-  await db.budgets.delete(id)
+  await db.transaction('rw', db.budgets, db.sync_queue, async () => {
+    await db.budgets.delete(id)
 
-  // Queue sync
-  await queueDelete(budget.user_id, 'budget', id)
+    // Queue sync
+    await queueDelete(budget.user_id, 'budget', id)
+  })
 }
