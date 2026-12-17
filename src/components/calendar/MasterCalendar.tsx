@@ -17,6 +17,7 @@ import {
 } from '@/services/masterCalendarService'
 import { formatCurrency } from '@/utils/currency'
 import { cn } from '@/lib/utils'
+import { todayLocalISO, toISODate } from '@/utils/date'
 
 interface MasterCalendarProps {
   userId: string
@@ -84,7 +85,7 @@ export function MasterCalendar({ userId, onEventClick }: MasterCalendarProps) {
       isSelected: boolean
     }> = []
 
-    const todayStr = new Date().toISOString().slice(0, 10)
+    const todayStr = todayLocalISO()
 
     // Previous month filler days
     for (let i = firstDay - 1; i >= 0; i--) {
@@ -176,7 +177,7 @@ export function MasterCalendar({ userId, onEventClick }: MasterCalendarProps) {
   const handleToday = () => {
     const today = new Date()
     setCurrentDate(today)
-    setSelectedDate(today.toISOString().slice(0, 10))
+    setSelectedDate(toISODate(today))
   }
 
   return (

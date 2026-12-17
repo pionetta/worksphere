@@ -3,6 +3,7 @@ import * as habitService from '../services/habitService'
 import * as habitRepo from '../repositories/habitRepository'
 import type { Habit, HabitLog } from '@/types'
 import type { CreateHabitInput, UpdateHabitInput } from '../schemas/habitSchema'
+import { todayLocalISO } from '@/utils/date'
 
 export interface HabitItemWithStats {
   habit: Habit
@@ -102,7 +103,7 @@ export function useHabits(userId: string | null) {
   )
 
   const habitsWithStats = useMemo<HabitItemWithStats[]>(() => {
-    const today = new Date().toISOString().split('T')[0]
+    const today = todayLocalISO()
     return habits.map(habit => {
       const habitLogs = logs.filter(l => l.habit_id === habit.id)
       const { currentStreak, bestStreak } = habitService.calculateHabitStreak(

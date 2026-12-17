@@ -17,7 +17,7 @@ import {
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { formatCurrency } from '@/utils/currency'
-import { formatDate } from '@/utils/date'
+import { formatDate, todayLocalISO } from '@/utils/date'
 import type { RecurringTransaction, Wallet, Category } from '@/types'
 import { cn } from '@/lib/utils'
 
@@ -54,7 +54,7 @@ export function RecurringCard({
   const wallet = wallets.find(w => w.id === recurring.wallet_id)
   const category = categories.find(c => c.id === recurring.category_id)
 
-  const todayStr = new Date().toISOString().split('T')[0]
+  const todayStr = todayLocalISO()
   const isDueToday = recurring.next_due_date === todayStr
   const isOverdue = recurring.next_due_date < todayStr
 

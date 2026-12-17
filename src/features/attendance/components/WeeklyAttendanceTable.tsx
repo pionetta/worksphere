@@ -45,7 +45,7 @@ export function WeeklyAttendanceTable({
           <thead>
             <tr className="border-b border-slate-200/60 dark:border-white/10">
               {/* Kolom Nama (Sticky Left) */}
-              <th className="sticky left-0 bg-[#F0F3F8]/95 dark:bg-slate-800/95 backdrop-blur-sm z-10 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 min-w-[90px] text-left">
+              <th className="sticky left-0 bg-[#F0F3F8]/95 dark:bg-slate-800/95 backdrop-blur-sm z-10 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 min-w-[140px] text-left">
                 Nama
               </th>
 
@@ -101,7 +101,7 @@ export function WeeklyAttendanceTable({
                 className="border-b border-slate-100 dark:border-white/5 last:border-0 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
               >
                 {/* Kolom Nama (Sticky Left) */}
-                <td className="sticky left-0 bg-[#F0F3F8]/95 dark:bg-slate-800/95 backdrop-blur-sm z-10 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 min-w-[90px] truncate max-w-[130px]">
+                <td className="sticky left-0 bg-[#F0F3F8]/95 dark:bg-slate-800/95 backdrop-blur-sm z-10 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 min-w-[140px] max-w-[200px] whitespace-normal break-words" title={r.memberName}>
                   {r.memberName}
                 </td>
 

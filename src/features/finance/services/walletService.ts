@@ -4,6 +4,7 @@ import { createWalletSchema, updateWalletSchema } from '@/features/finance/schem
 import { validate } from '@/lib/validation'
 import { db } from '@/lib/db'
 import type { Wallet, WalletWithBalance } from '@/types'
+import { todayLocalISO } from '@/utils/date'
 
 export async function getWalletsWithBalance(userId: string): Promise<WalletWithBalance[]> {
   const wallets = await walletRepo.listActiveWallets(userId)
@@ -105,7 +106,7 @@ async function updateWalletInner(
         type: 'adjustment',
         amount: diff,
         category_id: null,
-        transaction_date: new Date().toISOString().slice(0, 10),
+        transaction_date: todayLocalISO(),
         note: 'Penyesuaian saldo dompet',
         transfer_group_id: null,
         deleted_at: null,

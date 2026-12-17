@@ -1,12 +1,15 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { Mail, Lock, User, Loader2, Zap, ArrowLeft, KeyRound } from 'lucide-react'
 import { toast } from 'sonner'
 
-type AuthMode = 'login' | 'signup' | 'forgot_password'
+type AuthMode = 'login' | 'signup' | 'forgot_password' | 'reset_password'
 
 export function LoginPage() {
-  const { signIn, signUp, signInWithGoogle, signInDemo, resetPassword } = useAuth()
+  const { signIn, signUp, signInWithGoogle, signInDemo, resetPassword, updateUserPassword } = useAuth()
+  const navigate = useNavigate()
   const [mode, setMode] = useState<AuthMode>('login')
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -15,6 +18,46 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+
+  // Supabase recovery link lands on /login?reset=true with a recovery session.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    if (params.get('reset') === 'true' || hash.get('type') === 'recovery') {
+      setMode('reset_password')
+    }
+    const { data } = supabase.auth.onAuthStateChange(event => {
+      if (event === 'PASSWORD_RECOVERY') setMode('reset_password')
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  const handleResetPassword = async (e: FormEvent) => {
+    e.preventDefault()
+    if (password.length < 6 || !/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
+      setError('Kata sandi baru minimal 6 karakter dan wajib mengandung huruf dan angka.')
+      return
+    }
+    if (password !== confirmPassword) {
+      setError('Konfirmasi kata sandi tidak cocok.')
+      return
+    }
+    setError(null)
+    setLoading(true)
+    try {
+      const { error } = await updateUserPassword(password)
+      if (error) {
+        setError(error.message || 'Gagal memperbarui kata sandi. Minta tautan pemulihan baru.')
+      } else {
+        toast.success('Kata sandi berhasil diperbarui!')
+        navigate('/app', { replace: true })
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Terjadi kesalahan saat memperbarui kata sandi.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleGoogleSignIn = async () => {
     setError(null)
@@ -188,13 +231,43 @@ export function LoginPage() {
               ? 'Masuk ke akun Anda'
               : mode === 'signup'
                 ? 'Buat akun baru'
-                : 'Pemulihan Kata Sandi'}
+                : mode === 'reset_password'
+                  ? 'Buat Kata Sandi Baru'
+                  : 'Pemulihan Kata Sandi'}
           </p>
         </div>
 
         {/* Login/Register/Forgot Card */}
         <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl rounded-[26px] shadow-xl shadow-blue-500/10 border border-white/80 dark:border-gray-700/50 p-6 sm:p-7 space-y-4">
-          {mode === 'forgot_password' ? (
+          {mode === 'reset_password' ? (
+            <form onSubmit={handleResetPassword} noValidate className="space-y-4">
+              <div className="flex items-center gap-2 pb-1 border-b border-gray-100 dark:border-gray-800">
+                <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-[#2563EB] dark:text-blue-400 flex items-center justify-center">
+                  <KeyRound className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Kata Sandi Baru</h3>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400">Masukkan kata sandi baru untuk akun Anda</p>
+                </div>
+              </div>
+              {error && (
+                <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50">
+                  <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">{error}</p>
+                </div>
+              )}
+              <div>
+                <label htmlFor="new-password" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Kata Sandi Baru</label>
+                <input id="new-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Minimal 6 karakter, huruf dan angka" />
+              </div>
+              <div>
+                <label htmlFor="confirm-new-password" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Konfirmasi Kata Sandi Baru</label>
+                <input id="confirm-new-password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required autoComplete="new-password" className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ulangi kata sandi baru" />
+              </div>
+              <button type="submit" disabled={loading} className="w-full min-h-11 flex items-center justify-center py-3 px-4 rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#3B82F6] text-white font-extrabold text-sm shadow-md shadow-blue-500/25 disabled:opacity-50 cursor-pointer">
+                {loading ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}
+              </button>
+            </form>
+          ) : mode === 'forgot_password' ? (
             /* ─── Forgot Password Form ─── */
             <form onSubmit={handleForgotPassword} noValidate className="space-y-4">
               <div className="flex items-center gap-2 pb-1 border-b border-gray-100 dark:border-gray-800">

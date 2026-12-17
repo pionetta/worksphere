@@ -202,7 +202,7 @@ describe('FinancePage Soft Neumorphism & Layout Structure', () => {
       </MemoryRouter>
     )
 
-    await userEvent.click(screen.getByRole('button', { name: 'Anggaran' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'Anggaran' }))
 
     await waitFor(() => {
       expect(screen.getByText(/Total Anggaran:/)).toBeInTheDocument()
@@ -221,7 +221,7 @@ describe('FinancePage Soft Neumorphism & Layout Structure', () => {
       </MemoryRouter>
     )
 
-    await userEvent.click(screen.getByRole('button', { name: 'Tabungan' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'Tabungan' }))
 
     await waitFor(() => {
       expect(screen.getByText(/Total Terkumpul:/)).toBeInTheDocument()

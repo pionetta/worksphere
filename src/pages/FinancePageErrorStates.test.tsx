@@ -119,7 +119,7 @@ describe('FinancePage Error States', () => {
     it('should show empty state when no wallets exist', async () => {
       renderFinancePage()
 
-      const walletsTab = screen.getByRole('button', { name: 'Dompet' })
+      const walletsTab = screen.getByRole('tab', { name: 'Dompet' })
       await userEvent.click(walletsTab)
 
       await waitFor(() => {
@@ -132,7 +132,7 @@ describe('FinancePage Error States', () => {
 
       renderFinancePage()
 
-      const walletsTab = screen.getByRole('button', { name: 'Dompet' })
+      const walletsTab = screen.getByRole('tab', { name: 'Dompet' })
       await userEvent.click(walletsTab)
 
       await waitFor(() => {
@@ -149,7 +149,7 @@ describe('FinancePage Error States', () => {
 
       renderFinancePage()
 
-      const walletsTab = screen.getByRole('button', { name: 'Dompet' })
+      const walletsTab = screen.getByRole('tab', { name: 'Dompet' })
       await userEvent.click(walletsTab)
 
       await waitFor(() => {
@@ -169,7 +169,7 @@ describe('FinancePage Error States', () => {
     it('should show transaction list when data loads', async () => {
       renderFinancePage()
 
-      const transactionsTab = screen.getByRole('button', { name: 'Transaksi' })
+      const transactionsTab = screen.getByRole('tab', { name: 'Transaksi' })
       await userEvent.click(transactionsTab)
 
       await waitFor(() => {
@@ -182,7 +182,7 @@ describe('FinancePage Error States', () => {
 
       renderFinancePage()
 
-      const transactionsTab = screen.getByRole('button', { name: 'Transaksi' })
+      const transactionsTab = screen.getByRole('tab', { name: 'Transaksi' })
       await userEvent.click(transactionsTab)
 
       await waitFor(() => {
@@ -198,7 +198,7 @@ describe('FinancePage Error States', () => {
     it('should show empty state when no budgets exist', async () => {
       renderFinancePage()
 
-      const budgetsTab = screen.getByRole('button', { name: 'Anggaran' })
+      const budgetsTab = screen.getByRole('tab', { name: 'Anggaran' })
       await userEvent.click(budgetsTab)
 
       await waitFor(() => {
@@ -211,7 +211,7 @@ describe('FinancePage Error States', () => {
 
       renderFinancePage()
 
-      const budgetsTab = screen.getByRole('button', { name: 'Anggaran' })
+      const budgetsTab = screen.getByRole('tab', { name: 'Anggaran' })
       await userEvent.click(budgetsTab)
 
       await waitFor(() => {
@@ -225,7 +225,7 @@ describe('FinancePage Error States', () => {
     it('should show empty state when no savings goals exist', async () => {
       renderFinancePage()
 
-      const savingsTab = screen.getByRole('button', { name: 'Tabungan' })
+      const savingsTab = screen.getByRole('tab', { name: 'Tabungan' })
       await userEvent.click(savingsTab)
 
       await waitFor(() => {
@@ -238,7 +238,7 @@ describe('FinancePage Error States', () => {
 
       renderFinancePage()
 
-      const savingsTab = screen.getByRole('button', { name: 'Tabungan' })
+      const savingsTab = screen.getByRole('tab', { name: 'Tabungan' })
       await userEvent.click(savingsTab)
 
       await waitFor(() => {
@@ -254,22 +254,22 @@ describe('FinancePage Error States', () => {
     it('should switch between tabs', async () => {
       renderFinancePage()
 
-      await userEvent.click(screen.getByRole('button', { name: 'Dompet' }))
+      await userEvent.click(screen.getByRole('tab', { name: 'Dompet' }))
       await waitFor(() => {
         expect(screen.getByText('Belum ada dompet')).toBeInTheDocument()
       })
 
-      await userEvent.click(screen.getByRole('button', { name: 'Transaksi' }))
+      await userEvent.click(screen.getByRole('tab', { name: 'Transaksi' }))
       await waitFor(() => {
         expect(screen.getByText('Riwayat Transaksi')).toBeInTheDocument()
       })
 
-      await userEvent.click(screen.getByRole('button', { name: 'Anggaran' }))
+      await userEvent.click(screen.getByRole('tab', { name: 'Anggaran' }))
       await waitFor(() => {
         expect(screen.getByText('Belum ada anggaran')).toBeInTheDocument()
       })
 
-      await userEvent.click(screen.getByRole('button', { name: 'Tabungan' }))
+      await userEvent.click(screen.getByRole('tab', { name: 'Tabungan' }))
       await waitFor(() => {
         expect(screen.getByText('Belum ada target tabungan')).toBeInTheDocument()
       })

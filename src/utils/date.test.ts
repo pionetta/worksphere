@@ -13,6 +13,7 @@ import {
   formatMonthYear,
   safeParseDate,
   toISODate,
+  todayLocalISO,
 } from './date'
 
 describe('date utilities', () => {
@@ -164,6 +165,20 @@ describe('date utilities', () => {
     it('should format Date to YYYY-MM-DD', () => {
       const date = new Date('2026-08-18T14:30:00Z')
       expect(toISODate(date)).toBe('2026-08-18')
+    })
+  })
+
+  describe('todayLocalISO', () => {
+    it('uses the local calendar date, not UTC, in the early morning', () => {
+      // 00.30 waktu lokal: toISOString() masih tanggal UTC kemarin di WITA.
+      const earlyMorning = new Date(2026, 11, 18, 0, 30)
+      expect(todayLocalISO(earlyMorning)).toBe('2026-12-18')
+      expect(toISODate(earlyMorning)).toBe('2026-12-18')
+    })
+
+    it('uses the local calendar date late at night', () => {
+      const lateNight = new Date(2026, 11, 18, 23, 59)
+      expect(todayLocalISO(lateNight)).toBe('2026-12-18')
     })
   })
 })

@@ -200,7 +200,7 @@ export function LandingPage() {
                 Absensi & Tim
               </h3>
               <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed font-normal">
-                Pencatatan presensi harian anggota tim dengan toggle status cepat (*Hadir, Izin, Libur*), grafik kehadiran mingguan, dan ekspor rekap instan ke PDF / Excel.
+                Pencatatan presensi harian anggota tim dengan toggle status cepat (<em>Hadir, Izin, Libur</em>), grafik kehadiran mingguan, dan ekspor rekap instan ke PDF / Excel.
               </p>
             </div>
 
@@ -213,7 +213,7 @@ export function LandingPage() {
                 Keuangan & Multi-Dompet
               </h3>
               <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed font-normal">
-                Kelola banyak dompet kas (*Tunai, Bank, E-Wallet*), catat transaksi, pantau visualisasi pengeluaran per kategori, dan unduh laporan kas PDF / Excel.
+                Kelola banyak dompet kas (<em>Tunai, Bank, E-Wallet</em>), catat transaksi, pantau visualisasi pengeluaran per kategori, dan unduh laporan kas PDF / Excel.
               </p>
             </div>
 

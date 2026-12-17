@@ -70,7 +70,7 @@ export function AttendanceTrendChart({ recap, attendance }: AttendanceTrendChart
 
   // Calculate overall weekly rate
   const totalRecorded = recap.totalPresent + recap.totalAbsent
-  const attendanceRate = totalRecorded > 0 ? Math.round((recap.totalPresent / totalRecorded) * 100) : 100
+  const attendanceRate = totalRecorded > 0 ? Math.round((recap.totalPresent / totalRecorded) * 100) : null
 
   return (
     <div className="rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 p-4 sm:p-5 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] space-y-4">
@@ -93,7 +93,7 @@ export function AttendanceTrendChart({ recap, attendance }: AttendanceTrendChart
         <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50">
           <Award className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           <span className="text-xs font-black text-emerald-700 dark:text-emerald-300">
-            {attendanceRate}% Hadir
+            {attendanceRate === null ? 'Belum ada data' : `${attendanceRate}% Hadir`}
           </span>
         </div>
       </div>

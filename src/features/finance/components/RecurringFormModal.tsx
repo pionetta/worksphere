@@ -6,6 +6,7 @@ import { RefreshCw, Zap, ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import type { RecurringTransaction, Wallet, Category, RecurringFrequency } from '@/types'
 import type { CreateRecurringInput, UpdateRecurringInput } from '../schemas/recurringSchema'
 import { cn } from '@/lib/utils'
+import { todayLocalISO } from '@/utils/date'
 
 interface RecurringFormModalProps {
   open: boolean
@@ -38,7 +39,7 @@ export function RecurringFormModal({
   const [walletId, setWalletId] = useState<string>('')
   const [categoryId, setCategoryId] = useState<string>('')
   const [frequency, setFrequency] = useState<RecurringFrequency>('monthly')
-  const [startDate, setStartDate] = useState<string>(() => new Date().toISOString().split('T')[0])
+  const [startDate, setStartDate] = useState<string>(() => todayLocalISO())
   const [endDate, setEndDate] = useState<string>('')
   const [autoRecord, setAutoRecord] = useState<boolean>(true)
   const [note, setNote] = useState<string>('')
@@ -62,7 +63,7 @@ export function RecurringFormModal({
       setWalletId(wallets[0]?.id || '')
       setCategoryId('')
       setFrequency('monthly')
-      setStartDate(new Date().toISOString().split('T')[0])
+      setStartDate(todayLocalISO())
       setEndDate('')
       setAutoRecord(true)
       setNote('')

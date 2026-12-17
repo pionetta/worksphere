@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/Input'
 import { cn } from '@/lib/utils'
 import { Trophy, FileText, Star, PartyPopper, Lightbulb, Sparkles, Target } from 'lucide-react'
 import type { JournalEntry, JournalPeriod, JournalType } from '@/types'
+import { todayLocalISO } from '@/utils/date'
 
 interface JournalFormProps {
   initialData?: JournalEntry
@@ -42,7 +43,7 @@ export function JournalForm({
   const [category, setCategory] = useState(initialData?.category ?? 'work')
   const [iconTag, setIconTag] = useState(initialData?.icon_tag ?? 'trophy')
   const [entryDate, setEntryDate] = useState(
-    initialData?.entry_date ?? new Date().toISOString().split('T')[0]
+    initialData?.entry_date ?? todayLocalISO()
   )
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')

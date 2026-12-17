@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import type { WalletWithBalance } from '@/types'
+import { todayLocalISO } from '@/utils/date'
 
 interface AdjustmentFormProps {
   wallets: WalletWithBalance[]
@@ -12,7 +13,7 @@ interface AdjustmentFormProps {
 export function AdjustmentForm({ wallets, onSubmit, onCancel }: AdjustmentFormProps) {
   const [walletId, setWalletId] = useState(wallets[0]?.id || '')
   const [amount, setAmount] = useState('')
-  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0])
+  const [date, setDate] = useState(() => todayLocalISO())
   const [note, setNote] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')

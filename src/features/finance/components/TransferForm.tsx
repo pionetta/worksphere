@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/Input'
 import { formatCurrency } from '@/utils/currency'
 import { ArrowLeftRight, AlertCircle, Sparkles } from 'lucide-react'
 import type { WalletWithBalance } from '@/types'
+import { todayLocalISO } from '@/utils/date'
 
 interface TransferFormProps {
   wallets: WalletWithBalance[]
@@ -45,7 +46,7 @@ export function TransferForm({
   })
 
   const [amount, setAmount] = useState('')
-  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0])
+  const [date, setDate] = useState(() => todayLocalISO())
   const [note, setNote] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')

@@ -30,6 +30,14 @@ export function useFinanceSummary(userId: string | null, month?: number, year?: 
     refresh()
   }, [refresh])
 
+  useEffect(() => {
+    const onSynced = () => {
+      refresh()
+    }
+    window.addEventListener('worksphere-data-synced', onSynced)
+    return () => window.removeEventListener('worksphere-data-synced', onSynced)
+  }, [refresh])
+
   return {
     summary,
     loading,
