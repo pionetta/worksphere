@@ -7,7 +7,6 @@ import {
   updateUserRole,
   updateUserPermissions,
   toggleUserStatus,
-  isDefaultAdminEmail,
 } from './userService'
 import type { User } from '@supabase/supabase-js'
 
@@ -16,31 +15,44 @@ describe('userService', () => {
     await db.profiles.clear()
   })
 
-  it('should identify default admin emails correctly', () => {
-    expect(isDefaultAdminEmail('rusdiaristiawan@gmail.com')).toBe(true)
-    expect(isDefaultAdminEmail('RUSDIARISTIAWAN@GMAIL.COM')).toBe(true)
-    expect(isDefaultAdminEmail('admin@worksphere.local')).toBe(true)
-    expect(isDefaultAdminEmail('regularuser@gmail.com')).toBe(false)
-    expect(isDefaultAdminEmail('')).toBe(false)
-  })
-
-  it('should create and upgrade admin profile for admin email', async () => {
+  it('never grants admin from email or user_metadata (issue #19)', async () => {
     const mockAdminUser: User = {
       id: 'admin-1',
       email: 'rusdiaristiawan@gmail.com',
       app_metadata: {},
-      user_metadata: { full_name: 'Rusdi Aristiawan' },
+      user_metadata: { full_name: 'Rusdi Aristiawan', role: 'admin' },
       aud: 'authenticated',
       created_at: new Date().toISOString(),
     }
 
     const profile = await ensureUserProfile(mockAdminUser)
     expect(profile.id).toBe('admin-1')
-    expect(profile.role).toBe('admin')
-    expect(profile.permissions.attendance).toBe(true)
-    expect(profile.permissions.finance).toBe(true)
-    expect(profile.permissions.todo).toBe(true)
+    expect(profile.role).toBe('user')
     expect(profile.is_active).toBe(true)
+  })
+
+  it('downgrades a forged admin role in the local cache', async () => {
+    await db.profiles.put({
+      id: 'forged-1',
+      email: 'forged@example.com',
+      display_name: 'Forged',
+      role: 'admin',
+      permissions: { attendance: true, finance: true, todo: true },
+      is_active: true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    const mockUser: User = {
+      id: 'forged-1',
+      email: 'forged@example.com',
+      app_metadata: {},
+      user_metadata: { full_name: 'Forged', role: 'admin' },
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+    }
+
+    const profile = await ensureUserProfile(mockUser)
+    expect(profile.role).toBe('user')
   })
 
   it('should create regular user profile with default permissions', async () => {

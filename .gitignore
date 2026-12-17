@@ -37,3 +37,6 @@ __pycache__/
 .temp_*
 *.pdf
 dev-dist/
+
+# Browser profiles may contain live sessions — never commit
+.temp_browser_profile/

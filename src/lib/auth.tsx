@@ -5,7 +5,6 @@ import {
   ensureUserProfile,
   getUserProfile,
   DEFAULT_PERMISSIONS,
-  isDefaultAdminEmail,
 } from '@/services/userService'
 import type { UserRole, UserPermissions } from '@/types'
 
@@ -26,12 +25,34 @@ export const DEMO_STORAGE_KEY = 'worksphere_local_user'
 export const DEMO_USER: User = {
   id: '00000000-0000-4000-8000-000000000001',
   app_metadata: { provider: 'email' },
-  user_metadata: { full_name: 'Pengguna Demo', role: 'admin' },
+  user_metadata: { full_name: 'Pengguna Demo', role: 'user' },
   aud: 'authenticated',
   created_at: '2026-08-22T00:00:00.000Z',
   email: 'demo@worksphere.local',
   role: 'authenticated',
   updated_at: '2026-08-22T00:00:00.000Z',
+}
+
+/**
+ * The demo session lives in localStorage, which anyone can edit.
+ * Only accept the fixed demo identity and rebuild it from DEMO_USER
+ * so a forged entry can never become another user or an admin
+ * (issue #19). Display-name/avatar customizations are kept.
+ */
+function normalizeDemoUser(parsed: unknown): User | null {
+  if (!parsed || typeof parsed !== 'object') return null
+  const candidate = parsed as User
+  if (candidate.id !== DEMO_USER.id) return null
+  const meta = candidate.user_metadata ?? {}
+  return {
+    ...DEMO_USER,
+    user_metadata: {
+      ...DEMO_USER.user_metadata,
+      ...(typeof meta.full_name === 'string' ? { full_name: meta.full_name } : {}),
+      ...(typeof meta.username === 'string' ? { username: meta.username } : {}),
+      ...(typeof meta.avatar_url === 'string' ? { avatar_url: meta.avatar_url } : {}),
+    },
+  }
 }
 
 export interface SignUpOptions {
@@ -119,14 +140,11 @@ export async function signUp(
         ? `${window.location.origin}/app`
         : undefined)
 
-    const isAdmin = isDefaultAdminEmail(email)
-    const role: UserRole = isAdmin ? 'admin' : 'user'
-
     const signUpParams: {
       email: string
       password: string
       options?: {
-        data?: { username?: string; full_name?: string; role?: UserRole }
+        data?: { username?: string; full_name?: string }
         emailRedirectTo?: string
       }
     } = {
@@ -139,7 +157,6 @@ export async function signUp(
         ...(options?.username
           ? { username: options.username.trim(), full_name: options.username.trim() }
           : {}),
-        role,
       },
       ...(redirectUrl ? { emailRedirectTo: redirectUrl } : {}),
     }
@@ -158,7 +175,11 @@ export async function updateUserProfile(data: {
   try {
     const isDemo = localStorage.getItem(DEMO_STORAGE_KEY)
     if (isDemo) {
-      const parsed = JSON.parse(isDemo)
+      const parsed = normalizeDemoUser(JSON.parse(isDemo))
+      if (!parsed) {
+        localStorage.removeItem(DEMO_STORAGE_KEY)
+        return { data: null, error: null }
+      }
       const updatedUser: User = {
         ...parsed,
         user_metadata: {
@@ -231,7 +252,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const localUserJson = localStorage.getItem(DEMO_STORAGE_KEY)
     if (localUserJson) {
       try {
-        return JSON.parse(localUserJson)
+        const demoUser = normalizeDemoUser(JSON.parse(localUserJson))
+        if (demoUser) return demoUser
+        localStorage.removeItem(DEMO_STORAGE_KEY)
       } catch {
         localStorage.removeItem(DEMO_STORAGE_KEY)
       }
@@ -258,9 +281,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPermissions(profile.permissions)
       setIsActive(profile.is_active)
     } catch {
-      // Fallback: check email whitelist
-      const isAdmin = isDefaultAdminEmail(currentUser.email)
-      setRole(isAdmin ? 'admin' : 'user')
+      // No confirmed cloud profile: never grant admin client-side.
+      setRole('user')
       setPermissions(DEFAULT_PERMISSIONS)
       setIsActive(true)
     }
@@ -280,10 +302,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const localUserJson = localStorage.getItem(DEMO_STORAGE_KEY)
     if (localUserJson) {
       try {
-        const parsed = JSON.parse(localUserJson)
-        setUser(parsed)
-        syncProfile(parsed).finally(() => setLoading(false))
-        return
+        const parsed = normalizeDemoUser(JSON.parse(localUserJson))
+        if (parsed) {
+          setUser(parsed)
+          syncProfile(parsed).finally(() => setLoading(false))
+          return
+        }
+        localStorage.removeItem(DEMO_STORAGE_KEY)
       } catch {
         localStorage.removeItem(DEMO_STORAGE_KEY)
       }
@@ -328,10 +353,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           payload => {
             if (payload.new) {
               const item = payload.new as any
-              const isAdmin = isDefaultAdminEmail(currentUser.email)
-              setRole(isAdmin ? 'admin' : (item.role as UserRole) || 'user')
+              const nextRole: UserRole = item.role === 'admin' ? 'admin' : 'user'
+              setRole(nextRole)
               setPermissions(
-                isAdmin
+                nextRole === 'admin'
                   ? { attendance: true, finance: true, todo: true }
                   : item.permissions || DEFAULT_PERMISSIONS
               )
