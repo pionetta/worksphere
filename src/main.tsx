@@ -3,14 +3,8 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
 
-// Register Service Worker for PWA
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((err) => {
-      console.log('SW registration error:', err)
-    })
-  })
-}
+// Service worker didaftarkan sekali oleh vite-plugin-pwa (registerSW.js,
+// autoUpdate). Jangan daftar manual di sini — itu penyebab dua sistem SW.
 
 // Automatically recover from stale dynamic import chunks on new deployments
 if (typeof window !== 'undefined') {

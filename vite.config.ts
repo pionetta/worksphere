@@ -25,6 +25,12 @@ export default defineConfig({
         orientation: 'portrait',
         scope: '/',
         start_url: '/',
+        shortcuts: [
+          { name: 'Dashboard', short_name: 'Dashboard', url: '/app', description: 'Buka dashboard', icons: [{ src: '/icons/icon-96x96.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'Absensi', short_name: 'Absensi', url: '/app/attendance', description: 'Buka menu absensi', icons: [{ src: '/icons/icon-96x96.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'Keuangan', short_name: 'Keuangan', url: '/app/finance', description: 'Buka catatan keuangan', icons: [{ src: '/icons/icon-96x96.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'To-Do', short_name: 'Tugas', url: '/app/todo', description: 'Buka daftar tugas', icons: [{ src: '/icons/icon-96x96.png', sizes: '96x96', type: 'image/png' }] },
+        ],
         icons: [
           {
             src: '/icons/icon-72x72.png',
@@ -82,21 +88,39 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Satu-satunya service worker: hasil generateSW ini (/sw.js).
+        // Respons API Supabase terautentikasi TIDAK PERNAH di-cache:
+        // tidak ada runtimeCaching untuk supabase.co, dan precache hanya
+        // aset statis hasil build. Data offline hidup di Dexie/IndexedDB.
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        // Chunk ekspor berat dimuat dinamis saat tombol ditekan; jangan
+        // ikut precache agar instalasi PWA ringan.
+        globIgnores: ['**/exceljs*.js', '**/jspdf*.js', '**/html2canvas*.js', '**/index.es-*.js', '**/purify.es-*.js'],
+        maximumFileSizeToCacheInBytes: 1024 * 1024,
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/.*supabase\.co\/.*/i,
-            handler: 'NetworkFirst',
+            // Font Google: aman di-cache, bukan data pengguna.
+            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
+            handler: 'CacheFirst',
             options: {
-              cacheName: 'supabase-cache',
-              networkTimeoutSeconds: 10,
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
+              cacheName: 'google-fonts',
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // Gambar same-origin di luar precache.
+            urlPattern: /\.(?:png|jpg|jpeg|svg|webp)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'images',
+              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
             },
           },
         ],
