@@ -34,6 +34,16 @@ vi.mock('@/hooks/useNetworkStatus', () => ({
   useNetworkStatus: () => 'online',
 }))
 
+
+vi.mock('@/lib/supabase', () => ({
+  supabase: {
+    auth: {
+      updateUser: vi.fn(),
+      onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
+    },
+  },
+}))
+
 vi.mock('@/pages/LandingPage', () => ({
   LandingPage: () => <div>Halaman Utama Worksphere</div>,
 }))
@@ -111,7 +121,7 @@ describe('App Routes', () => {
     })
   })
 
-  it('should redirect unknown routes to LandingPage on /', async () => {
+  it('should show 404 page for unknown routes', async () => {
     mockUseAuth.mockReturnValue({
       user: null,
       loading: false,
@@ -124,7 +134,8 @@ describe('App Routes', () => {
       </MemoryRouter>
     )
     await waitFor(() => {
-      expect(screen.getByText('Halaman Utama Worksphere')).toBeInTheDocument()
+      expect(screen.getByText('Halaman tidak ditemukan')).toBeInTheDocument()
+      expect(screen.getByText('Kembali ke Beranda')).toBeInTheDocument()
     })
   })
 
