@@ -187,10 +187,25 @@ describe('Vite PWA Configuration', () => {
     expect(viteConfig).toContain('maximumFileSizeToCacheInBytes')
   })
 
-  it('should have runtimeCaching for Supabase', () => {
+  it('must never cache authenticated Supabase API responses (#24)', () => {
     expect(viteConfig).toContain('runtimeCaching')
-    expect(viteConfig).toContain('supabase')
-    expect(viteConfig).toContain('NetworkFirst')
+    // No runtime cache rule may match the Supabase origin.
+    expect(viteConfig).not.toMatch(/urlPattern:[^\n]*supabase/)
+    expect(viteConfig).not.toContain('supabase-cache')
+  })
+
+  it('has exactly one service worker system (#24)', () => {
+    expect(fs.existsSync(path.join(root, 'public', 'sw.js'))).toBe(false)
+    expect(fs.existsSync(path.join(root, 'public', 'manifest.json'))).toBe(false)
+    const main = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf-8')
+    expect(main).not.toContain("serviceWorker.register")
+  })
+
+  it('manifest shortcuts point to real /app routes', () => {
+    if (!distManifest) return
+    const m = JSON.parse(distManifest)
+    expect(m.shortcuts?.length).toBeGreaterThanOrEqual(3)
+    for (const sc of m.shortcuts) expect(sc.url).toMatch(/^\/app(\/|$)/)
   })
 })
 
