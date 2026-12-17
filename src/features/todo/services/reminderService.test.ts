@@ -4,6 +4,7 @@ import * as reminderService from '@/features/todo/services/reminderService'
 beforeEach(() => {
   vi.useFakeTimers()
   reminderService.clearAllReminders()
+  localStorage.clear()
 })
 
 describe('reminderService', () => {
@@ -135,6 +136,32 @@ describe('reminderService', () => {
       reminderService.clearAllReminders()
 
       vi.advanceTimersByTime(5000)
+      expect(mockNotification).not.toHaveBeenCalled()
+    })
+
+    it('should not refire a past reminder already fired (#41)', () => {
+      const mockNotification = vi.fn()
+      Object.defineProperty(globalThis, 'Notification', {
+        value: Object.assign(mockNotification, { permission: 'granted' }),
+        writable: true,
+        configurable: true,
+      })
+      const past = new Date(Date.now() - 60000).toISOString()
+      reminderService.scheduleReminder('task-past', past, 'Past Task')
+      reminderService.scheduleReminder('task-past', past, 'Past Task')
+      expect(mockNotification).toHaveBeenCalledTimes(1)
+    })
+
+    it('should not fire immediately for reminders beyond setTimeout overflow (#41)', () => {
+      const mockNotification = vi.fn()
+      Object.defineProperty(globalThis, 'Notification', {
+        value: Object.assign(mockNotification, { permission: 'granted' }),
+        writable: true,
+        configurable: true,
+      })
+      const farFuture = new Date(Date.now() + 40 * 24 * 60 * 60 * 1000).toISOString()
+      reminderService.scheduleReminder('task-far', farFuture, 'Far Task')
+      vi.advanceTimersByTime(60 * 1000)
       expect(mockNotification).not.toHaveBeenCalled()
     })
   })

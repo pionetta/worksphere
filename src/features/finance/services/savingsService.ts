@@ -1,3 +1,4 @@
+import { db } from '@/lib/db'
 import * as savingsRepo from '@/features/finance/repositories/savingsRepository'
 import {
   createSavingsGoalSchema,
@@ -69,25 +70,26 @@ export async function updateSavingsGoal(
 
 export async function addToSavings(id: string, amount: number): Promise<void> {
   const data = validate(addToSavingsSchema, { amount })
-  const goal = await savingsRepo.getSavingsGoalById(id)
-  if (!goal) throw new Error('Tujuan tabungan tidak ditemukan.')
-
-  return savingsRepo.updateSavingsGoal(id, {
-    current_amount: goal.current_amount + data.amount,
+  return db.transaction('rw', db.savings_goals, db.sync_queue, async () => {
+    const goal = await savingsRepo.getSavingsGoalById(id)
+    if (!goal) throw new Error('Tujuan tabungan tidak ditemukan.')
+    return savingsRepo.updateSavingsGoal(id, {
+      current_amount: goal.current_amount + data.amount,
+    })
   })
 }
 
 export async function withdrawFromSavings(id: string, amount: number): Promise<void> {
   const data = validate(withdrawFromSavingsSchema, { amount })
-  const goal = await savingsRepo.getSavingsGoalById(id)
-  if (!goal) throw new Error('Tujuan tabungan tidak ditemukan.')
-
-  if (data.amount > goal.current_amount) {
-    throw new Error('Nominal penarikan melebihi saldo tabungan saat ini.')
-  }
-
-  return savingsRepo.updateSavingsGoal(id, {
-    current_amount: goal.current_amount - data.amount,
+  return db.transaction('rw', db.savings_goals, db.sync_queue, async () => {
+    const goal = await savingsRepo.getSavingsGoalById(id)
+    if (!goal) throw new Error('Tujuan tabungan tidak ditemukan.')
+    if (data.amount > goal.current_amount) {
+      throw new Error('Nominal penarikan melebihi saldo tabungan saat ini.')
+    }
+    return savingsRepo.updateSavingsGoal(id, {
+      current_amount: goal.current_amount - data.amount,
+    })
   })
 }
 

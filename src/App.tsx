@@ -88,6 +88,17 @@ function NotFoundPage() {
   )
 }
 
+
+function safeReturnPath(state: unknown): string {
+  const from = (state as { from?: { pathname?: string; search?: string } } | null)?.from
+  const path = from?.pathname
+  // Only internal app paths; never an open redirect (#40).
+  if (path && (path === '/app' || path.startsWith('/app/'))) {
+    return path + (from?.search ?? '')
+  }
+  return '/app'
+}
+
 export function AppRoutes() {
   const { isAuthenticated, loading } = useAuth()
   const { theme, setTheme } = useTheme()
@@ -118,7 +129,7 @@ export function AppRoutes() {
         path="/login"
         element={
           isAuthenticated && !location.search.includes('reset=true') && !location.hash.includes('type=recovery') ? (
-            <Navigate to="/app" replace />
+            <Navigate to={safeReturnPath(location.state)} replace />
           ) : (
             <LoginPage />
           )
@@ -139,7 +150,9 @@ export function AppRoutes() {
           element={
             <ErrorBoundary fallbackTitle="Kendala Memuat Dashboard">
               <Suspense fallback={<LoadingScreen />}>
-                <DashboardPage />
+                <PermissionGuard>
+                  <DashboardPage />
+                </PermissionGuard>
               </Suspense>
             </ErrorBoundary>
           }

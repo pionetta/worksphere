@@ -105,7 +105,7 @@ export async function updateTask(
 
   if (parsed.status === 'completed') {
     updatePayload.completed_at = new Date().toISOString()
-  } else if (parsed.status === 'todo' || parsed.status === 'in_progress') {
+  } else if (parsed.status !== undefined) {
     updatePayload.completed_at = null
   }
 
