@@ -21,6 +21,7 @@ import type {
   Profile,
   SyncQueueRow,
   AppNotification,
+  TransactionTemplate,
 } from '@/types'
 
 // ─── Database Definition ──────────────────────────────────────────────────────
@@ -47,6 +48,7 @@ class WorksphereDB extends Dexie {
   profiles!: EntityTable<Profile, 'id'>
   sync_queue!: EntityTable<SyncQueueRow, 'id'>
   notifications!: EntityTable<AppNotification, 'id'>
+  transaction_templates!: EntityTable<TransactionTemplate, 'id'>
 
   constructor() {
     super('worksphere')
@@ -201,6 +203,34 @@ class WorksphereDB extends Dexie {
       profiles: 'id, email, role, is_active, created_at',
       sync_queue: 'id, user_id, operation, entity, entity_id, status, created_at',
       notifications: 'id, user_id, kind, entity_id, is_read, created_at',
+    })
+    // Version 9 — Local quick transaction templates (C12)
+    this.version(9).stores({
+      members: 'id, user_id, name, is_active',
+      attendance: 'id, user_id, member_id, attendance_date, [user_id+member_id+attendance_date]',
+      wallets: 'id, user_id, name, type, is_active',
+      wallet_members: 'id, wallet_id, user_id, status, role, created_at',
+      workspaces: 'id, owner_id, name, created_at',
+      workspace_members: 'id, workspace_id, user_id, status, role, created_at',
+      categories: 'id, user_id, name, type, is_active',
+      transactions:
+        'id, user_id, wallet_id, type, category_id, transaction_date, transfer_group_id, deleted_at',
+      budgets: 'id, user_id, category_id, month, year',
+      savings_goals: 'id, user_id, name, deadline',
+      debts: 'id, user_id, type, person_name, status, due_date',
+      tasks: 'id, user_id, workspace_id, assignee_id, status, priority, category, timeframe, due_date, deleted_at',
+      subtasks: 'id, task_id, user_id, is_completed',
+      habits: 'id, user_id, title, frequency, is_archived, created_at',
+      habit_logs:
+        'id, user_id, habit_id, completed_date, [user_id+habit_id+completed_date], created_at',
+      wishlists: 'id, user_id, period, priority, status, target_date, created_at',
+      journal_entries: 'id, user_id, type, period, category, entry_date, created_at',
+      recurring_transactions:
+        'id, user_id, wallet_id, type, frequency, next_due_date, is_active, created_at',
+      profiles: 'id, email, role, is_active, created_at',
+      sync_queue: 'id, user_id, operation, entity, entity_id, status, created_at',
+      notifications: 'id, user_id, kind, entity_id, is_read, created_at',
+      transaction_templates: 'id, user_id, name, type, wallet_id, category_id, created_at',
     })
   }
 }

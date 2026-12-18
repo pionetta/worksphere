@@ -51,6 +51,7 @@ export type {
   JournalEntry,
   SyncQueueRow,
   AppNotification,
+  TransactionTemplate,
   AppNotificationKind,
   // Database schema
   Database,

@@ -9,6 +9,7 @@ import {
   ArrowLeftRight,
   Settings2,
   Pencil,
+  Zap,
 } from 'lucide-react'
 import type { Transaction } from '@/types'
 
@@ -19,6 +20,8 @@ interface TransactionDetailProps {
   onClose: () => void
   onEdit?: (transaction: Transaction) => void
   onDelete?: (id: string) => void
+  /** C12: simpan transaksi ini sebagai template cepat. */
+  onSaveTemplate?: (transaction: Transaction) => void
 }
 
 const typeConfig = {
@@ -78,6 +81,7 @@ export function TransactionDetail({
   onClose,
   onEdit,
   onDelete,
+  onSaveTemplate,
 }: TransactionDetailProps) {
   if (!transaction) return null
 
@@ -124,6 +128,19 @@ export function TransactionDetail({
           <DetailRow label="Catatan" value={transaction.note} />
           <DetailRow label="ID Transaksi" value={transaction.id.slice(0, 8) + '...'} />
         </div>
+
+        {onSaveTemplate && isEditable && (
+          <div className="pt-2">
+            <Button
+              variant="secondary"
+              className="w-full"
+              icon={<Zap className="w-4 h-4" />}
+              onClick={() => onSaveTemplate(transaction)}
+            >
+              Simpan sebagai Template Cepat
+            </Button>
+          </div>
+        )}
 
         {onEdit && isEditable && (
           <div className="pt-2">

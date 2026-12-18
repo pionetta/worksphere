@@ -8,6 +8,8 @@ import { useBudgets } from '@/features/finance/hooks/useBudgets'
 import { useSavingsGoals } from '@/features/finance/hooks/useSavingsGoals'
 import { useFinanceSummary } from '@/features/finance/hooks/useFinanceSummary'
 import * as categoryService from '@/features/finance/services/categoryService'
+import * as templateService from '@/features/finance/services/transactionTemplateService'
+import { TransactionTemplateChips } from '@/features/finance/components/TransactionTemplateChips'
 import { WalletCard } from '@/features/finance/components/WalletCard'
 import { WalletForm } from '@/features/finance/components/WalletForm'
 import { TransactionForm } from '@/features/finance/components/TransactionForm'
@@ -74,7 +76,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatCurrency } from '@/utils/currency'
-import type { Category, Transaction, Debt, RecurringTransaction, WalletWithBalance } from '@/types'
+import type { Category, Transaction, TransactionTemplate, Debt, RecurringTransaction, WalletWithBalance } from '@/types'
 import {
   useFilteredTransactions,
   DEFAULT_FILTERS,
@@ -285,6 +287,14 @@ export function FinancePage() {
   const [transactionType, setTransactionType] = useState<'income' | 'expense'>('expense')
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null)
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null)
+  // C12: template transaksi cepat (lokal)
+  const [templates, setTemplates] = useState<TransactionTemplate[]>([])
+  const [templatePrefill, setTemplatePrefill] = useState<TransactionTemplate | null>(null)
+  const refreshTemplates = useCallback(async () => {
+    if (!userId) return
+    setTemplates(await templateService.listTemplates(userId))
+  }, [userId])
+  useEffect(() => { void refreshTemplates() }, [refreshTemplates])
 
   const [showTransferForm, setShowTransferForm] = useState(false)
   const [selectedTransferSourceId, setSelectedTransferSourceId] = useState<string | null>(null)
@@ -1512,6 +1522,51 @@ export function FinancePage() {
             </div>
           </div>
 
+          <TransactionTemplateChips
+            templates={templates}
+            walletMap={walletMap}
+            categoryMap={categoryMap}
+            onApply={async template => {
+              if (!userId) return
+              try {
+                await templateService.applyTemplate(userId, template.id)
+                toast.success(`"${template.name}" tercatat hari ini`)
+                await transactionsHook.refresh()
+                await walletsHook.refresh()
+                await summaryHook.refresh()
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : 'Template tidak bisa dipakai')
+                // Tawarkan perbaiki: buka form terisi template.
+                setTransactionType(template.type)
+                setEditingTransaction(null)
+                setTemplatePrefill(template)
+                setShowTransactionForm(true)
+              }
+            }}
+            onEditAmount={template => {
+              setTransactionType(template.type)
+              setEditingTransaction(null)
+              setTemplatePrefill(template)
+              setShowTransactionForm(true)
+            }}
+            onDelete={template => {
+              setPendingDelete({
+                message: `Hapus template "${template.name}"? Transaksi yang sudah tercatat tidak berubah.`,
+                label: 'Hapus',
+                onConfirm: async () => {
+                  if (!userId) return
+                  try {
+                    await templateService.deleteTemplate(userId, template.id)
+                    toast.success(`Template "${template.name}" dihapus`)
+                    await refreshTemplates()
+                  } catch {
+                    toast.error('Gagal menghapus template')
+                  }
+                },
+              })
+            }}
+          />
+
           {transactionsHook.loading ? (
             <LoadingState text="Memuat transaksi..." />
           ) : transactionsHook.error ? (
@@ -2298,6 +2353,17 @@ export function FinancePage() {
           selectedTransaction?.wallet_id ? walletMap[selectedTransaction.wallet_id] : undefined
         }
         onClose={() => setSelectedTransaction(null)}
+        onSaveTemplate={async t => {
+          if (!userId) return
+          try {
+            const name = t.note?.trim() || (t.category_id ? categoryMap[t.category_id] : undefined)
+            await templateService.createTemplateFromTransaction(userId, t, name)
+            toast.success('Template cepat tersimpan')
+            await refreshTemplates()
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : 'Gagal menyimpan template')
+          }
+        }}
         onEdit={t => {
           if (t.type === 'income' || t.type === 'expense') {
             setTransactionType(t.type)
@@ -2581,6 +2647,7 @@ export function FinancePage() {
         onClose={() => {
           setShowTransactionForm(false)
           setEditingTransaction(null)
+          setTemplatePrefill(null)
         }}
         title={
           editingTransaction
@@ -2592,11 +2659,24 @@ export function FinancePage() {
       >
         <div className="pb-4">
           <TransactionForm
-            key={editingTransaction?.id ?? 'new-transaction'}
+            key={editingTransaction?.id ?? templatePrefill?.id ?? 'new-transaction'}
             wallets={walletsHook.wallets}
             categories={categories}
             type={transactionType}
             initialData={editingTransaction ?? undefined}
+            initialValues={
+              !editingTransaction && templatePrefill
+                ? {
+                    walletId: walletMap[templatePrefill.wallet_id] ? templatePrefill.wallet_id : undefined,
+                    amount: templatePrefill.amount,
+                    categoryId:
+                      templatePrefill.category_id && categoryMap[templatePrefill.category_id]
+                        ? templatePrefill.category_id
+                        : null,
+                    note: templatePrefill.note ?? templatePrefill.name,
+                  }
+                : undefined
+            }
             onTypeChange={setTransactionType}
             onManageCategories={() => setShowCategoryModal(true)}
             onSubmit={async (walletId, amount, categoryId, date, note, effectiveType) => {
@@ -2634,6 +2714,7 @@ export function FinancePage() {
                 }
                 setShowTransactionForm(false)
                 setEditingTransaction(null)
+                setTemplatePrefill(null)
                 await walletsHook.refresh()
                 await summaryHook.refresh()
               } catch {
@@ -2643,6 +2724,7 @@ export function FinancePage() {
             onCancel={() => {
               setShowTransactionForm(false)
               setEditingTransaction(null)
+              setTemplatePrefill(null)
             }}
           />
         </div>
