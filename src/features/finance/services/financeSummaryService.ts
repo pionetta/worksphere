@@ -1,5 +1,6 @@
 import * as transactionRepo from '@/features/finance/repositories/transactionRepository'
 import * as walletBalanceService from './walletBalanceService'
+import { db } from '@/lib/db'
 
 export interface FinanceSummary {
   totalBalance: number
@@ -57,4 +58,24 @@ export async function getFinanceSummaryByMonth(
     netIncome: totalIncome - totalExpense,
     transactionCount: transactions.length,
   }
+}
+
+/**
+ * Transaksi untuk grafik arus kas: milik pengguna ditambah transaksi di
+ * dompet bersama yang keanggotaannya diterima (termasuk dari editor lain),
+ * dideduplikasi per id. Konsisten dengan cakupan pencarian global.
+ */
+export async function getCashflowTransactions(userId: string) {
+  const own = await transactionRepo.listTransactions(userId)
+  const memberships = await db.wallet_members.where('user_id').equals(userId).toArray()
+  const sharedWalletIds = memberships
+    .filter(m => m.status === 'accepted')
+    .map(m => m.wallet_id)
+  if (sharedWalletIds.length === 0) return own
+
+  const seen = new Set(own.map(t => t.id))
+  const shared = (
+    await Promise.all(sharedWalletIds.map(id => transactionRepo.listTransactionsByWallet(id)))
+  ).flat()
+  return [...own, ...shared.filter(t => !seen.has(t.id))]
 }

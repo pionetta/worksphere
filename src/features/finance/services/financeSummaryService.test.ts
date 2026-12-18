@@ -83,3 +83,27 @@ describe('financeSummaryService', () => {
     })
   })
 })
+
+describe('getCashflowTransactions (C11)', () => {
+  it('mencakup transaksi sendiri dan dompet bersama accepted, bukan pending/orang lain', async () => {
+    await db.wallet_members.clear()
+    const now = new Date().toISOString()
+    const seedTx = (id: string, user: string, wallet: string) =>
+      db.transactions.add({
+        id, user_id: user, wallet_id: wallet, type: 'expense', amount: 10000,
+        category_id: null, transaction_date: '2026-12-18', note: null,
+        transfer_group_id: null, created_at: now, updated_at: now, deleted_at: null,
+      })
+    await seedTx('own-1', userId, walletId)
+    await seedTx('shared-1', 'pemilik-lain', 'dompet-bersama')
+    await seedTx('pending-1', 'pemilik-lain', 'dompet-pending')
+    await seedTx('asing-1', 'orang-asing', 'dompet-asing')
+    await db.wallet_members.bulkAdd([
+      { id: 'm1', wallet_id: 'dompet-bersama', user_id: userId, role: 'editor', status: 'accepted', invited_email: null, created_at: now, updated_at: now },
+      { id: 'm2', wallet_id: 'dompet-pending', user_id: userId, role: 'viewer', status: 'pending', invited_email: null, created_at: now, updated_at: now },
+    ])
+
+    const result = await financeSummaryService.getCashflowTransactions(userId)
+    expect(result.map(t => t.id).sort()).toEqual(['own-1', 'shared-1'])
+  })
+})
