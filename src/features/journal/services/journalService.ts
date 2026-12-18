@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { queueCreate, queueUpdate, queueDelete, ENTITY_NAMES } from '@/lib/sync/syncHelper'
 import type { JournalEntry, JournalPeriod, JournalType } from '@/types'
 
 export async function getAllJournalEntries(userId: string): Promise<JournalEntry[]> {
@@ -59,7 +60,13 @@ export async function addJournalEntry(
     updated_at: now,
   }
 
-  await db.journal_entries.add(entry)
+  // #21: local write and sync entry commit atomically (#23 pattern).
+  await db.transaction('rw', db.journal_entries, db.sync_queue, async () => {
+    await db.journal_entries.add(entry)
+    await queueCreate(userId, ENTITY_NAMES.journal_entry, entry.id, {
+      ...entry,
+    })
+  })
   return entry
 }
 
@@ -72,15 +79,30 @@ export async function updateJournalEntry(
     >
   >
 ): Promise<void> {
+  const existing = await db.journal_entries.get(id)
+  if (!existing) return
+
   const now = new Date().toISOString()
-  await db.journal_entries.update(id, {
-    ...data,
-    updated_at: now,
+  const updates = { ...data, updated_at: now }
+  await db.transaction('rw', db.journal_entries, db.sync_queue, async () => {
+    await db.journal_entries.update(id, updates)
+    // Full row payload: the sync upsert must satisfy NOT NULL/RLS checks
+    // on the proposed row even when it lands as an update.
+    await queueUpdate(existing.user_id, ENTITY_NAMES.journal_entry, id, {
+      ...existing,
+      ...updates,
+    })
   })
 }
 
 export async function deleteJournalEntry(id: string): Promise<void> {
-  await db.journal_entries.delete(id)
+  const existing = await db.journal_entries.get(id)
+  if (!existing) return
+
+  await db.transaction('rw', db.journal_entries, db.sync_queue, async () => {
+    await db.journal_entries.delete(id)
+    await queueDelete(existing.user_id, ENTITY_NAMES.journal_entry, id)
+  })
 }
 
 export interface JournalSummary {

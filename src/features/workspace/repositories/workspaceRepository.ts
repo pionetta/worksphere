@@ -73,11 +73,13 @@ export async function updateWorkspace(
   await db.transaction('rw', db.workspaces, db.sync_queue, async () => {
     await db.workspaces.put(updated)
 
+    // Full row payload: a partial payload has no id/owner_id, so the
+    // sync upsert would insert a broken row instead of updating (#21).
     await queueUpdate(
       operatorUserId,
       ENTITY_NAMES.workspace,
       id,
-      data as Record<string, unknown>
+      updated as unknown as Record<string, unknown>
     )
   })
 }
@@ -148,11 +150,13 @@ export async function updateWorkspaceMember(
   await db.transaction('rw', db.workspace_members, db.sync_queue, async () => {
     await db.workspace_members.put(updated)
 
+    // Full row payload: accepting an invite upserts this row, and the
+    // RLS guard compares it against the pending invite (#21).
     await queueUpdate(
       operatorUserId,
       ENTITY_NAMES.workspace_member,
       id,
-      data as Record<string, unknown>
+      updated as unknown as Record<string, unknown>
     )
   })
 }

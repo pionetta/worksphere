@@ -117,6 +117,8 @@ export const ENTITY_NAMES = {
   wallet_member: 'wallet_member',
   workspace: 'workspace',
   workspace_member: 'workspace_member',
+  wishlist: 'wishlist',
+  journal_entry: 'journal_entry',
 } as const
 
 // ─── Convenience Functions ────────────────────────────────────────────────────

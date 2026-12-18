@@ -5,10 +5,13 @@
 // stripped before a payload reaches PostgREST, so a local-only field can
 // never make the whole upsert fail with "column does not exist" (#20).
 //
-// Entities whose tables do not exist in production yet (workspace,
-// workspace_member, wallet_member, habit, habit_log, recurring_transaction)
-// keep their local shape; their sync still fails at the table level until
-// those tables are created (#21), but payloads stay clean.
+// Migration 20261218000001_remaining_tables_rls.sql (#21) creates the
+// remaining tables (habits, habit_logs, recurring_transactions,
+// workspaces, workspace_members, wallet_members, wishlists,
+// journal_entries) and tasks.workspace_id/assignee_id, so those entities
+// are whitelisted with their full column shape below. Until that
+// migration is applied to production their sync still fails at the
+// table level, but payloads stay clean.
 
 export const ENTITY_COLUMNS: Record<string, readonly string[]> = {
   member: ['id', 'user_id', 'name', 'note', 'is_active', 'created_at', 'updated_at'],
@@ -100,6 +103,8 @@ export const ENTITY_COLUMNS: Record<string, readonly string[]> = {
     'status',
     'priority',
     'timeframe',
+    'workspace_id',
+    'assignee_id',
     'category',
     'due_date',
     'reminder_at',
@@ -179,6 +184,34 @@ export const ENTITY_COLUMNS: Record<string, readonly string[]> = {
     'role',
     'status',
     'invited_email',
+    'created_at',
+    'updated_at',
+  ],
+  wishlist: [
+    'id',
+    'user_id',
+    'title',
+    'estimated_price',
+    'period',
+    'priority',
+    'target_date',
+    'url',
+    'note',
+    'status',
+    'achieved_at',
+    'created_at',
+    'updated_at',
+  ],
+  journal_entry: [
+    'id',
+    'user_id',
+    'title',
+    'content',
+    'type',
+    'period',
+    'category',
+    'icon_tag',
+    'entry_date',
     'created_at',
     'updated_at',
   ],

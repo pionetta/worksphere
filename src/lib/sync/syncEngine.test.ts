@@ -4,11 +4,18 @@ import { db } from '@/lib/db'
 // Mock Supabase client
 const mockUpsert = vi.fn()
 const mockEq = vi.fn().mockImplementation(() => Promise.resolve({ error: null }))
+// Rows returned by select chains (used by the #28 unique-violation lookup).
+let mockSelectResult: { data: unknown[]; error: null } = { data: [], error: null }
+const mockSelectChain: any = {
+  eq: vi.fn(() => mockSelectChain),
+  ilike: vi.fn(() => mockSelectChain),
+  then: (resolve: (value: typeof mockSelectResult) => void) => resolve(mockSelectResult),
+}
 const mockFrom = vi.fn(() => ({
   upsert: mockUpsert,
   delete: vi.fn().mockReturnValue({ eq: mockEq }),
   eq: vi.fn().mockReturnThis(),
-  select: vi.fn().mockReturnThis(),
+  select: vi.fn(() => mockSelectChain),
   single: vi.fn().mockReturnThis(),
 }))
 
@@ -28,6 +35,7 @@ describe('Sync Engine', () => {
     await db.open()
     mockUpsert.mockResolvedValue({ error: null })
     mockEq.mockResolvedValue({ error: null })
+    mockSelectResult = { data: [], error: null }
   })
 
   afterEach(async () => {
@@ -539,6 +547,125 @@ describe('Sync Engine', () => {
         now
       )
     ).toBe(false)
+  })
+
+  it('resolves 23505 by merging onto the natural-key survivor and adopting it (#28)', async () => {
+    const { syncItem } = await import('@/lib/sync/syncEngine')
+
+    // Local duplicate category + a transaction pointing at it.
+    await db.categories.add({
+      id: 'cat-dup',
+      user_id: 'user-1',
+      name: 'Makanan',
+      type: 'expense',
+      icon: null,
+      is_active: true,
+      created_at: '2026-12-18T00:00:00.000Z',
+      updated_at: '2026-12-18T00:00:00.000Z',
+    } as never)
+    await db.transactions.add({
+      id: 'tx-1',
+      user_id: 'user-1',
+      wallet_id: 'wallet-1',
+      type: 'expense',
+      amount: 10000,
+      category_id: 'cat-dup',
+      transaction_date: '2026-12-18',
+      note: null,
+      transfer_group_id: null,
+      created_at: '2026-12-18T00:00:00.000Z',
+      updated_at: '2026-12-18T00:00:00.000Z',
+      deleted_at: null,
+    } as never)
+
+    mockUpsert
+      .mockResolvedValueOnce({
+        error: { message: 'duplicate key value violates unique constraint', code: '23505' },
+      })
+      .mockResolvedValue({ error: null })
+    mockSelectResult = {
+      data: [
+        {
+          id: 'cat-keeper',
+          user_id: 'user-1',
+          name: 'makanan',
+          type: 'expense',
+          icon: null,
+          is_active: true,
+          created_at: '2026-12-17T00:00:00.000Z',
+          updated_at: '2026-12-17T00:00:00.000Z',
+        },
+      ],
+      error: null,
+    }
+
+    const item = await addQueueItem({
+      operation: 'create',
+      entity: 'category',
+      entity_id: 'cat-dup',
+      payload: { id: 'cat-dup', user_id: 'user-1', name: 'Makanan', type: 'expense' },
+    })
+
+    const result = await syncItem(item as never)
+
+    expect(result).toBe(true)
+    expect((await db.sync_queue.get(item.id))?.status).toBe('completed')
+    // Merge upsert targeted the surviving id.
+    expect(mockUpsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 'cat-keeper', name: 'Makanan' }),
+      { onConflict: 'id' }
+    )
+    // Local duplicate dropped, survivor adopted, references repointed.
+    expect(await db.categories.get('cat-dup')).toBeUndefined()
+    expect((await db.categories.get('cat-keeper'))?.name).toBe('Makanan')
+    expect((await db.transactions.get('tx-1'))?.category_id).toBe('cat-keeper')
+  })
+
+  it('marks 23505 completed when a row with the same id already exists (#28)', async () => {
+    const { syncItem } = await import('@/lib/sync/syncEngine')
+
+    mockUpsert.mockResolvedValue({
+      error: { message: 'duplicate key value violates unique constraint', code: '23505' },
+    })
+    mockSelectResult = { data: [{ id: 'wallet-1', user_id: 'user-1' }], error: null }
+
+    const item = await addQueueItem({
+      operation: 'create',
+      entity: 'wallet',
+      entity_id: 'wallet-1',
+      payload: { id: 'wallet-1', user_id: 'user-1', name: 'Test' },
+    })
+
+    expect(await syncItem(item as never)).toBe(true)
+    expect((await db.sync_queue.get(item.id))?.status).toBe('completed')
+  })
+
+  it('leaves unresolvable 23505 failed and retryable instead of completed (#28)', async () => {
+    const { syncItem } = await import('@/lib/sync/syncEngine')
+
+    mockUpsert.mockResolvedValue({
+      error: { message: 'duplicate key value violates unique constraint', code: '23505' },
+    })
+    mockSelectResult = { data: [], error: null }
+
+    const item = await addQueueItem({
+      operation: 'create',
+      entity: 'habit_log',
+      entity_id: 'log-1',
+      payload: {
+        id: 'log-1',
+        user_id: 'user-1',
+        habit_id: 'habit-1',
+        completed_date: '2026-12-18',
+        count: 1,
+      },
+    })
+
+    expect(await syncItem(item as never)).toBe(false)
+    const updated = await db.sync_queue.get(item.id)
+    expect(updated?.status).toBe('failed')
+    expect(updated?.retry_count).toBe(1)
+    expect(updated?.last_error).toContain('duplicate key')
   })
 
   it('delete coalesces away a pending create for the same entity (#22)', async () => {

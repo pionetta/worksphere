@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { queueCreate, queueUpdate, queueDelete, ENTITY_NAMES } from '@/lib/sync/syncHelper'
 import type { WishlistItem, WishlistPeriod, WishlistPriority, WishlistStatus } from '@/types'
 
 export async function getAllWishlists(userId: string): Promise<WishlistItem[]> {
@@ -47,7 +48,13 @@ export async function addWishlist(
     updated_at: now,
   }
 
-  await db.wishlists.add(item)
+  // #21: local write and sync entry commit atomically (#23 pattern).
+  await db.transaction('rw', db.wishlists, db.sync_queue, async () => {
+    await db.wishlists.add(item)
+    await queueCreate(userId, ENTITY_NAMES.wishlist, item.id, {
+      ...item,
+    })
+  })
   return item
 }
 
@@ -72,7 +79,18 @@ export async function updateWishlist(
     updates.achieved_at = null
   }
 
-  await db.wishlists.update(id, updates)
+  const existing = await db.wishlists.get(id)
+  if (!existing) return
+
+  await db.transaction('rw', db.wishlists, db.sync_queue, async () => {
+    await db.wishlists.update(id, updates)
+    // Full row payload: the sync upsert must satisfy NOT NULL/RLS checks
+    // on the proposed row even when it lands as an update.
+    await queueUpdate(existing.user_id, ENTITY_NAMES.wishlist, id, {
+      ...existing,
+      ...updates,
+    })
+  })
 }
 
 export async function toggleWishlistAchieved(id: string, currentStatus: WishlistStatus): Promise<void> {
@@ -81,7 +99,13 @@ export async function toggleWishlistAchieved(id: string, currentStatus: Wishlist
 }
 
 export async function deleteWishlist(id: string): Promise<void> {
-  await db.wishlists.delete(id)
+  const existing = await db.wishlists.get(id)
+  if (!existing) return
+
+  await db.transaction('rw', db.wishlists, db.sync_queue, async () => {
+    await db.wishlists.delete(id)
+    await queueDelete(existing.user_id, ENTITY_NAMES.wishlist, id)
+  })
 }
 
 export interface WishlistSummary {
