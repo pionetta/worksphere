@@ -258,6 +258,11 @@ export function LandingPage() {
       {/* ─── Footer ───────────────────────────────────────────────────────── */}
       <footer className="w-full py-6 text-center text-xs font-medium text-gray-600 dark:text-gray-200 border-t border-gray-300/70 dark:border-gray-600/70 mt-auto">
         <p>© 2026 WorkSphere Mobile. Hak cipta dilindungi undang-undang.</p>
+        <p className="mt-2">
+          <Link to="/changelog" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            Apa yang Baru
+          </Link>
+        </p>
       </footer>
     </div>
   )

@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
 import { useTheme } from '@/hooks/useTheme'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { resizeImage } from '@/utils/image'
-import { User, Lock, Camera, Trash2, CheckCircle2, AlertCircle, Loader2, Sun, Moon, Download, BellRing } from 'lucide-react'
+import { User, Lock, Camera, Trash2, CheckCircle2, AlertCircle, Loader2, Sun, Moon, Download, BellRing, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/utils/cn'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
@@ -535,6 +536,21 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
                 Seluruh data milik Anda dalam satu berkas cadangan bertanggal.
                 Data pengguna lain tidak ikut.
               </p>
+            </div>
+
+            {/* Changelog publik (C15) */}
+            <div>
+              <label className="block text-xs font-semibold text-[#737373] dark:text-[#A3A3A3] mb-1.5">
+                Tentang Aplikasi
+              </label>
+              <Link
+                to="/changelog"
+                onClick={onClose}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white dark:bg-[#181818] border border-[#E6E6E3] dark:border-[#272727] text-[#171717] dark:text-[#F5F5F5] font-semibold text-sm hover:bg-[#F7F7F5] dark:hover:bg-[#202020] transition-all active:scale-95 cursor-pointer shadow-xs"
+              >
+                <Sparkles className="w-4 h-4 text-[#2563EB]" />
+                <span>Apa yang Baru</span>
+              </Link>
             </div>
 
             {canInstall && (
