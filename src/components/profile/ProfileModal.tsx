@@ -1,4 +1,4 @@
-import { useState, useRef, type FormEvent } from 'react'
+import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { useAuth } from '@/lib/auth'
 import { useTheme } from '@/hooks/useTheme'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -12,6 +12,12 @@ import {
   requestNotificationPermission,
   sendTestNotification,
 } from '@/lib/notifications'
+import {
+  loadReminderSettings,
+  saveReminderSettings,
+  DEFAULT_REMINDER_SETTINGS,
+  type ReminderSettings,
+} from '@/lib/reminders'
 
 interface ProfileModalProps {
   open: boolean
@@ -41,6 +47,27 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const [loading, setLoading] = useState(false)
+  const [reminders, setReminders] = useState<ReminderSettings>(DEFAULT_REMINDER_SETTINGS)
+
+  useEffect(() => {
+    if (open && user?.id) setReminders(loadReminderSettings(user.id))
+  }, [open, user?.id])
+
+  const updateReminders = async (next: ReminderSettings) => {
+    if (!user?.id) return
+    const enabling =
+      (next.attendanceEnabled && !reminders.attendanceEnabled) ||
+      (next.taskEnabled && !reminders.taskEnabled)
+    setReminders(next)
+    saveReminderSettings(user.id, next)
+    // Izin peramban hanya diminta saat pengguna mengaktifkan pengingat.
+    if (enabling && getNotificationPermission() === 'default') {
+      const res = await requestNotificationPermission()
+      if (res === 'denied') {
+        toast.error('Izin notifikasi diblokir; pengingat tetap tampil di dalam aplikasi.')
+      }
+    }
+  }
   const [exporting, setExporting] = useState(false)
 
   const handleExportData = async () => {
@@ -398,6 +425,56 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
                   )}>
                     {getNotificationPermission() === 'granted' ? 'Aktif' : getNotificationPermission() === 'denied' ? 'Diblokir' : 'Nonaktif'}
                   </span>
+                </div>
+
+
+                {/* C13: pengingat absensi & tugas pada jam pilihan */}
+                <div className="pt-1 space-y-2">
+                  {(
+                    [
+                      ['attendance', 'Pengingat presensi', reminders.attendanceEnabled, reminders.attendanceTime],
+                      ['task', 'Pengingat tugas jatuh tempo', reminders.taskEnabled, reminders.taskTime],
+                    ] as const
+                  ).map(([kind, label, enabled, time]) => (
+                    <div key={kind} className="flex items-center justify-between gap-2">
+                      <label className="flex items-center gap-2 text-xs font-semibold text-[#171717] dark:text-[#F5F5F5] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={enabled}
+                          aria-label={label}
+                          onChange={e =>
+                            void updateReminders(
+                              kind === 'attendance'
+                                ? { ...reminders, attendanceEnabled: e.target.checked }
+                                : { ...reminders, taskEnabled: e.target.checked }
+                            )
+                          }
+                          className="w-4 h-4 accent-[#2563EB] cursor-pointer"
+                        />
+                        {label}
+                      </label>
+                      <input
+                        type="time"
+                        value={time}
+                        disabled={!enabled}
+                        aria-label={`Jam ${label.toLowerCase()}`}
+                        onChange={e =>
+                          void updateReminders(
+                            kind === 'attendance'
+                              ? { ...reminders, attendanceTime: e.target.value }
+                              : { ...reminders, taskTime: e.target.value }
+                          )
+                        }
+                        className="px-2 py-1 rounded-lg bg-white dark:bg-[#222222] border border-[#E6E6E3] dark:border-[#333333] text-xs font-semibold text-[#171717] dark:text-[#F5F5F5] disabled:opacity-40"
+                      />
+                    </div>
+                  ))}
+                  <p className="text-[10px] text-[#737373] dark:text-[#A3A3A3]">
+                    Tanpa server push, pengingat diperiksa saat aplikasi dibuka dan
+                    tampil di lonceng notifikasi; notifikasi peramban menyusul bila
+                    izin diberikan. Bila izin diblokir, aktifkan lewat pengaturan
+                    situs peramban Anda — pengingat dalam aplikasi tetap bekerja.
+                  </p>
                 </div>
 
                 <div className="flex items-center gap-2 pt-1">

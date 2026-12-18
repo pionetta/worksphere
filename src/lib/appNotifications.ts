@@ -110,6 +110,15 @@ export async function syncAppNotifications(
     }
   }
   for (const prev of existing) {
+    // C13 reminder notifications are time-based, not derived from
+    // pulled rows; keep them (prune after 7 days).
+    if (prev.kind === 'reminder') {
+      if (Date.now() - new Date(prev.created_at).getTime() > 7 * 24 * 3600_000) {
+        await db.notifications.delete(prev.id)
+        changed = true
+      }
+      continue
+    }
     if (!desired.has(prev.id)) {
       await db.notifications.delete(prev.id)
       changed = true
