@@ -202,6 +202,7 @@ describe('FinancePage Soft Neumorphism & Layout Structure', () => {
       </MemoryRouter>
     )
 
+    await userEvent.click(screen.getByRole('tab', { name: 'Rencana' }))
     await userEvent.click(screen.getByRole('tab', { name: 'Anggaran' }))
 
     await waitFor(() => {
@@ -221,6 +222,7 @@ describe('FinancePage Soft Neumorphism & Layout Structure', () => {
       </MemoryRouter>
     )
 
+    await userEvent.click(screen.getByRole('tab', { name: 'Rencana' }))
     await userEvent.click(screen.getByRole('tab', { name: 'Tabungan' }))
 
     await waitFor(() => {
