@@ -318,6 +318,20 @@ export interface WorkspaceMember {
   updated_at: string
 }
 
+export type AppNotificationKind = 'workspace_invitation' | 'wallet_invitation' | 'task'
+
+export interface AppNotification {
+  id: string
+  user_id: string
+  kind: AppNotificationKind
+  entity_id: string
+  title: string
+  body: string
+  href: string
+  is_read: boolean
+  created_at: string
+}
+
 export interface SyncQueueRow {
   id: string
   user_id: string

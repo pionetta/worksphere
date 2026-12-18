@@ -965,6 +965,15 @@ export async function pullCloudData(userId: string, userEmail?: string | null): 
     }
   }
 
+  // A1: refresh local in-app notifications from freshly pulled
+  // invitations/tasks. Deterministic ids prevent duplicates.
+  try {
+    const { syncAppNotifications } = await import('@/lib/appNotifications')
+    await syncAppNotifications(userId, email)
+  } catch {
+    // Notifications must never fail a pull.
+  }
+
   if (hasUpdates && typeof window !== 'undefined') {
     window.dispatchEvent(
       new CustomEvent('worksphere-data-synced', { detail: { type: 'full-pull' } })
