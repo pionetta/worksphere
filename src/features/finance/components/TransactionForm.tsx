@@ -36,6 +36,13 @@ interface TransactionFormProps {
   categories: Category[]
   type: 'income' | 'expense'
   initialData?: Transaction
+  /** C12: nilai awal dari template (bukan edit transaksi yang ada). */
+  initialValues?: {
+    walletId?: string
+    amount?: number
+    categoryId?: string | null
+    note?: string | null
+  }
   onTypeChange?: (type: 'income' | 'expense') => void
   onManageCategories?: () => void
   onSubmit: (
@@ -89,6 +96,7 @@ export function TransactionForm({
   categories,
   type,
   initialData,
+  initialValues,
   onTypeChange,
   onManageCategories,
   onSubmit,
@@ -97,13 +105,13 @@ export function TransactionForm({
   const [currentType, setCurrentType] = useState<'income' | 'expense'>(
     initialData?.type === 'income' ? 'income' : type
   )
-  const [walletId, setWalletId] = useState(initialData?.wallet_id || wallets[0]?.id || '')
-  const [amount, setAmount] = useState(initialData ? String(initialData.amount) : '')
-  const [categoryId, setCategoryId] = useState<string>(initialData?.category_id || '')
+  const [walletId, setWalletId] = useState(initialData?.wallet_id || initialValues?.walletId || wallets[0]?.id || '')
+  const [amount, setAmount] = useState(initialData ? String(initialData.amount) : initialValues?.amount ? String(initialValues.amount) : '')
+  const [categoryId, setCategoryId] = useState<string>(initialData?.category_id || initialValues?.categoryId || '')
   const [date, setDate] = useState(
     () => initialData?.transaction_date || todayLocalISO()
   )
-  const [note, setNote] = useState(initialData?.note || '')
+  const [note, setNote] = useState(initialData?.note || initialValues?.note || '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 

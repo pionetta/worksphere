@@ -42,6 +42,7 @@ const EXPORT_TABLES = [
   'habit_logs',
   'wishlists',
   'journal_entries',
+  'transaction_templates',
 ] as const
 
 export function exportFilename(date = new Date()): string {

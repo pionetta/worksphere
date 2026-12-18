@@ -318,6 +318,22 @@ export interface WorkspaceMember {
   updated_at: string
 }
 
+/**
+ * C12: template transaksi cepat — lokal saja (Dexie), belum disinkronkan.
+ */
+export interface TransactionTemplate {
+  id: string
+  user_id: string
+  name: string
+  type: 'income' | 'expense'
+  amount: number
+  category_id: string | null
+  wallet_id: string
+  note: string | null
+  created_at: string
+  updated_at: string
+}
+
 export type AppNotificationKind = 'workspace_invitation' | 'wallet_invitation' | 'task'
 
 export interface AppNotification {
