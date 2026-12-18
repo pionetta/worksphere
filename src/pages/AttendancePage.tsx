@@ -34,6 +34,7 @@ export function AttendancePage() {
   const [saving, setSaving] = useState(false)
   const [exportLoading, setExportLoading] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
+  const [openAddMemberSignal, setOpenAddMemberSignal] = useState(0)
   const [memberToggleConfirm, setMemberToggleConfirm] = useState<{
     id: string
     name: string
@@ -191,6 +192,10 @@ export function AttendancePage() {
               loading={membersHook.loading || attendanceHook.loading}
               saving={saving}
               hasChanges={hasChanges}
+              onAddMember={() => {
+                setTab('members')
+                setOpenAddMemberSignal(signal => signal + 1)
+              }}
             />
           </div>
         </div>
@@ -202,6 +207,8 @@ export function AttendancePage() {
           <MemberList
             members={membersHook.members}
             loading={membersHook.loading}
+            openAddSignal={openAddMemberSignal}
+            onOpenAddHandled={() => setOpenAddMemberSignal(0)}
             onAdd={membersHook.addMember}
             onEdit={membersHook.editMember}
             onToggleActive={async (id, isActive) => {

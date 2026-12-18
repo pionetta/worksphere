@@ -169,8 +169,8 @@ describe('FinancePage Soft Neumorphism & Layout Structure', () => {
     expect(within(recentSection).getByText('Transaksi Terbaru')).toBeInTheDocument()
 
     // Row 1: Mini tab switch buttons
-    const txSwitch = within(recentSection).getByRole('button', { name: /transaksi/i })
-    const walletSwitch = within(recentSection).getByRole('button', { name: /dompet/i })
+    const txSwitch = within(recentSection).getByRole('button', { name: 'Tampilkan Transaksi' })
+    const walletSwitch = within(recentSection).getByRole('button', { name: 'Tampilkan Dompet' })
     expect(txSwitch).toBeInTheDocument()
     expect(walletSwitch).toBeInTheDocument()
 
@@ -181,7 +181,7 @@ describe('FinancePage Soft Neumorphism & Layout Structure', () => {
 
     // Empty state when no transactions exist
     expect(within(recentSection).getByText('Belum ada transaksi di dompet ini')).toBeInTheDocument()
-    expect(within(recentSection).getByRole('button', { name: /\+ catat sekarang/i })).toBeInTheDocument()
+    expect(within(recentSection).getByRole('button', { name: 'Catat Transaksi Pertama' })).toBeInTheDocument()
 
     // Clicking "Dompet" switch shows wallets and updates Row 2 toolbar
     await userEvent.click(walletSwitch)
