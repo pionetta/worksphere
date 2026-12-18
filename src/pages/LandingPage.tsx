@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '@/lib/auth'
+import { useAuth } from '@/lib/authCore'
 import { useTheme } from '@/hooks/useTheme'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
 import {

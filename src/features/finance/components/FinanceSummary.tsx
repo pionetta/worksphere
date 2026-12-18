@@ -116,6 +116,9 @@ export function FinanceSummary({
 
   // Compile slides: Slide 0 is Total Saldo Kas, Slide 1..N are individual wallets
   const slides = useMemo(() => {
+    // customizationVersion sengaja menjadi dependensi: kustomisasi kartu
+    // dibaca dari penyimpanan lokal, jadi memo harus dihitung ulang saat berubah.
+    void customizationVersion
     const totalCustom = getWalletCustomization('total', 'all', 0)
     const totalSlide = {
       id: 'total',

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { useAuth } from '@/lib/auth'
+import { useAuth } from '@/lib/authCore'
 import { useMembers } from '@/features/attendance/hooks/useMembers'
 import { useAttendance } from '@/features/attendance/hooks/useAttendance'
 import { useWeeklyAttendance } from '@/features/attendance/hooks/useWeeklyAttendance'

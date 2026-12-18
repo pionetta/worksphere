@@ -32,7 +32,7 @@ describe('Auth', () => {
 
   describe('signIn', () => {
     it('should call signInWithPassword with correct credentials', async () => {
-      const { signIn } = await import('@/lib/auth')
+      const { signIn } = await import('@/lib/authCore')
       mockSignInWithPassword.mockResolvedValue({ error: null })
 
       await signIn('test@example.com', 'password123')
@@ -44,7 +44,7 @@ describe('Auth', () => {
     })
 
     it('should return error on invalid credentials', async () => {
-      const { signIn } = await import('@/lib/auth')
+      const { signIn } = await import('@/lib/authCore')
       const mockError = { message: 'Invalid login credentials' }
       mockSignInWithPassword.mockResolvedValue({ error: mockError })
 
@@ -56,7 +56,7 @@ describe('Auth', () => {
 
   describe('signInWithGoogle', () => {
     it('should call signInWithOAuth with google provider', async () => {
-      const { signInWithGoogle } = await import('@/lib/auth')
+      const { signInWithGoogle } = await import('@/lib/authCore')
       mockSignInWithOAuth.mockResolvedValue({ error: null })
 
       await signInWithGoogle()
@@ -72,7 +72,7 @@ describe('Auth', () => {
 
   describe('signUp', () => {
     it('should call signUp with correct data and default redirectTo', async () => {
-      const { signUp } = await import('@/lib/auth')
+      const { signUp } = await import('@/lib/authCore')
       mockSignUp.mockResolvedValue({ error: null })
 
       await signUp('new@example.com', 'password123', { username: 'testuser' })
@@ -91,7 +91,7 @@ describe('Auth', () => {
 
   describe('signOut', () => {
     it('should call signOut', async () => {
-      const { signOut } = await import('@/lib/auth')
+      const { signOut } = await import('@/lib/authCore')
       mockSignOut.mockResolvedValue({ error: null })
 
       await signOut()

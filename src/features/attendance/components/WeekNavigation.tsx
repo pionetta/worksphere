@@ -10,7 +10,7 @@ interface WeekNavigationProps {
   isToday?: boolean
 }
 
-export function formatWeekDisplay(start: Date, end: Date): string {
+function formatWeekDisplay(start: Date, end: Date): string {
   const sameYear = start.getFullYear() === end.getFullYear()
   const sameMonth = sameYear && start.getMonth() === end.getMonth()
   if (sameMonth) {

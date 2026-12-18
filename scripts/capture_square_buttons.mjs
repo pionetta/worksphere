@@ -1,5 +1,4 @@
 import puppeteer from 'puppeteer-core';
-import fs from 'fs';
 import path from 'path';
 
 const outDir = 'C:/Users/hp/.gemini/antigravity-ide/brain/cfcf70c0-f737-42f4-80f7-40b8cb708eb8/screenshots';
@@ -42,7 +41,6 @@ async function capture() {
   await new Promise(r => setTimeout(r, 500));
 
   // Check if member exists, otherwise add one
-  const existingMembers = await page.$$('div[class*="rounded"]');
   const buttons = await page.$$('button');
   for (const btn of buttons) {
     const text = await page.evaluate(el => el.textContent, btn);

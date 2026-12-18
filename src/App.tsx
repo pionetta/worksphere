@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
-import { AuthProvider, useAuth } from '@/lib/auth'
+import { AuthProvider } from '@/lib/auth'
+import { useAuth } from '@/lib/authCore'
 import { useTheme } from '@/hooks/useTheme'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { PermissionGuard, AdminGuard } from '@/components/auth/PermissionGuard'

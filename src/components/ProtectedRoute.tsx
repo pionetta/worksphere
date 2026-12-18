@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAuth } from '@/lib/auth'
+import { useAuth } from '@/lib/authCore'
 import { Loader2 } from 'lucide-react'
 
 interface ProtectedRouteProps {

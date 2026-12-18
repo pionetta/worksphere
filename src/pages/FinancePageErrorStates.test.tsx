@@ -8,7 +8,7 @@ import * as transactionService from '@/features/finance/services/transactionServ
 import * as budgetService from '@/features/finance/services/budgetService'
 import * as savingsService from '@/features/finance/services/savingsService'
 
-vi.mock('@/lib/auth', () => ({
+vi.mock('@/lib/authCore', () => ({
   useAuth: () => ({
     user: { id: 'test-user', email: 'test@example.com' },
     isAuthenticated: true,

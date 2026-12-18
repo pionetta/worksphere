@@ -6,7 +6,7 @@ import { ProfileModal } from './ProfileModal'
 const mockUpdateUserProfile = vi.fn()
 const mockUpdateUserPassword = vi.fn()
 
-vi.mock('@/lib/auth', () => ({
+vi.mock('@/lib/authCore', () => ({
   useAuth: () => ({
     user: {
       id: 'user-1',

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { UserCheck, TrendingUp, TrendingDown, ArrowLeftRight, ListTodo } from 'lucide-react'
-import { usePermissions, useIsAdmin } from '@/lib/auth'
+import { usePermissions, useIsAdmin } from '@/lib/authCore'
 import { cn } from '@/utils/cn'
 
 export type QuickActionType = 'attendance' | 'income' | 'expense' | 'transfer' | 'task'

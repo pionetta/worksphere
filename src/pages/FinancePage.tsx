@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useAuth } from '@/lib/auth'
+import { useAuth } from '@/lib/authCore'
 import { getHookCache, setHookCache } from '@/lib/hookCache'
 import { useWallets } from '@/features/finance/hooks/useWallets'
 import { useTransactions } from '@/features/finance/hooks/useTransactions'
@@ -367,6 +367,8 @@ export function FinancePage() {
 
   // Compile wallet summary list with current month income & expense for swipeable hero cards
   const walletSummaryList = useMemo(() => {
+    // cardCustomizationVersion sengaja menjadi dependensi (kustomisasi lokal).
+    void cardCustomizationVersion
     const monthStr = String(currentMonth).padStart(2, '0')
     const prefix = `${currentYear}-${monthStr}`
 

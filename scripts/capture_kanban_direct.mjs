@@ -3,16 +3,6 @@ import puppeteer from 'puppeteer-core'
 
 const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
 
-const DEMO_USER = {
-  id: '00000000-0000-4000-8000-000000000001',
-  app_metadata: { provider: 'email' },
-  user_metadata: { full_name: 'Pengguna Demo' },
-  aud: 'authenticated',
-  created_at: '2026-08-22T00:00:00.000Z',
-  email: 'demo@worksphere.local',
-  role: 'authenticated',
-  updated_at: '2026-08-22T00:00:00.000Z',
-}
 
 async function run() {
   const browser = await puppeteer.launch({

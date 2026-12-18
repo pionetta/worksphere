@@ -6,7 +6,7 @@ import { FinancePage } from './FinancePage'
 import * as walletService from '@/features/finance/services/walletService'
 import * as recurringService from '@/features/finance/services/recurringService'
 
-vi.mock('@/lib/auth', () => ({
+vi.mock('@/lib/authCore', () => ({
   useAuth: () => ({
     user: { id: 'test-user', email: 'test@example.com' },
     isAuthenticated: true,

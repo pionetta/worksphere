@@ -14,7 +14,7 @@ vi.mock('react-router-dom', async () => {
 
 const mockUseAuth = vi.fn()
 const mockSignInDemo = vi.fn()
-vi.mock('@/lib/auth', () => ({
+vi.mock('@/lib/authCore', () => ({
   useAuth: () => mockUseAuth(),
 }))
 

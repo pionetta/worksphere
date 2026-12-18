@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
-import { useAuth } from '@/lib/auth'
+import { useAuth } from '@/lib/authCore'
 import { Mail, Lock, User, Loader2, Zap, ArrowLeft, KeyRound } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -194,7 +194,7 @@ export function LoginPage() {
       setError(null)
       await signInDemo()
       toast.success('Masuk sebagai Akun Demo (Offline-First)')
-    } catch (err: any) {
+    } catch {
       setError('Gagal masuk mode demo.')
       toast.error('Gagal masuk mode demo.')
     } finally {
