@@ -6,6 +6,7 @@ import { useDashboard } from '@/hooks/useDashboard'
 import { useDashboardWidgets } from '@/hooks/useDashboardWidgets'
 import { useHabits } from '@/features/todo/hooks/useHabits'
 import { useRecurringTransactions } from '@/features/finance/hooks/useRecurringTransactions'
+import { TodaySummaryCard } from '@/components/dashboard/TodaySummaryCard'
 import { DashboardCustomizerModal } from '@/components/dashboard/DashboardCustomizerModal'
 import { CalendarModal } from '@/components/calendar/CalendarModal'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -163,6 +164,20 @@ export function DashboardPage() {
         <ErrorState message={error} onRetry={refresh} />
       ) : (
         <div className="grid grid-cols-2 gap-3.5 pt-2">
+          <TodaySummaryCard
+            totalBalance={data.finance.totalBalance}
+            showBalance={showBalance}
+            tasksDueToday={data.todo.dueToday ?? 0}
+            tasksOverdue={data.todo.overdue}
+            attendancePresent={data.attendance.present}
+            attendanceTotal={data.attendance.totalMembers}
+            attendanceUnrecorded={data.attendance.unrecorded}
+            habitsDone={habitsHook.totalCompletedToday}
+            habitsTotal={habitsHook.totalHabits}
+            canAccessFinance={canAccessFinance}
+            canAccessTodo={canAccessTodo}
+            canAccessAttendance={canAccessAttendance}
+          />
           {/* Dynamically Ordered Widgets in Bento Layout */}
           {widgets
             .filter(w => w.visible && isWidgetPermitted(w.requiredPermission))

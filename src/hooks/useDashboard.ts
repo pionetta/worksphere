@@ -40,6 +40,7 @@ export interface DashboardData {
     inProgress: number
     completed: number
     overdue: number
+    dueToday: number
     tasks?: Array<{
       id: string
       title: string
@@ -54,7 +55,7 @@ export function useDashboard(userId: string | null) {
   const [data, setData] = useState<DashboardData>({
     finance: { totalBalance: 0, totalIncome: 0, totalExpense: 0, walletCount: 0 },
     attendance: { present: 0, absent: 0, holiday: 0, unrecorded: 0, totalMembers: 0 },
-    todo: { total: 0, todo: 0, inProgress: 0, completed: 0, overdue: 0 },
+    todo: { total: 0, todo: 0, inProgress: 0, completed: 0, overdue: 0, dueToday: 0 },
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -143,6 +144,13 @@ export function useDashboard(userId: string | null) {
             inProgress: tasks.inProgress,
             completed: tasks.completed,
             overdue: tasks.overdue,
+            dueToday: allTasks.filter(
+              t =>
+                t.status !== 'completed' &&
+                t.status !== 'cancelled' &&
+                !!t.due_date &&
+                t.due_date.slice(0, 10) === today
+            ).length,
             tasks: activeTaskList,
           },
         })
