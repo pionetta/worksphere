@@ -129,7 +129,7 @@ export function IncomeExpenseChart({ transactions, year, month }: IncomeExpenseC
                   return String(v)
                 }}
               />
-              <Tooltip content={<ChartTooltip />} />
+              <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(99, 102, 241, 0.08)' }} />
               <Legend
                 formatter={(value: string) => (value === 'income' ? 'Pemasukan' : 'Pengeluaran')}
                 wrapperStyle={{ fontSize: 11 }}
