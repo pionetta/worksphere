@@ -121,6 +121,23 @@ describe('App Routes', () => {
     })
   })
 
+  it('should render public changelog on /changelog without login', async () => {
+    mockUseAuth.mockReturnValue({
+      user: null,
+      loading: false,
+      isAuthenticated: false,
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/changelog']}>
+        <AppRoutes />
+      </MemoryRouter>
+    )
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Apa yang Baru/ })).toBeInTheDocument()
+    })
+  })
+
   it('should show 404 page for unknown routes', async () => {
     mockUseAuth.mockReturnValue({
       user: null,

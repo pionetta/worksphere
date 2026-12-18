@@ -25,6 +25,10 @@ const FinancePage = lazyWithRetry(() =>
 )
 const TodoPage = lazyWithRetry(() => import('@/pages/TodoPage').then(m => ({ default: m.TodoPage })), 'TodoPage')
 const AdminPage = lazyWithRetry(() => import('@/pages/AdminPage').then(m => ({ default: m.AdminPage })), 'AdminPage')
+const ChangelogPage = lazyWithRetry(
+  () => import('@/pages/ChangelogPage').then(m => ({ default: m.ChangelogPage })),
+  'ChangelogPage'
+)
 
 function LoadingScreen() {
   return (
@@ -125,6 +129,16 @@ export function AppRoutes() {
       />
 
       {/* Public Routes */}
+      <Route
+        path="/changelog"
+        element={
+          <ErrorBoundary fallbackTitle="Kendala Memuat Changelog">
+            <Suspense fallback={<LoadingScreen />}>
+              <ChangelogPage />
+            </Suspense>
+          </ErrorBoundary>
+        }
+      />
       <Route
         path="/login"
         element={

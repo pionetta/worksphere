@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { ProfileModal } from './ProfileModal'
 
 const mockUpdateUserProfile = vi.fn()
@@ -29,7 +30,7 @@ describe('ProfileModal', () => {
   })
 
   it('should render profile information and tabs when open', () => {
-    render(<ProfileModal open={true} onClose={vi.fn()} />)
+    render(<MemoryRouter><ProfileModal open={true} onClose={vi.fn()} /></MemoryRouter>)
 
     expect(screen.getByText('Profil Pengguna')).toBeInTheDocument()
     expect(screen.getByText('Informasi Profil')).toBeInTheDocument()
@@ -39,7 +40,7 @@ describe('ProfileModal', () => {
   })
 
   it('should switch between tabs', () => {
-    render(<ProfileModal open={true} onClose={vi.fn()} />)
+    render(<MemoryRouter><ProfileModal open={true} onClose={vi.fn()} /></MemoryRouter>)
 
     fireEvent.click(screen.getByText('Ganti Password'))
     expect(screen.getByLabelText('Password Baru')).toBeInTheDocument()
@@ -50,7 +51,7 @@ describe('ProfileModal', () => {
   })
 
   it('should update username on form submit', async () => {
-    render(<ProfileModal open={true} onClose={vi.fn()} />)
+    render(<MemoryRouter><ProfileModal open={true} onClose={vi.fn()} /></MemoryRouter>)
 
     const input = screen.getByLabelText('Nama Lengkap / Username')
     fireEvent.change(input, { target: { value: 'Budi Baru' } })
@@ -66,7 +67,7 @@ describe('ProfileModal', () => {
   })
 
   it('should validate password format and match on password change', async () => {
-    render(<ProfileModal open={true} onClose={vi.fn()} />)
+    render(<MemoryRouter><ProfileModal open={true} onClose={vi.fn()} /></MemoryRouter>)
 
     fireEvent.click(screen.getByText('Ganti Password'))
 
@@ -88,7 +89,7 @@ describe('ProfileModal', () => {
   })
 
   it('should call updateUserPassword when valid', async () => {
-    render(<ProfileModal open={true} onClose={vi.fn()} />)
+    render(<MemoryRouter><ProfileModal open={true} onClose={vi.fn()} /></MemoryRouter>)
 
     fireEvent.click(screen.getByText('Ganti Password'))
 
