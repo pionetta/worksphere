@@ -334,7 +334,7 @@ export interface TransactionTemplate {
   updated_at: string
 }
 
-export type AppNotificationKind = 'workspace_invitation' | 'wallet_invitation' | 'task'
+export type AppNotificationKind = 'workspace_invitation' | 'wallet_invitation' | 'task' | 'reminder'
 
 export interface AppNotification {
   id: string

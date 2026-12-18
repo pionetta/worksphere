@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
 import type { Theme } from '@/hooks/useTheme'
@@ -9,6 +9,7 @@ import { BottomNavigation, SidebarNavigation } from './Navigation'
 import { OfflineBanner } from './SyncIndicator'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ProfileModal } from '@/components/profile/ProfileModal'
+import { startReminderScheduler } from '@/lib/reminders'
 
 interface AppLayoutProps {
   theme: Theme
@@ -31,6 +32,12 @@ export function AppLayout({
   const sync = useSyncStatus(user?.id ?? null)
   const network = useNetworkStatus()
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
+
+  // C13: periksa pengingat absensi/tugas saat aplikasi terbuka.
+  useEffect(() => {
+    if (!user?.id) return
+    return startReminderScheduler(user.id)
+  }, [user?.id])
   const [showProfileModal, setShowProfileModal] = useState(false)
 
   const handleLogout = async () => {
