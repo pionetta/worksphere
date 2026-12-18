@@ -669,8 +669,10 @@ export async function cleanupCompletedItems(userId: string): Promise<number> {
  * Pull all cloud data for a user into local Dexie (Downsync).
  *
  * Besides rows the user owns, this pulls shared data RLS already allows:
- * pending invitations addressed to the user's email, workspaces/wallets
- * where the user is an accepted member, fellow members of those, tasks
+ * pending invitations addressed to the user's email plus the parent
+ * workspace/wallet of each pending invitation (so the banner can show
+ * its name), workspaces/wallets where the user is an accepted member,
+ * fellow members of those, tasks
  * in those workspaces (or assigned to the user), and transactions in
  * shared wallets. Delete reconciliation only removes a local row when
  * the fetch covering its scope succeeded and the row has no unsynced
@@ -780,6 +782,15 @@ export async function pullCloudData(userId: string, userEmail?: string | null): 
   const acceptedWalletIds = (walletMemberships ?? [])
     .filter(m => m.status === 'accepted')
     .map(m => m.wallet_id as string)
+  // Parents of pending invitations: readable via the pending-invitee
+  // SELECT policies, pulled only so the invitation shows its name.
+  // Lists/balances filter own/accepted, so these never act as joined.
+  const pendingWorkspaceIds = (workspaceMemberships ?? [])
+    .filter(m => m.status === 'pending')
+    .map(m => m.workspace_id as string)
+  const pendingWalletIds = (walletMemberships ?? [])
+    .filter(m => m.status === 'pending')
+    .map(m => m.wallet_id as string)
 
   // Owned parents, needed to pull fellow members of own workspace/wallet.
   const ownedWorkspaces = await fetchAll('workspaces', q => q.eq('owner_id', userId))
@@ -804,7 +815,7 @@ export async function pullCloudData(userId: string, userEmail?: string | null): 
   const tablesToSync: TablePull[] = [
     {
       table: 'workspaces', dexieKey: 'workspaces', ownerColumn: 'owner_id',
-      shared: () => fetchByIds('workspaces', 'id', acceptedWorkspaceIds),
+      shared: () => fetchByIds('workspaces', 'id', [...acceptedWorkspaceIds, ...pendingWorkspaceIds]),
       inSharedScope: () => membershipsKnown,
     },
     {
@@ -819,7 +830,7 @@ export async function pullCloudData(userId: string, userEmail?: string | null): 
     { table: 'members', dexieKey: 'members', ownerColumn: 'user_id' },
     {
       table: 'wallets', dexieKey: 'wallets', ownerColumn: 'user_id',
-      shared: () => fetchByIds('wallets', 'id', acceptedWalletIds),
+      shared: () => fetchByIds('wallets', 'id', [...acceptedWalletIds, ...pendingWalletIds]),
       inSharedScope: () => membershipsKnown,
     },
     {

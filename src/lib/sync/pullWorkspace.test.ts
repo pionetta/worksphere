@@ -58,6 +58,7 @@ function seedSharedWorld() {
   fake.tables = {
     workspaces: [
       { id: 'ws-shared', owner_id: 'owner', name: 'Tim', created_at: ts, updated_at: ts },
+      { id: 'ws-pending', owner_id: 'owner', name: 'Tim Undangan', created_at: ts, updated_at: ts },
       { id: 'ws-secret', owner_id: 'owner', name: 'Rahasia', created_at: ts, updated_at: ts },
     ],
     workspace_members: [
@@ -72,6 +73,7 @@ function seedSharedWorld() {
     ],
     wallets: [
       { id: 'wal-shared', user_id: 'owner', name: 'Bersama', type: 'bank', created_at: ts, updated_at: ts },
+      { id: 'wal-pending', user_id: 'owner', name: 'Dompet Undangan', type: 'bank', created_at: ts, updated_at: ts },
       { id: 'wal-secret', user_id: 'owner', name: 'Pribadi orang', type: 'bank', created_at: ts, updated_at: ts },
     ],
     wallet_members: [
@@ -110,6 +112,24 @@ describe('pullCloudData shared workspace/wallet', () => {
     expect(invite?.status).toBe('pending')
     const walletInvite = await db.wallet_members.get('lm-invite')
     expect(walletInvite?.status).toBe('pending')
+    // Parent rows are pulled too, so the banner shows the real name.
+    expect((await db.workspaces.get('ws-pending'))?.name).toBe('Tim Undangan')
+    expect((await db.wallets.get('wal-pending'))?.name).toBe('Dompet Undangan')
+  })
+
+  it('removes pending parent rows once the invitation is gone', async () => {
+    const { pullCloudData } = await import('./syncEngine')
+    await pullCloudData('me', 'me@example.com')
+    expect(await db.workspaces.get('ws-pending')).toBeTruthy()
+    expect(await db.wallets.get('wal-pending')).toBeTruthy()
+
+    // Invitation declined/revoked remotely: parent name row is cleaned.
+    fake.tables.workspace_members = fake.tables.workspace_members.filter(m => m.id !== 'wm-invite')
+    fake.tables.wallet_members = fake.tables.wallet_members.filter(m => m.id !== 'lm-invite')
+    await pullCloudData('me', 'me@example.com')
+
+    expect(await db.workspaces.get('ws-pending')).toBeUndefined()
+    expect(await db.wallets.get('wal-pending')).toBeUndefined()
   })
 
   it('pulls accepted workspace, fellow members, workspace and assigned tasks', async () => {
