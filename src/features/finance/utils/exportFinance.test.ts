@@ -104,4 +104,24 @@ describe('Finance Export Utilities', () => {
       })
     ).resolves.not.toThrow()
   })
+
+  it('isi Excel memuat transaksi dan dompet (#16)', async () => {
+    let captured: Blob | null = null
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { captured = b as Blob; return 'blob:test' })
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const originalCreateElement = document.createElement.bind(document)
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      const el = originalCreateElement(tag)
+      if (tag === 'a') Object.defineProperty(el, 'click', { value: vi.fn() })
+      return el
+    })
+    await exportFinanceExcel({ transactions: mockTransactions, wallets: mockWallets, categories: mockCategories, totalBalance: 1500000, totalIncome: 500000, totalExpense: 0, netIncome: 500000 })
+    expect(captured).not.toBeNull()
+    const ExcelJS = (await import('exceljs')).default
+    const wb = new ExcelJS.Workbook()
+    await wb.xlsx.load(await captured!.arrayBuffer())
+    const text = wb.worksheets.map(ws => ws.getSheetValues().flat().join(' ')).join(' ')
+    expect(text).toContain('BCA Utama')
+    expect(text).toContain('Bonus project')
+  })
 })
