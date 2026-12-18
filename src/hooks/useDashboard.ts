@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as financeSummaryService from '@/features/finance/services/financeSummaryService'
 import * as walletBalanceService from '@/features/finance/services/walletBalanceService'
 import * as transactionService from '@/features/finance/services/transactionService'
@@ -52,18 +53,19 @@ export interface DashboardData {
 }
 
 export function useDashboard(userId: string | null) {
-  const [data, setData] = useState<DashboardData>({
+  const cacheKey = `dashboard:${userId}`
+  const [data, setData] = useState<DashboardData>(() => getHookCache<DashboardData>(cacheKey) ?? ({
     finance: { totalBalance: 0, totalIncome: 0, totalExpense: 0, walletCount: 0 },
     attendance: { present: 0, absent: 0, holiday: 0, unrecorded: 0, totalMembers: 0 },
     todo: { total: 0, todo: 0, inProgress: 0, completed: 0, overdue: 0, dueToday: 0 },
-  })
-  const [loading, setLoading] = useState(true)
+  }))
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(
     async (silent = false) => {
       if (!userId) return
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       setError(null)
@@ -122,7 +124,7 @@ export function useDashboard(userId: string | null) {
             status: t.status,
           }))
 
-        setData({
+        const dashboardData: DashboardData = {
           finance: {
             totalBalance: financeSummary.totalBalance,
             totalIncome: financeSummary.totalIncome,
@@ -153,14 +155,16 @@ export function useDashboard(userId: string | null) {
             ).length,
             tasks: activeTaskList,
           },
-        })
+        }
+        setData(dashboardData)
+        setHookCache(cacheKey, dashboardData)
       } catch {
         setError('Gagal memuat data dashboard. Silakan coba lagi.')
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {

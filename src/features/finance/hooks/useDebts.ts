@@ -1,25 +1,28 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as debtService from '@/features/finance/services/debtService'
 import type { CreateDebtInput, UpdateDebtInput } from '@/features/finance/schemas/debtSchema'
 import type { Debt, DebtType, DebtStatus } from '@/types'
 
 export function useDebts(userId: string | null) {
-  const [debts, setDebts] = useState<Debt[]>([])
-  const [summary, setSummary] = useState<debtService.DebtSummary>({
+  const cacheKey = `debts:${userId}`
+  const cached = getHookCache<{ list: Debt[]; summary: any }>(cacheKey)
+  const [debts, setDebts] = useState<Debt[]>(() => cached?.list ?? [])
+  const [summary, setSummary] = useState<debtService.DebtSummary>(() => cached?.summary ?? ({
     totalDebt: 0,
     totalDebtRemaining: 0,
     totalReceivable: 0,
     totalReceivableRemaining: 0,
     unpaidDebtCount: 0,
     unpaidReceivableCount: 0,
-  })
-  const [loading, setLoading] = useState(true)
+  }))
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(
     async (filters?: { type?: DebtType; status?: DebtStatus }, silent = false) => {
       if (!userId) return
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       setError(null)
@@ -30,13 +33,14 @@ export function useDebts(userId: string | null) {
         ])
         setDebts(data)
         setSummary(sum)
+        setHookCache(cacheKey, { list: data, summary: sum })
       } catch {
         setError('Gagal memuat data utang & piutang. Silakan coba lagi.')
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {

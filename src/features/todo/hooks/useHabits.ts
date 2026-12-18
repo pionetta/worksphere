@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as habitService from '../services/habitService'
 import * as habitRepo from '../repositories/habitRepository'
 import type { Habit, HabitLog } from '@/types'
@@ -15,9 +16,11 @@ export interface HabitItemWithStats {
 }
 
 export function useHabits(userId: string | null) {
-  const [habits, setHabits] = useState<Habit[]>([])
-  const [logs, setLogs] = useState<HabitLog[]>([])
-  const [loading, setLoading] = useState(true)
+  const cacheKey = `habits:${userId}`
+  const cached = getHookCache<{ habits: Habit[]; logs: HabitLog[] }>(cacheKey)
+  const [habits, setHabits] = useState<Habit[]>(() => cached?.habits ?? [])
+  const [logs, setLogs] = useState<HabitLog[]>(() => cached?.logs ?? [])
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(
@@ -29,7 +32,7 @@ export function useHabits(userId: string | null) {
         return
       }
 
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       setError(null)
@@ -40,13 +43,14 @@ export function useHabits(userId: string | null) {
         ])
         setHabits(fetchedHabits)
         setLogs(fetchedLogs)
+        setHookCache(cacheKey, { habits: fetchedHabits, logs: fetchedLogs })
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Gagal memuat kebiasaan')
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {

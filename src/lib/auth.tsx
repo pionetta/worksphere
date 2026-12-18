@@ -7,6 +7,7 @@ import {
   DEFAULT_PERMISSIONS,
 } from '@/services/userService'
 import { seedDemoData } from '@/lib/demoSeed'
+import { clearHookCache } from '@/lib/hookCache'
 import type { UserRole, UserPermissions } from '@/types'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -240,6 +241,7 @@ export async function signOut(): Promise<{ error: AuthError | null }> {
     const { error } = await supabase.auth.signOut()
     // #25: wipe local data/cache/workspace so nothing of this user remains
     // on the device. Cloud data is untouched and re-pulls on next sign-in.
+    clearHookCache()
     const { clearLocalUserData } = await import('@/lib/clearLocalData')
     await clearLocalUserData()
     return { error }
@@ -413,6 +415,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsActive(true)
     await supabase.auth.signOut()
     // #25: see standalone signOut above.
+    clearHookCache()
     const { clearLocalUserData } = await import('@/lib/clearLocalData')
     await clearLocalUserData()
   }

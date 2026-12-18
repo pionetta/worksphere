@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as recurringService from '../services/recurringService'
 import type { RecurringTransaction } from '@/types'
 import type { CreateRecurringInput, UpdateRecurringInput } from '../schemas/recurringSchema'
 
 export function useRecurringTransactions(userId: string | null) {
-  const [recurringList, setRecurringList] = useState<RecurringTransaction[]>([])
-  const [loading, setLoading] = useState(true)
+  const cacheKey = `recurring:${userId}`
+  const [recurringList, setRecurringList] = useState<RecurringTransaction[]>(() => getHookCache<RecurringTransaction[]>(cacheKey) ?? [])
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(
@@ -15,7 +17,7 @@ export function useRecurringTransactions(userId: string | null) {
         setLoading(false)
         return
       }
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       setError(null)
@@ -26,13 +28,14 @@ export function useRecurringTransactions(userId: string | null) {
         // 2. Fetch fresh list
         const data = await recurringService.getAllRecurring(userId)
         setRecurringList(data)
+        setHookCache(cacheKey, data)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Gagal memuat transaksi rutin')
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {

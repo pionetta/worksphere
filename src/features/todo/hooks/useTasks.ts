@@ -1,25 +1,28 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as taskService from '@/features/todo/services/taskService'
 import type { Task, TaskStatus, TaskPriority } from '@/types'
 
 export function useTasks(userId: string | null) {
-  const [tasks, setTasks] = useState<Task[]>([])
-  const [loading, setLoading] = useState(true)
+  const cacheKey = `tasks:${userId}`
+  const [tasks, setTasks] = useState<Task[]>(() => getHookCache<Task[]>(cacheKey) ?? [])
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
 
   const refresh = useCallback(
     async (silent = false) => {
       if (!userId) return
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       try {
         const data = await taskService.listTasks(userId)
         setTasks(data)
+        setHookCache(cacheKey, data)
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {
