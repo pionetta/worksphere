@@ -18,6 +18,7 @@ import type { SyncStatus } from '@/hooks/useSyncStatus'
 import type { NetworkStatus } from '@/lib/sync/networkDetector'
 import { SyncIndicator } from './SyncIndicator'
 import { NotificationBell } from './NotificationBell'
+import { GlobalSearch } from './GlobalSearch'
 
 function getGreeting(): string {
   const hour = new Date().getHours()
@@ -181,6 +182,7 @@ export function AppHeader({
             lastSyncTime={lastSyncTime}
             onRetry={onRetrySync}
           />
+          <GlobalSearch userId={user?.id} />
           <NotificationBell userId={user?.id} userEmail={user?.email} />
           <button
             type="button"
