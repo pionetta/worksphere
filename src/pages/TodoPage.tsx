@@ -18,6 +18,7 @@ import { KanbanBoard } from '@/features/todo/components/KanbanBoard'
 import { TaskStatusSelector } from '@/features/todo/components/TaskStatusSelector'
 import { SubtaskList } from '@/features/todo/components/SubtaskList'
 import { TaskAnalyticsCard } from '@/features/todo/components/TaskAnalyticsCard'
+import { FocusMode } from '@/features/todo/components/FocusMode'
 import { JournalSection } from '@/features/journal/components/JournalSection'
 import { WishlistCard } from '@/features/finance/components/WishlistCard'
 import { WishlistForm } from '@/features/finance/components/WishlistForm'
@@ -45,6 +46,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  Timer,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -157,6 +159,7 @@ export function TodoPage() {
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
   const [showDetail, setShowDetail] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [focusTask, setFocusTask] = useState<Task | null>(null)
   const [viewMode, setViewMode] = useState<'list' | 'kanban' | 'habits' | 'wishlist' | 'journal'>('list')
 
   // Count tasks by status for status filter chips (e.g. Semua (0))
@@ -775,7 +778,7 @@ export function TodoPage() {
           </BottomSheet>
 
           {/* Wishlist Delete Confirmation */}
-          <ConfirmDialog
+      <ConfirmDialog
             open={pendingDeleteWishlistId !== null}
             onClose={() => setPendingDeleteWishlistId(null)}
             onConfirm={async () => {
@@ -915,6 +918,7 @@ export function TodoPage() {
               assigneeMap={memberNameMap}
               onTaskClick={handleTaskClick}
               onStatusChange={handleStatusChange}
+              onFocusTask={task => setFocusTask(task)}
               onAddTask={() => setShowForm(true)}
               emptyTitle={
                 filters.search || activeFilterCount > 0 || filters.timeframe !== 'all'
@@ -952,6 +956,19 @@ export function TodoPage() {
                 size="sm"
               />
             </div>
+
+            {selectedTask.status !== 'completed' && selectedTask.status !== 'cancelled' && (
+              <Button
+                variant="secondary"
+                className="w-full"
+                onClick={() => {
+                  setFocusTask(selectedTask)
+                  setShowDetail(false)
+                }}
+              >
+                <Timer className="w-4 h-4 mr-2" /> Mode Fokus
+              </Button>
+            )}
 
             <TaskForm
               key={selectedTask.id}
@@ -1219,6 +1236,18 @@ export function TodoPage() {
           />
         </div>
       </BottomSheet>
+      {focusTask && (
+        <FocusMode
+          task={focusTask}
+          userId={userId}
+          onExit={() => setFocusTask(null)}
+          onComplete={async task => {
+            await handleStatusChange(task.id, 'completed')
+            setFocusTask(null)
+            toast.success('Tugas selesai. Kerja bagus!')
+          }}
+        />
+      )}
     </div>
   )
 }
