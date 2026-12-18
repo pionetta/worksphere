@@ -132,10 +132,10 @@ export function KanbanBoard({
             <div className="flex-1 space-y-2.5 overflow-y-auto max-h-[60vh] pr-0.5">
               {colTasks.length === 0 ? (
                 <div className="h-32 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-gray-700/80 rounded-2xl p-4 text-center">
-                  <p className="text-xs font-semibold text-gray-400 dark:text-gray-500">
+                  <p className="text-xs font-semibold text-gray-400 dark:text-gray-400">
                     Tidak ada tugas
                   </p>
-                  <p className="text-[10px] text-gray-400/80 dark:text-gray-500/80 mt-0.5">
+                  <p className="text-[10px] text-gray-400/80 dark:text-gray-400/80 mt-0.5">
                     Tarik tugas ke sini
                   </p>
                   {onAddTask && (

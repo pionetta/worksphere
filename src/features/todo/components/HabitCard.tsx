@@ -146,7 +146,7 @@ export function HabitCard({ item, onToggle, onEdit, onDelete }: HabitCardProps) 
               )}
               title={`${day.date} - ${day.isCompleted ? 'Selesai' : 'Belum selesai'}`}
             >
-              <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-500">
+              <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-400">
                 {day.dayName}
               </span>
               <div
@@ -181,7 +181,7 @@ export function HabitCard({ item, onToggle, onEdit, onDelete }: HabitCardProps) 
 
         {/* Footer info: Best Streak */}
         {bestStreak > 0 && (
-          <div className="mt-2.5 flex items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500">
+          <div className="mt-2.5 flex items-center gap-1 text-[11px] text-gray-400 dark:text-gray-400">
             <Trophy className="w-3 h-3 text-amber-500" />
             <span>Rekor terbaik: {bestStreak} hari berturut-turut</span>
           </div>

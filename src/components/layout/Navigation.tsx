@@ -45,7 +45,7 @@ export function BottomNavigation() {
 
   return (
     <nav
-      className="fixed inset-x-3 z-30 max-w-md mx-auto bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[30px] shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] border border-white/80 dark:border-white/5 flex items-center justify-around px-2 safe-area-bottom md:hidden transition-all duration-200"
+      className="fixed inset-x-3 z-30 max-w-md mx-auto bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[30px] shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] border border-white/80 dark:border-white/10 flex items-center justify-around px-2 safe-area-bottom md:hidden transition-all duration-200"
       style={{ bottom: 'max(20px, calc(env(safe-area-inset-bottom, 0px) + 10px))', height: '64px' }}
       aria-label="Navigasi utama"
     >
@@ -71,7 +71,7 @@ export function BottomNavigation() {
                   className={cn(
                     'relative transition-all duration-150 p-1.5 rounded-xl flex items-center justify-center',
                     isActive &&
-                      'bg-[#F0F3F8] dark:bg-[#1E232D] shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.03),inset_2px_2px_4px_rgba(0,0,0,0.5)] border border-white/60 dark:border-white/5 scale-105'
+                      'bg-[#F0F3F8] dark:bg-[#1E232D] shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.03),inset_2px_2px_4px_rgba(0,0,0,0.5)] border border-white/60 dark:border-white/10 scale-105'
                   )}
                 >
                   {item.icon}
@@ -115,10 +115,10 @@ export function SidebarNavigation({ user, onOpenProfile, onLogout }: SidebarNavi
 
   return (
     <nav
-      className="relative z-10 hidden md:flex flex-col w-64 h-full bg-[#F0F3F8] dark:bg-[#1E232D] border-r border-white/70 dark:border-white/5 transition-colors"
+      className="relative z-10 hidden md:flex flex-col w-64 h-full bg-[#F0F3F8] dark:bg-[#1E232D] border-r border-white/70 dark:border-white/10 transition-colors"
       aria-label="Navigasi utama"
     >
-      <div className="flex items-center gap-2.5 px-6 h-16 border-b border-white/70 dark:border-white/5">
+      <div className="flex items-center gap-2.5 px-6 h-16 border-b border-white/70 dark:border-white/10">
         <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#6366F1] to-[#8B5CF6] text-white flex items-center justify-center font-bold text-xs shadow-xs">
           <span>W</span>
         </div>
@@ -134,7 +134,7 @@ export function SidebarNavigation({ user, onOpenProfile, onLogout }: SidebarNavi
               cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-150',
                 isActive
-                  ? 'bg-[#F0F3F8] dark:bg-[#1E232D] text-indigo-600 dark:text-indigo-400 font-bold shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.3)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.03),inset_2px_2px_4px_rgba(0,0,0,0.5)] border border-white/60 dark:border-white/5'
+                  ? 'bg-[#F0F3F8] dark:bg-[#1E232D] text-indigo-600 dark:text-indigo-400 font-bold shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.3)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.03),inset_2px_2px_4px_rgba(0,0,0,0.5)] border border-white/60 dark:border-white/10'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white/40 dark:hover:bg-white/5 font-medium'
               )
             }

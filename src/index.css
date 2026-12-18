@@ -85,6 +85,9 @@ body {
   background-color: var(--color-background);
   color: var(--color-text);
   overscroll-behavior-y: none;
+  /* B8: angka tabular di seluruh aplikasi agar nominal, tanggal, dan
+     hitungan sejajar dan mudah dipindai. */
+  font-variant-numeric: tabular-nums;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -110,11 +113,14 @@ aside,
 .dark {
   --color-background: #1E232D;
   --color-surface: #1E232D;
-  --color-surface-2: #282F3D;
-  --color-border: #2D3748;
+  --color-surface-2: #2B3344;
+  /* B10: batas dan teks sekunder diperkuat. Kontras terhadap latar
+     #1E232D: teks utama 14.4:1, sekunder 7.6:1, muted 5.9:1
+     (sebelumnya muted 3.3:1, di bawah WCAG AA 4.5:1). */
+  --color-border: #46536B;
   --color-text: #F1F5F9;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
+  --color-text-secondary: #A8B6C8;
+  --color-text-muted: #8FA0B5;
   /* #6: bayangan tema gelap harus hitam transparan pekat agar kartu tidak
      berhalo putih; token terang terlalu tipis di latar gelap. */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -141,15 +147,15 @@ aside,
 }
 .dark .neumorphic-card {
   background-color: #1E232D;
-  box-shadow: -6px -6px 14px rgba(255, 255, 255, 0.03), 6px 6px 14px rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: -6px -6px 14px rgba(255, 255, 255, 0.06), 6px 6px 14px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .neumorphic-inset {
   box-shadow: inset -4px -4px 8px rgba(255, 255, 255, 0.9), inset 4px 4px 8px rgba(163, 177, 198, 0.35);
 }
 .dark .neumorphic-inset {
-  box-shadow: inset -4px -4px 8px rgba(255, 255, 255, 0.03), inset 4px 4px 8px rgba(0, 0, 0, 0.5);
+  box-shadow: inset -4px -4px 8px rgba(255, 255, 255, 0.05), inset 4px 4px 8px rgba(0, 0, 0, 0.5);
 }
 
 /* Glassmorphism utility */
@@ -158,6 +164,20 @@ aside,
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--color-border);
+}
+
+/* B8: kelas nominal eksplisit untuk elemen angka kunci */
+.amount,
+.numeric {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+table,
+input[type='number'],
+input[inputmode='numeric'],
+input[inputmode='decimal'] {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Scrollbar */

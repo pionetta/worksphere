@@ -216,7 +216,7 @@ export function SavingsGoalCard({
 
       {/* Accordion Simulasi Rincian */}
       {breakdown && !breakdown.isExpired && !isCompleted && (
-        <div className="pt-2 border-t border-slate-200/60 dark:border-white/5">
+        <div className="pt-2 border-t border-slate-200/60 dark:border-white/10">
           <button
             type="button"
             onClick={() => setShowBreakdown(prev => !prev)}
@@ -245,13 +245,13 @@ export function SavingsGoalCard({
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-700/60 border border-slate-200/50 dark:border-white/5 shadow-xs">
+                <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-700/60 border border-slate-200/50 dark:border-white/10 shadow-xs">
                   <p className="text-[10px] text-slate-400">Harian</p>
                   <p className="text-xs font-bold text-slate-800 dark:text-slate-100 mt-0.5">
                     {formatCurrency(breakdown.perDay)}
                   </p>
                 </div>
-                <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-700/60 border border-slate-200/50 dark:border-white/5 shadow-xs">
+                <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-700/60 border border-slate-200/50 dark:border-white/10 shadow-xs">
                   <p className="text-[10px] text-slate-400">Mingguan</p>
                   <p className="text-xs font-bold text-slate-800 dark:text-slate-100 mt-0.5">
                     {formatCurrency(breakdown.perWeek)}
@@ -272,7 +272,7 @@ export function SavingsGoalCard({
       )}
 
       {goal.note && (
-        <p className="pt-2 text-xs text-slate-400 border-t border-slate-200/60 dark:border-white/5 truncate mt-2">
+        <p className="pt-2 text-xs text-slate-400 border-t border-slate-200/60 dark:border-white/10 truncate mt-2">
           {goal.note}
         </p>
       )}

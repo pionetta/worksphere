@@ -128,7 +128,7 @@ export function SharedWalletModal({
           </h4>
 
           {members.length === 0 ? (
-            <div className="py-4 text-center text-xs text-gray-400 dark:text-gray-500 bg-gray-50 dark:bg-gray-800/40 rounded-xl">
+            <div className="py-4 text-center text-xs text-gray-400 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/40 rounded-xl">
               Belum ada anggota yang diundang.
             </div>
           ) : (

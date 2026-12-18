@@ -16,7 +16,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   primary:
     'bg-primary-500 [background-image:linear-gradient(to_right,#6366F1,#8B5CF6)] text-white shadow-[0_8px_20px_rgba(99,102,241,0.35)] hover:brightness-105 active:scale-[0.98] focus-visible:ring-indigo-400',
   secondary:
-    'bg-gray-100 dark:bg-[#1E232D] text-slate-800 dark:text-slate-100 border border-white/70 dark:border-white/5 shadow-[-4px_-4px_10px_rgba(255,255,255,0.9),4px_4px_10px_rgba(163,177,198,0.35)] dark:shadow-[-3px_-3px_8px_rgba(255,255,255,0.03),3px_3px_8px_rgba(0,0,0,0.5)] active:shadow-[inset_-3px_-3px_6px_rgba(255,255,255,0.9),inset_3px_3px_6px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-3px_-3px_6px_rgba(255,255,255,0.03),inset_3px_3px_6px_rgba(0,0,0,0.5)] active:scale-[0.98] focus-visible:ring-indigo-400',
+    'bg-gray-100 dark:bg-[#1E232D] text-slate-800 dark:text-slate-100 border border-white/70 dark:border-white/10 shadow-[-4px_-4px_10px_rgba(255,255,255,0.9),4px_4px_10px_rgba(163,177,198,0.35)] dark:shadow-[-3px_-3px_8px_rgba(255,255,255,0.03),3px_3px_8px_rgba(0,0,0,0.5)] active:shadow-[inset_-3px_-3px_6px_rgba(255,255,255,0.9),inset_3px_3px_6px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-3px_-3px_6px_rgba(255,255,255,0.03),inset_3px_3px_6px_rgba(0,0,0,0.5)] active:scale-[0.98] focus-visible:ring-indigo-400',
   ghost:
     'bg-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white/40 dark:hover:bg-white/5 active:scale-[0.98] focus-visible:ring-indigo-400',
   danger:

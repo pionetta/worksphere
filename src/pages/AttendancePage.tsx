@@ -134,7 +134,7 @@ export function AttendancePage() {
   return (
     <div className="max-w-5xl mx-auto space-y-4 sm:space-y-5 pb-32">
       {/* Tab Navigation: Segmented Pill Control */}
-      <div role="tablist" aria-label="Bagian absensi" className="bg-slate-200/50 dark:bg-slate-800/50 p-1.5 rounded-2xl flex items-center justify-between gap-1 border border-white/60 dark:border-white/5 shadow-inner">
+      <div role="tablist" aria-label="Bagian absensi" className="bg-slate-200/50 dark:bg-slate-800/50 p-1.5 rounded-2xl flex items-center justify-between gap-1 border border-white/60 dark:border-white/10 shadow-inner">
         {tabs.map(t => (
           <button
             key={t.key}
@@ -171,7 +171,7 @@ export function AttendancePage() {
 
           {/* Member Roster List Card */}
           <div className="p-4 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] dark:shadow-[-5px_-5px_10px_rgba(255,255,255,0.04),5px_5px_10px_rgba(0,0,0,0.45)] my-3 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-white/70 dark:border-white/5">
+            <div className="flex items-center justify-between pb-2 border-b border-white/70 dark:border-white/10">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <h3 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
@@ -234,7 +234,7 @@ export function AttendancePage() {
           {/* Main Card: Rekap Kehadiran */}
           <div className="p-4 sm:p-5 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] dark:shadow-[-5px_-5px_10px_rgba(255,255,255,0.04),5px_5px_10px_rgba(0,0,0,0.45)] space-y-1">
             {/* 1. Header Rekap */}
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/5">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/10">
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                 Rekap Kehadiran
               </h3>

@@ -140,7 +140,7 @@ export function TransactionItem({
 
       <div className="flex items-center gap-2 shrink-0">
         <p
-          className={`text-xs sm:text-sm font-black tracking-tight text-right ${
+          className={`amount text-xs sm:text-sm font-black tracking-tight text-right ${
             transaction.type === 'income' || transaction.type === 'transfer_in'
               ? 'text-emerald-600 dark:text-emerald-400'
               : 'text-rose-600 dark:text-rose-400'

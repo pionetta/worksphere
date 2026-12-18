@@ -33,7 +33,7 @@ export function SubtaskItem({ subtask, onToggle, onDelete, onEdit }: SubtaskItem
             <Check className="w-3 h-3 stroke-[3]" />
           </div>
         ) : (
-          <Square className="w-4 h-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300" />
+          <Square className="w-4 h-4 text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
         )}
       </button>
 
@@ -41,7 +41,7 @@ export function SubtaskItem({ subtask, onToggle, onDelete, onEdit }: SubtaskItem
         className={cn(
           'flex-1 text-sm transition-all duration-200',
           subtask.is_completed
-            ? 'line-through text-gray-400 dark:text-gray-500'
+            ? 'line-through text-gray-400 dark:text-gray-400'
             : 'text-gray-700 dark:text-gray-300'
         )}
         onClick={onEdit ? () => onEdit(subtask.id, subtask.title) : undefined}

@@ -124,7 +124,7 @@ export function AppHeader({
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 w-full bg-[#F0F3F8] dark:bg-[#1E232D] border-b border-white/70 dark:border-white/5 shadow-[-4px_-4px_10px_rgba(255,255,255,0.8),4px_4px_10px_rgba(163,177,198,0.25)] dark:shadow-[-3px_-3px_8px_rgba(255,255,255,0.02),3px_3px_8px_rgba(0,0,0,0.4)] px-4 pt-5 pb-3 safe-area-top flex items-center justify-between transition-colors duration-200',
+        'sticky top-0 z-40 w-full bg-[#F0F3F8] dark:bg-[#1E232D] border-b border-white/70 dark:border-white/10 shadow-[-4px_-4px_10px_rgba(255,255,255,0.8),4px_4px_10px_rgba(163,177,198,0.25)] dark:shadow-[-3px_-3px_8px_rgba(255,255,255,0.02),3px_3px_8px_rgba(0,0,0,0.4)] px-4 pt-5 pb-3 safe-area-top flex items-center justify-between transition-colors duration-200',
         className
       )}
       style={{
@@ -191,7 +191,7 @@ export function AppHeader({
                 window.dispatchEvent(new CustomEvent('worksphere:open-calendar'))
               }
             }}
-            className="w-9 h-9 rounded-full bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.35)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.03),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.35)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.03),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all cursor-pointer"
             aria-label="Kalender"
             title="Buka Kalender"
           >
@@ -207,7 +207,7 @@ export function AppHeader({
                 window.dispatchEvent(new CustomEvent('worksphere:open-customizer'))
               }
             }}
-            className="w-9 h-9 rounded-full bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.35)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.03),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.35)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.03),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all cursor-pointer"
             aria-label="Atur Widget"
             title="Atur Widget"
           >
@@ -221,7 +221,7 @@ export function AppHeader({
         {isOpen && (
           <div
             ref={menuRef}
-            className="absolute top-12 left-0 z-50 w-64 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] p-2 animate-in fade-in zoom-in-95 duration-150"
+            className="absolute top-12 left-0 z-50 w-64 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/10 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] p-2 animate-in fade-in zoom-in-95 duration-150"
           >
             {/* Header Akun */}
             <div className="flex items-center gap-2.5 p-2 pb-2.5">

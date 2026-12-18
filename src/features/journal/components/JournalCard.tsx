@@ -104,7 +104,7 @@ export function JournalCard({ entry, onEdit, onDelete }: JournalCardProps) {
               {entry.content}
             </p>
 
-            <div className="flex items-center gap-1.5 text-[11px] text-gray-400 dark:text-gray-500 pt-1">
+            <div className="flex items-center gap-1.5 text-[11px] text-gray-400 dark:text-gray-400 pt-1">
               <Calendar className="w-3.5 h-3.5" />
               <span>
                 {new Date(entry.entry_date).toLocaleDateString('id-ID', {

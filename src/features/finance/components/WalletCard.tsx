@@ -97,7 +97,7 @@ export function WalletCard({
             </span>
             {wallet.note && (
               <>
-                <span className="text-[10px] text-slate-400 dark:text-slate-500">•</span>
+                <span className="text-[10px] text-slate-400 dark:text-slate-400">•</span>
                 <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[120px] sm:max-w-[200px]">
                   {wallet.note}
                 </span>

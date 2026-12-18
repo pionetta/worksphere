@@ -101,7 +101,7 @@ export function TaskCard({
                 ? 'text-emerald-500 fill-emerald-100 dark:fill-emerald-950'
                 : task.status === 'in_progress'
                   ? 'text-[#2563EB] fill-blue-100 dark:fill-blue-950'
-                  : 'text-gray-400 dark:text-gray-500'
+                  : 'text-gray-400 dark:text-gray-400'
             )}
           />
         </button>
