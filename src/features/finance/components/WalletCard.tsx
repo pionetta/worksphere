@@ -63,7 +63,7 @@ export function WalletCard({
       role="button"
       tabIndex={0}
       className={cn(
-        'group flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/90 dark:border-white/10 shadow-[-3px_-3px_7px_rgba(255,255,255,0.9),3px_3px_7px_rgba(163,177,198,0.25)] hover:border-indigo-300 dark:hover:border-indigo-500/30 cursor-pointer transition-all active:scale-[0.99] mb-2.5',
+        'group flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/90 dark:border-white/10 shadow-[-3px_-3px_7px_rgba(255,255,255,0.9),3px_3px_7px_rgba(163,177,198,0.25)] dark:shadow-[-3px_-3px_7px_rgba(255,255,255,0.04),3px_3px_7px_rgba(0,0,0,0.45)] hover:border-indigo-300 dark:hover:border-indigo-500/30 cursor-pointer transition-all active:scale-[0.99] mb-2.5',
         selected && 'ring-2 ring-indigo-500 border-indigo-500'
       )}
       onClick={onSelect}

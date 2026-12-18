@@ -18,9 +18,11 @@ const ENTITY_TABLE_MAP: Record<string, keyof Database['public']['Tables']> = {
   debt: 'debts',
   task: 'tasks',
   subtask: 'subtasks',
-  recurring_transaction: 'recurring_transactions' as any,
+  recurring_transaction: 'recurring_transactions',
   habit: 'habits',
   habit_log: 'habit_logs',
+  wishlist: 'wishlists',
+  journal_entry: 'journal_entries',
 }
 
 // ─── Dependency ordering ──────────────────────────────────────────────────────
@@ -43,6 +45,8 @@ const DEPENDENCY_ORDER = [
   'subtask',
   'habit',
   'habit_log',
+  'wishlist',
+  'journal_entry',
 ]
 
 // ─── Sync Queue Item Type ─────────────────────────────────────────────────────
@@ -206,14 +210,20 @@ export async function recoverStuckItems(userId: string): Promise<number> {
 
 type SupabaseTable = keyof Database['public']['Tables']
 
+interface SupabaseResult {
+  error: string | null
+  /** Postgres SQLSTATE from PostgREST, e.g. '23505' for unique_violation. */
+  code?: string
+}
+
 async function upsertToSupabase(
   table: SupabaseTable,
   data: Record<string, unknown>
-): Promise<{ error: string | null }> {
+): Promise<SupabaseResult> {
   const { error } = await supabase.from(table).upsert(data as never, { onConflict: 'id' })
 
   if (error) {
-    return { error: error.message }
+    return { error: error.message, code: error.code }
   }
   return { error: null }
 }
@@ -221,13 +231,188 @@ async function upsertToSupabase(
 async function deleteFromSupabase(
   table: SupabaseTable,
   entityId: string
-): Promise<{ error: string | null }> {
+): Promise<SupabaseResult> {
   const { error } = await supabase.from(table).delete().eq('id', entityId)
 
   if (error) {
-    return { error: error.message }
+    return { error: error.message, code: error.code }
   }
   return { error: null }
+}
+
+// ─── Unique-violation conflict resolution (#28) ───────────────────────────────
+// An upsert keyed on `id` can still hit 23505 on a natural-key unique
+// index when the same logical row was created twice with different ids:
+// duplicate default categories (user_id + lower(name) + type, index
+// prepared in Phase 1, created after the manual dedup), a habit log for
+// the same day on two devices, a repeated attendance/budget/member row.
+// Retrying the identical payload can never succeed, so the queue item
+// must not sit failed forever. Resolution, in order:
+//   1. A row with the same natural key exists under a different id:
+//      merge the local fields onto that row (last-writer-wins, matching
+//      resolveConflict), adopt it locally, drop the local duplicate and
+//      repoint local references (category_id) to the surviving id.
+//   2. A row with our id already exists: the data is on the server,
+//      mark the item completed.
+//   3. Neither: leave the item failed/retryable (bounded by
+//      MAX_RETRY_COUNT) with the original error.
+
+interface NaturalKeyFilter {
+  column: string
+  value: unknown
+  /** Case-insensitive exact match (for the lower(name) category index). */
+  ilike?: boolean
+}
+
+function escapeIlike(value: string): string {
+  return value.replace(/[\\%_]/g, ch => `\\${ch}`)
+}
+
+const NATURAL_KEY_FILTERS: Record<
+  string,
+  (payload: Record<string, unknown>) => NaturalKeyFilter[] | null
+> = {
+  category: p =>
+    p.user_id && p.name && p.type
+      ? [
+          { column: 'user_id', value: p.user_id },
+          { column: 'name', value: escapeIlike(String(p.name)), ilike: true },
+          { column: 'type', value: p.type },
+        ]
+      : null,
+  habit_log: p =>
+    p.user_id && p.habit_id && p.completed_date
+      ? [
+          { column: 'user_id', value: p.user_id },
+          { column: 'habit_id', value: p.habit_id },
+          { column: 'completed_date', value: p.completed_date },
+        ]
+      : null,
+  attendance: p =>
+    p.user_id && p.member_id && p.attendance_date
+      ? [
+          { column: 'user_id', value: p.user_id },
+          { column: 'member_id', value: p.member_id },
+          { column: 'attendance_date', value: p.attendance_date },
+        ]
+      : null,
+  budget: p =>
+    p.user_id && p.category_id && p.month != null && p.year != null
+      ? [
+          { column: 'user_id', value: p.user_id },
+          { column: 'category_id', value: p.category_id },
+          { column: 'month', value: p.month },
+          { column: 'year', value: p.year },
+        ]
+      : null,
+  workspace_member: p =>
+    p.workspace_id && p.user_id
+      ? [
+          { column: 'workspace_id', value: p.workspace_id },
+          { column: 'user_id', value: p.user_id },
+        ]
+      : null,
+  wallet_member: p =>
+    p.wallet_id && p.user_id
+      ? [
+          { column: 'wallet_id', value: p.wallet_id },
+          { column: 'user_id', value: p.user_id },
+        ]
+      : null,
+}
+
+async function fetchRemoteRows(
+  table: SupabaseTable,
+  filters: NaturalKeyFilter[]
+): Promise<Record<string, unknown>[] | null> {
+  let query = (supabase.from(table) as any).select('*')
+  for (const filter of filters) {
+    query = filter.ilike
+      ? query.ilike(filter.column, filter.value)
+      : query.eq(filter.column, filter.value)
+  }
+  const { data, error } = await query
+  if (error || !Array.isArray(data)) return null
+  return data as Record<string, unknown>[]
+}
+
+/** Adopt the surviving remote row locally and drop the local duplicate. */
+async function adoptRemoteRow(
+  entity: string,
+  table: SupabaseTable,
+  duplicateId: string,
+  survivor: Record<string, unknown>
+): Promise<void> {
+  const { db } = await import('@/lib/db')
+  const survivorId = String(survivor.id)
+  const dexieTable = (db as any)[table]
+  if (!dexieTable) return
+
+  const tables: any[] = [dexieTable, db.sync_queue]
+  if (entity === 'category') {
+    tables.push(db.transactions, db.budgets, db.recurring_transactions)
+  }
+
+  await db.transaction('rw', tables, async () => {
+    await dexieTable.put(survivor)
+    if (duplicateId !== survivorId) {
+      await dexieTable.delete(duplicateId)
+    }
+    if (entity === 'category' && duplicateId !== survivorId) {
+      // Repoint local references so nothing dangles at the dropped id,
+      // including still-queued payloads that carry the duplicate id.
+      for (const refTable of [db.transactions, db.budgets, db.recurring_transactions]) {
+        // filter(), not where(): category_id is not a Dexie index on
+        // recurring_transactions.
+        const refs = await refTable.filter(ref => ref.category_id === duplicateId).toArray()
+        for (const ref of refs) {
+          await refTable.update(ref.id, { category_id: survivorId })
+        }
+      }
+      const queued = await db.sync_queue
+        .filter(
+          item =>
+            (item.status === 'pending' || item.status === 'failed') &&
+            item.payload?.category_id === duplicateId
+        )
+        .toArray()
+      for (const item of queued) {
+        await db.sync_queue.update(item.id, {
+          payload: { ...item.payload, category_id: survivorId },
+        })
+      }
+    }
+  })
+}
+
+/**
+ * Try to resolve a 23505 for a create/update item. Returns true when the
+ * item can be marked completed, false when it should stay failed.
+ */
+export async function resolveUniqueViolation(
+  item: SyncQueueItem,
+  table: SupabaseTable,
+  payload: Record<string, unknown>
+): Promise<boolean> {
+  const payloadId = typeof payload.id === 'string' ? payload.id : item.entity_id
+
+  const naturalKey = NATURAL_KEY_FILTERS[item.entity]?.(payload) ?? null
+  if (naturalKey) {
+    const matches = await fetchRemoteRows(table, naturalKey)
+    const survivor = matches?.find(row => row.id !== payloadId) ?? matches?.[0]
+    if (survivor) {
+      if (survivor.id === payloadId) return true
+      // Merge local fields onto the surviving row, then adopt it.
+      const merged = { ...payload, id: survivor.id }
+      const { error } = await upsertToSupabase(table, merged)
+      if (error) return false
+      await adoptRemoteRow(item.entity, table, payloadId, { ...survivor, ...merged })
+      return true
+    }
+  }
+
+  const byId = await fetchRemoteRows(table, [{ column: 'id', value: payloadId }])
+  return Boolean(byId && byId.length > 0)
 }
 
 // ─── Single Item Sync ─────────────────────────────────────────────────────────
@@ -242,7 +427,8 @@ export async function syncItem(item: SyncQueueItem): Promise<boolean> {
   await markProcessing(item.id)
 
   try {
-    let result: { error: string | null }
+    let result: SupabaseResult
+    let cleanPayload: Record<string, unknown> | null = null
 
     switch (item.operation) {
       case 'create':
@@ -251,7 +437,8 @@ export async function syncItem(item: SyncQueueItem): Promise<boolean> {
           await markFailed(item.id, 'Payload kosong untuk operasi create/update')
           return false
         }
-        result = await upsertToSupabase(tableName, sanitizeSyncPayload(item.entity, item.payload) ?? {})
+        cleanPayload = sanitizeSyncPayload(item.entity, item.payload) ?? {}
+        result = await upsertToSupabase(tableName, cleanPayload)
         break
       case 'delete':
         result = await deleteFromSupabase(tableName, item.entity_id)
@@ -262,6 +449,17 @@ export async function syncItem(item: SyncQueueItem): Promise<boolean> {
     }
 
     if (result.error) {
+      // #28: a unique violation will never succeed on blind retry;
+      // resolve it against the existing row instead of poisoning the queue.
+      if (result.code === '23505' && cleanPayload) {
+        const resolved = await resolveUniqueViolation(item, tableName, cleanPayload).catch(
+          () => false
+        )
+        if (resolved) {
+          await markCompleted(item.id)
+          return true
+        }
+      }
       const retryCount = (item.retry_count ?? 0) + 1
       if (retryCount >= MAX_RETRY_COUNT) {
         await markFailed(item.id, `Max retry tercapai: ${result.error}`)
@@ -487,6 +685,8 @@ export async function pullCloudData(userId: string): Promise<void> {
     { table: 'budgets', dexieKey: 'budgets' as const, ownerColumn: 'user_id' },
     { table: 'savings_goals', dexieKey: 'savings_goals' as const, ownerColumn: 'user_id' },
     { table: 'debts', dexieKey: 'debts' as const, ownerColumn: 'user_id' },
+    { table: 'wishlists', dexieKey: 'wishlists' as const, ownerColumn: 'user_id' },
+    { table: 'journal_entries', dexieKey: 'journal_entries' as const, ownerColumn: 'user_id' },
   ]
 
   const PAGE_SIZE = 1000
@@ -587,6 +787,8 @@ export function subscribeToUserRealtime(userId: string): () => void {
     'debts',
     'members',
     'attendance',
+    'wishlists',
+    'journal_entries',
   ]
 
   let channel = supabase.channel(`user-sync-all-${userId}`)

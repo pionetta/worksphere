@@ -48,10 +48,10 @@ export function DashboardCustomizerModal({
                   {index + 1}
                 </span>
                 <div className="min-w-0">
-                  <h4 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
+                  <h4 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white break-words">
                     {w.title}
                   </h4>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-1 mt-0.5">
+                  <p className="text-[11px] leading-relaxed text-gray-600 dark:text-gray-300 mt-0.5">
                     {w.description}
                   </p>
                 </div>

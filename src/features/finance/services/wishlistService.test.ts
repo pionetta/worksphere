@@ -7,6 +7,41 @@ describe('wishlistService', () => {
 
   beforeEach(async () => {
     await db.wishlists.clear()
+    await db.sync_queue.clear()
+  })
+
+  it('enqueues sync create/update/delete atomically with local writes (#21)', async () => {
+    const item = await wishlistService.addWishlist(userId, {
+      title: 'Sepatu Lari',
+      estimated_price: 750000,
+      period: 'monthly',
+    })
+
+    let queue = await db.sync_queue.where('entity').equals('wishlist').toArray()
+    expect(queue).toHaveLength(1)
+    expect(queue[0].operation).toBe('create')
+    expect(queue[0].entity_id).toBe(item.id)
+    expect(queue[0].user_id).toBe(userId)
+    expect(queue[0].payload).toMatchObject({ id: item.id, title: 'Sepatu Lari' })
+
+    await wishlistService.updateWishlist(item.id, { estimated_price: 700000 })
+    queue = await db.sync_queue.where('entity').equals('wishlist').toArray()
+    const update = queue.find(q => q.operation === 'update')
+    expect(update?.payload).toMatchObject({
+      id: item.id,
+      user_id: userId,
+      title: 'Sepatu Lari',
+      estimated_price: 700000,
+    })
+
+    // Simulate the create/update having synced, then delete.
+    await db.sync_queue.clear()
+    await wishlistService.deleteWishlist(item.id)
+    queue = await db.sync_queue.where('entity').equals('wishlist').toArray()
+    expect(queue).toHaveLength(1)
+    expect(queue[0].operation).toBe('delete')
+    expect(queue[0].entity_id).toBe(item.id)
+    expect(await wishlistService.getAllWishlists(userId)).toHaveLength(0)
   })
 
   it('should add wishlist item and retrieve it', async () => {

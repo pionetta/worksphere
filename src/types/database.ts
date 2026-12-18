@@ -418,6 +418,22 @@ export interface Database {
         Insert: Partial<HabitLog> & Pick<HabitLog, 'user_id' | 'habit_id' | 'completed_date'>
         Update: Partial<HabitLog>
       }
+      recurring_transactions: {
+        Row: RecurringTransaction
+        Insert: Partial<RecurringTransaction> &
+          Pick<RecurringTransaction, 'user_id' | 'wallet_id' | 'type' | 'amount'>
+        Update: Partial<RecurringTransaction>
+      }
+      wishlists: {
+        Row: WishlistItem
+        Insert: Partial<WishlistItem> & Pick<WishlistItem, 'user_id' | 'title'>
+        Update: Partial<WishlistItem>
+      }
+      journal_entries: {
+        Row: JournalEntry
+        Insert: Partial<JournalEntry> & Pick<JournalEntry, 'user_id' | 'title'>
+        Update: Partial<JournalEntry>
+      }
       sync_queue: {
         Row: SyncQueueRow
         Insert: Partial<SyncQueueRow> &

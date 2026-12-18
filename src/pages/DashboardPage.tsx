@@ -468,7 +468,7 @@ export function DashboardPage() {
                                 'px-2.5 py-1 rounded-xl text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer select-none active:scale-95 shrink-0',
                                 item.isCompletedToday
                                   ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-[0_4px_12px_rgba(16,185,129,0.35)]'
-                                  : 'bg-[#F0F3F8] dark:bg-[#1E232D] text-slate-700 dark:text-slate-200 border border-white/70 dark:border-white/5 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.3)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.3)]'
+                                  : 'bg-[#F0F3F8] dark:bg-[#1E232D] text-slate-700 dark:text-slate-200 border border-white/70 dark:border-white/5 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.3)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.3)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)]'
                               )}
                             >
                               <Check className="w-3 h-3 stroke-[3]" />

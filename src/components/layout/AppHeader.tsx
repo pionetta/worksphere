@@ -179,7 +179,7 @@ export function AppHeader({
                 window.dispatchEvent(new CustomEvent('worksphere:open-calendar'))
               }
             }}
-            className="w-9 h-9 rounded-full bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.35)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.03),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.35)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.03),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all cursor-pointer"
             aria-label="Kalender"
             title="Buka Kalender"
           >
@@ -195,7 +195,7 @@ export function AppHeader({
                 window.dispatchEvent(new CustomEvent('worksphere:open-customizer'))
               }
             }}
-            className="w-9 h-9 rounded-full bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.35)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.03),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.35)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.03),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all cursor-pointer"
             aria-label="Atur Widget"
             title="Atur Widget"
           >

@@ -1,7 +1,12 @@
-# Status issue lama #4–#16 — ditinjau 17 Desember 2026 (Fase 4)
+# Status issue lama #4–#16 — ditinjau 17 Desember 2026 (Fase 4), diperbarui 18 Desember 2026
 
 Tinjauan kode setelah Fase 0–3. Issue tidak ditutup dari sini; penutupan
 memerlukan verifikasi visual/keputusan pemilik.
+
+Pembaruan 18 Desember 2026 (cabang fix/sisa-issue): #4, #5, #6, #8, #10,
+#11, #12, #13, #14, #15 diperbaiki di kode; #7 dan #9 selesai Fase 2.
+Verifikasi visual tema gelap tetap disarankan sekali di perangkat.
+#16 masih menunggu daftar asli audit 24 Nov.
 
 | Issue | Judul singkat | Status | Bukti |
 |---|---|---|---|

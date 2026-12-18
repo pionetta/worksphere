@@ -256,7 +256,7 @@ export function LandingPage() {
       </main>
 
       {/* ─── Footer ───────────────────────────────────────────────────────── */}
-      <footer className="w-full py-6 text-center text-xs text-gray-500 dark:text-gray-400 border-t border-white/40 dark:border-gray-800/60 mt-auto">
+      <footer className="w-full py-6 text-center text-xs font-medium text-gray-600 dark:text-gray-200 border-t border-gray-300/70 dark:border-gray-600/70 mt-auto">
         <p>© 2026 WorkSphere Mobile. Hak cipta dilindungi undang-undang.</p>
       </footer>
     </div>

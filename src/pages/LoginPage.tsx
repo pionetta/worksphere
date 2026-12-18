@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { Mail, Lock, User, Loader2, Zap, ArrowLeft, KeyRound } from 'lucide-react'
@@ -218,6 +218,15 @@ export function LoginPage() {
       </div>
 
       <div className="relative z-10 w-full max-w-sm space-y-6">
+        {/* #14: jalan kembali ke halaman utama */}
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 min-h-11 px-3 -ml-3 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-200 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-white/60 dark:hover:bg-white/10 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Kembali ke Halaman Utama</span>
+        </Link>
+
         {/* Logo / Header */}
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] flex items-center justify-center shadow-lg shadow-blue-500/25 text-white font-black text-xl mx-auto">

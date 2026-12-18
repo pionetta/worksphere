@@ -7,6 +7,40 @@ describe('journalService', () => {
 
   beforeEach(async () => {
     await db.journal_entries.clear()
+    await db.sync_queue.clear()
+  })
+
+  it('enqueues sync create/update/delete atomically with local writes (#21)', async () => {
+    const entry = await journalService.addJournalEntry(userId, {
+      title: 'Catatan Hari Ini',
+      content: 'Isi catatan.',
+    })
+
+    let queue = await db.sync_queue.where('entity').equals('journal_entry').toArray()
+    expect(queue).toHaveLength(1)
+    expect(queue[0].operation).toBe('create')
+    expect(queue[0].entity_id).toBe(entry.id)
+    expect(queue[0].user_id).toBe(userId)
+    expect(queue[0].payload).toMatchObject({ id: entry.id, title: 'Catatan Hari Ini' })
+
+    await journalService.updateJournalEntry(entry.id, { title: 'Catatan Direvisi' })
+    queue = await db.sync_queue.where('entity').equals('journal_entry').toArray()
+    const update = queue.find(q => q.operation === 'update')
+    expect(update?.payload).toMatchObject({
+      id: entry.id,
+      user_id: userId,
+      title: 'Catatan Direvisi',
+      content: 'Isi catatan.',
+    })
+
+    // Simulate the create/update having synced, then delete.
+    await db.sync_queue.clear()
+    await journalService.deleteJournalEntry(entry.id)
+    queue = await db.sync_queue.where('entity').equals('journal_entry').toArray()
+    expect(queue).toHaveLength(1)
+    expect(queue[0].operation).toBe('delete')
+    expect(queue[0].entity_id).toBe(entry.id)
+    expect(await journalService.getAllJournalEntries(userId)).toHaveLength(0)
   })
 
   it('should add a note and retrieve it', async () => {

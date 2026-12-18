@@ -47,6 +47,9 @@ export const addToSavingsSchema = z.object({
     .number()
     .int('Nominal harus berupa bilangan bulat.')
     .min(1, 'Nominal harus lebih dari 0.'),
+  // #4: dompet sumber opsional — bila dipilih, saldo dompet dikurangi
+  // sebesar setoran (transaksi transfer_out) dalam transaksi yang sama.
+  source_wallet_id: z.string().min(1).nullable().optional(),
 })
 
 export const withdrawFromSavingsSchema = z.object({

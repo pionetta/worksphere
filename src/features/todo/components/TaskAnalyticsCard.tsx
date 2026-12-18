@@ -18,6 +18,7 @@ export function TaskAnalyticsCard({ tasks }: TaskAnalyticsCardProps) {
   const inProgress = tasks.filter(t => t.status === 'in_progress').length
   const todo = tasks.filter(t => t.status === 'todo').length
   const overdueCount = tasks.filter(t => isOverdue(t)).length
+  const pct = (n: number) => Math.round((n / total) * 100)
 
   return (
     <div className="rounded-2xl bg-white dark:bg-[#121212] border border-[#E6E6E3] dark:border-[#272727] p-4 sm:p-5 shadow-xs space-y-3.5">
@@ -31,7 +32,7 @@ export function TaskAnalyticsCard({ tasks }: TaskAnalyticsCardProps) {
               Analisis Beban Tugas
             </h3>
             <p className="text-[10px] text-[#737373] dark:text-[#A3A3A3]">
-              Distribusi prioritas & status pekerjaan
+              Jumlah tugas per prioritas (atas) dan proporsi statusnya (bar di bawah), dari total {total} tugas
             </p>
           </div>
         </div>
@@ -79,36 +80,56 @@ export function TaskAnalyticsCard({ tasks }: TaskAnalyticsCardProps) {
         </div>
       </div>
 
-      {/* Status Breakdown Bar */}
+      {/* Status Breakdown Bar (#12: legenda berwarna + persentase agar
+          tiap segmen tidak tertukar maknanya) */}
       <div className="space-y-1.5 pt-1">
-        <div className="flex justify-between text-[11px] font-semibold text-[#737373] dark:text-[#A3A3A3]">
-          <span>{completed} Selesai</span>
-          <span>{inProgress} Dikerjakan</span>
-          <span>{todo} Belum</span>
-        </div>
-        <div className="w-full h-2 rounded-full bg-[#E6E6E3] dark:bg-[#222222] flex overflow-hidden">
+        <p className="text-[11px] font-bold text-[#404040] dark:text-[#E5E5E5]">
+          Proporsi status tugas
+        </p>
+        <div
+          className="w-full h-2.5 rounded-full bg-[#E6E6E3] dark:bg-[#222222] flex overflow-hidden"
+          role="img"
+          aria-label={`Dari ${total} tugas: ${completed} selesai (${pct(completed)}%), ${inProgress} sedang dikerjakan (${pct(inProgress)}%), ${todo} belum dikerjakan (${pct(todo)}%)`}
+        >
           {completed > 0 && (
             <div
               className="bg-emerald-500 h-full"
               style={{ width: `${(completed / total) * 100}%` }}
-              title={`Selesai: ${completed}`}
+              title={`Selesai: ${completed} dari ${total} tugas (${pct(completed)}%)`}
             />
           )}
           {inProgress > 0 && (
             <div
               className="bg-[#2563EB] h-full"
               style={{ width: `${(inProgress / total) * 100}%` }}
-              title={`Dikerjakan: ${inProgress}`}
+              title={`Sedang dikerjakan: ${inProgress} dari ${total} tugas (${pct(inProgress)}%)`}
             />
           )}
           {todo > 0 && (
             <div
               className="bg-amber-400 h-full"
               style={{ width: `${(todo / total) * 100}%` }}
-              title={`Belum: ${todo}`}
+              title={`Belum dikerjakan: ${todo} dari ${total} tugas (${pct(todo)}%)`}
             />
           )}
         </div>
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold text-[#525252] dark:text-[#D4D4D4]">
+          <li className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 shrink-0" aria-hidden="true" />
+            Selesai: {completed} ({pct(completed)}%)
+          </li>
+          <li className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#2563EB] shrink-0" aria-hidden="true" />
+            Sedang dikerjakan: {inProgress} ({pct(inProgress)}%)
+          </li>
+          <li className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-amber-400 shrink-0" aria-hidden="true" />
+            Belum dikerjakan: {todo} ({pct(todo)}%)
+          </li>
+        </ul>
+        <p className="text-[10px] leading-relaxed text-[#737373] dark:text-[#A3A3A3]">
+          Panjang tiap warna pada bar menunjukkan porsi status tersebut dari total {total} tugas — bukan tingkat kesulitan atau prioritasnya.
+        </p>
       </div>
     </div>
   )

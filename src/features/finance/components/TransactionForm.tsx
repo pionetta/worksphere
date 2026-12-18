@@ -355,7 +355,7 @@ export function TransactionForm({
             >
               <HelpCircle className="w-4 h-4" />
             </div>
-            <span className="text-[10px] sm:text-[11px] font-bold truncate max-w-full">
+            <span className="text-[10px] sm:text-[11px] font-bold leading-tight text-center break-words max-w-full">
               Tanpa Kategori
             </span>
           </button>
@@ -389,7 +389,10 @@ export function TransactionForm({
                 >
                   {getCategoryIcon(cat.name)}
                 </div>
-                <span className="text-[10px] sm:text-[11px] font-bold truncate max-w-full">
+                <span
+                  className="text-[10px] sm:text-[11px] font-bold leading-tight text-center break-words max-w-full"
+                  title={cat.name}
+                >
                   {cat.name}
                 </span>
               </button>
@@ -406,7 +409,7 @@ export function TransactionForm({
               <div className="w-8 h-8 rounded-xl bg-gray-50 dark:bg-gray-800/80 flex items-center justify-center mb-1 group-hover:scale-105 transition-transform">
                 <Plus className="w-4 h-4" />
               </div>
-              <span className="text-[10px] sm:text-[11px] font-bold truncate max-w-full">
+              <span className="text-[10px] sm:text-[11px] font-bold leading-tight text-center break-words max-w-full">
                 + Baru
               </span>
             </button>

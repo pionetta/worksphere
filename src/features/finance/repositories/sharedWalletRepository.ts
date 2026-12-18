@@ -60,11 +60,13 @@ export async function updateWalletMember(
   await db.transaction('rw', db.wallet_members, db.sync_queue, async () => {
     await db.wallet_members.put(updated)
 
+    // Full row payload: accepting an invite upserts this row, and the
+    // RLS guard compares it against the pending invite (#21).
     await queueUpdate(
       operatorUserId,
       ENTITY_NAMES.wallet_member,
       id,
-      data as Record<string, unknown>
+      updated as unknown as Record<string, unknown>
     )
   })
 }

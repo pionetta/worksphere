@@ -7,7 +7,9 @@ import {
   withdrawFromSavingsSchema,
 } from '@/features/finance/schemas/savingsSchema'
 import { validate } from '@/lib/validation'
-import type { SavingsGoal } from '@/types'
+import { queueCreate, queueUpdate } from '@/lib/sync/syncHelper'
+import { todayLocalISO } from '@/utils/date'
+import type { SavingsGoal, Transaction, Wallet } from '@/types'
 
 export async function getSavingsGoals(userId: string): Promise<SavingsGoal[]> {
   return savingsRepo.listSavingsGoals(userId)
@@ -68,15 +70,99 @@ export async function updateSavingsGoal(
   return savingsRepo.updateSavingsGoal(id, updateData)
 }
 
-export async function addToSavings(id: string, amount: number): Promise<void> {
-  const data = validate(addToSavingsSchema, { amount })
-  return db.transaction('rw', db.savings_goals, db.sync_queue, async () => {
-    const goal = await savingsRepo.getSavingsGoalById(id)
-    if (!goal) throw new Error('Tujuan tabungan tidak ditemukan.')
-    return savingsRepo.updateSavingsGoal(id, {
-      current_amount: goal.current_amount + data.amount,
-    })
+/**
+ * Saldo dompet dihitung dari initial_balance + transaksi aktif
+ * (pola walletBalanceService/transferService). Dihitung di dalam
+ * transaksi Dexie agar pemeriksaan saldo tidak balapan dengan mutasi lain.
+ */
+async function computeWalletBalanceInsideTx(wallet: Wallet): Promise<number> {
+  const transactions = await db.transactions
+    .where('wallet_id')
+    .equals(wallet.id)
+    .and(t => t.deleted_at === null)
+    .toArray()
+  let balance = wallet.initial_balance
+  for (const t of transactions) {
+    if (t.type === 'income' || t.type === 'transfer_in' || t.type === 'adjustment') {
+      balance += t.amount
+    } else {
+      balance -= t.amount
+    }
+  }
+  return balance
+}
+
+/**
+ * Setor ke tujuan tabungan (#4). Bila `sourceWalletId` dipilih, saldo
+ * dompet sumber dikurangi sebesar setoran lewat transaksi `transfer_out`
+ * (bukan `expense`, agar tidak menggelembungkan total pengeluaran) dan
+ * kedua perubahan + antrean sync ditulis atomik dalam satu transaksi
+ * Dexie. Tanpa dompet sumber, perilaku lama dipertahankan: hanya
+ * `current_amount` yang bertambah (dana dari luar aplikasi).
+ */
+export async function addToSavings(
+  id: string,
+  amount: number,
+  sourceWalletId?: string | null
+): Promise<void> {
+  const data = validate(addToSavingsSchema, {
+    amount,
+    source_wallet_id: sourceWalletId ?? null,
   })
+  const timestamp = new Date().toISOString()
+
+  await db.transaction(
+    'rw',
+    [db.savings_goals, db.wallets, db.transactions, db.sync_queue],
+    async () => {
+      const goal = await db.savings_goals.get(id)
+      if (!goal) throw new Error('Tujuan tabungan tidak ditemukan.')
+
+      let sourceWallet: Wallet | undefined
+      if (data.source_wallet_id) {
+        sourceWallet = await db.wallets.get(data.source_wallet_id)
+        if (!sourceWallet || sourceWallet.user_id !== goal.user_id) {
+          throw new Error('Dompet sumber tidak ditemukan.')
+        }
+        if (!sourceWallet.is_active) {
+          throw new Error('Dompet sumber tidak aktif.')
+        }
+        const balance = await computeWalletBalanceInsideTx(sourceWallet)
+        if (balance < data.amount) {
+          throw new Error(
+            'Saldo dompet sumber tidak mencukupi untuk setoran ini. Pilih dompet lain atau kurangi nominal.'
+          )
+        }
+      }
+
+      const updatedGoal: SavingsGoal = {
+        ...goal,
+        current_amount: goal.current_amount + data.amount,
+        updated_at: timestamp,
+      }
+      await db.savings_goals.put(updatedGoal)
+      await queueUpdate(goal.user_id, 'savings_goal', id, { ...updatedGoal })
+
+      if (sourceWallet) {
+        const transaction: Transaction = {
+          id: crypto.randomUUID(),
+          user_id: goal.user_id,
+          wallet_id: sourceWallet.id,
+          type: 'transfer_out',
+          amount: data.amount,
+          category_id: null,
+          transaction_date: todayLocalISO(),
+          note: `Setoran tabungan: ${goal.name}`,
+          transfer_group_id: null,
+          deleted_at: null,
+          created_at: timestamp,
+          updated_at: timestamp,
+        }
+        await db.transactions.add(transaction)
+        await queueCreate(goal.user_id, 'transaction', transaction.id, { ...transaction })
+      }
+    }
+  )
 }
 
 export async function withdrawFromSavings(id: string, amount: number): Promise<void> {
