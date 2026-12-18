@@ -69,6 +69,7 @@ export function AppLayout({
           syncStatus={sync.status}
           networkStatus={network}
           pendingCount={sync.pendingCount}
+          lastSyncTime={sync.lastSyncTime}
           onRetrySync={sync.retry}
           actions={headerActions}
         />
