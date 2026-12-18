@@ -41,6 +41,21 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const [loading, setLoading] = useState(false)
+  const [exporting, setExporting] = useState(false)
+
+  const handleExportData = async () => {
+    if (!user?.id || exporting) return
+    setExporting(true)
+    try {
+      const { downloadDataExport } = await import('@/lib/exportData')
+      const filename = await downloadDataExport(user.id)
+      toast.success(`Data Anda diunduh sebagai ${filename}`)
+    } catch {
+      toast.error('Gagal mengekspor data. Coba lagi.')
+    } finally {
+      setExporting(false)
+    }
+  }
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
@@ -419,6 +434,30 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
                   </button>
                 </div>
               </div>
+            </div>
+
+            {/* Ekspor & cadangan data mandiri (A2) */}
+            <div>
+              <label className="block text-xs font-semibold text-[#737373] dark:text-[#A3A3A3] mb-1.5">
+                Data Saya
+              </label>
+              <button
+                type="button"
+                onClick={() => void handleExportData()}
+                disabled={exporting}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white dark:bg-[#181818] border border-[#E6E6E3] dark:border-[#272727] text-[#171717] dark:text-[#F5F5F5] font-semibold text-sm hover:bg-[#F7F7F5] dark:hover:bg-[#202020] transition-all active:scale-95 cursor-pointer shadow-xs disabled:opacity-50"
+              >
+                {exporting ? (
+                  <Loader2 className="animate-spin w-4 h-4" />
+                ) : (
+                  <Download className="w-4 h-4 text-[#2563EB]" />
+                )}
+                <span>{exporting ? 'Menyiapkan berkas…' : 'Unduh Data Saya (JSON)'}</span>
+              </button>
+              <p className="text-[10px] text-[#737373] dark:text-[#A3A3A3] mt-1.5">
+                Seluruh data milik Anda dalam satu berkas cadangan bertanggal.
+                Data pengguna lain tidak ikut.
+              </p>
             </div>
 
             {canInstall && (
