@@ -62,7 +62,7 @@ export function MemberList({ members, loading, onAdd, onEdit, onToggleActive }: 
       {/* 2. Ringkasan Metrik Anggota (Quick Stat Badges) */}
       <div className="grid grid-cols-3 gap-2.5 my-3">
         {/* Total */}
-        <div className="p-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.85),3px_3px_6px_rgba(163,177,198,0.22)] text-center">
+        <div className="p-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.85),3px_3px_6px_rgba(163,177,198,0.22)] dark:shadow-[-3px_-3px_6px_rgba(255,255,255,0.04),3px_3px_6px_rgba(0,0,0,0.45)] text-center">
           <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Total</p>
           <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
             {totalCount} <span className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">Anggota</span>
@@ -70,7 +70,7 @@ export function MemberList({ members, loading, onAdd, onEdit, onToggleActive }: 
         </div>
 
         {/* Status / Aktif */}
-        <div className="p-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.85),3px_3px_6px_rgba(163,177,198,0.22)] text-center">
+        <div className="p-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.85),3px_3px_6px_rgba(163,177,198,0.22)] dark:shadow-[-3px_-3px_6px_rgba(255,255,255,0.04),3px_3px_6px_rgba(0,0,0,0.45)] text-center">
           <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Status</p>
           <p className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
             {activeCount} <span className="text-[10px] sm:text-xs font-medium text-emerald-600/80 dark:text-emerald-400/80">Aktif</span>
@@ -78,7 +78,7 @@ export function MemberList({ members, loading, onAdd, onEdit, onToggleActive }: 
         </div>
 
         {/* Nonaktif */}
-        <div className="p-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.85),3px_3px_6px_rgba(163,177,198,0.22)] text-center">
+        <div className="p-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.85),3px_3px_6px_rgba(163,177,198,0.22)] dark:shadow-[-3px_-3px_6px_rgba(255,255,255,0.04),3px_3px_6px_rgba(0,0,0,0.45)] text-center">
           <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">Nonaktif</p>
           <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mt-0.5">
             {inactiveCount} <span className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">Nonaktif</span>
@@ -132,7 +132,7 @@ export function MemberList({ members, loading, onAdd, onEdit, onToggleActive }: 
             <div
               key={member.id}
               className={cn(
-                'p-3 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/90 dark:border-white/10 shadow-[-3px_-3px_7px_rgba(255,255,255,0.9),3px_3px_7px_rgba(163,177,198,0.25)] flex items-center justify-between mb-2.5 transition-all',
+                'p-3 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/90 dark:border-white/10 shadow-[-3px_-3px_7px_rgba(255,255,255,0.9),3px_3px_7px_rgba(163,177,198,0.25)] dark:shadow-[-3px_-3px_7px_rgba(255,255,255,0.04),3px_3px_7px_rgba(0,0,0,0.45)] flex items-center justify-between mb-2.5 transition-all',
                 !member.is_active && 'opacity-60'
               )}
             >

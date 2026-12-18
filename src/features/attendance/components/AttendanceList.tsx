@@ -59,7 +59,7 @@ export function AttendanceList({
           <button
             type="button"
             onClick={() => handleSetAll('present')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F0F3F8] dark:bg-slate-800 border border-white/90 dark:border-white/10 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.25)] text-emerald-600 dark:text-emerald-400 active:scale-95 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F0F3F8] dark:bg-slate-800 border border-white/90 dark:border-white/10 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.25)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.04),2px_2px_5px_rgba(0,0,0,0.45)] text-emerald-600 dark:text-emerald-400 active:scale-95 transition-all cursor-pointer"
           >
             <CheckCheck className="w-3.5 h-3.5 stroke-[2.5]" />
             Semua Hadir
@@ -67,7 +67,7 @@ export function AttendanceList({
           <button
             type="button"
             onClick={() => handleSetAll('holiday')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F0F3F8] dark:bg-slate-800 border border-white/90 dark:border-white/10 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.25)] text-amber-600 dark:text-amber-400 active:scale-95 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F0F3F8] dark:bg-slate-800 border border-white/90 dark:border-white/10 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.25)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.04),2px_2px_5px_rgba(0,0,0,0.45)] text-amber-600 dark:text-amber-400 active:scale-95 transition-all cursor-pointer"
           >
             <Moon className="w-3.5 h-3.5 stroke-[2]" />
             Semua Libur

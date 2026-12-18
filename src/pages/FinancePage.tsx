@@ -249,6 +249,8 @@ export function FinancePage() {
 
   const [addSavingsToId, setAddSavingsToId] = useState<string | null>(null)
   const [addAmount, setAddAmount] = useState('')
+  // #4: dompet sumber setoran ('' = dana dari luar, saldo dompet tidak berubah)
+  const [addSavingsWalletId, setAddSavingsWalletId] = useState('')
 
   const [withdrawSavingsFromId, setWithdrawSavingsFromId] = useState<string | null>(null)
   const [withdrawAmount, setWithdrawAmount] = useState('')
@@ -537,16 +539,25 @@ export function FinancePage() {
       setExportLoading(false)
     }
   }
-  const handleAddSavings = async () => {
-    if (!addSavingsToId || !addAmount) return
+  const handleAddSavings = async (): Promise<boolean> => {
+    if (!addSavingsToId || !addAmount) return false
     const num = parseInt(addAmount, 10)
-    if (isNaN(num) || num <= 0) return
+    if (isNaN(num) || num <= 0) return false
     try {
-      await savingsHook.addToSavings(addSavingsToId, num)
+      await savingsHook.addToSavings(addSavingsToId, num, addSavingsWalletId || null)
+      // Saldo dompet sumber berubah: segarkan dompet & transaksi juga.
+      if (addSavingsWalletId) {
+        await Promise.all([walletsHook.refresh(), transactionsHook.refresh()])
+      }
       setAddSavingsToId(null)
       setAddAmount('')
-    } catch {
-      toast.error('Gagal mencatat setoran tabungan')
+      setAddSavingsWalletId('')
+      return true
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Gagal mencatat setoran tabungan'
+      )
+      return false
     }
   }
 
@@ -662,7 +673,7 @@ export function FinancePage() {
                   setSelectedTransferSourceId(null)
                   setShowTransferForm(true)
                 }}
-                className="w-11 h-11 flex items-center justify-center rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.3)] active:scale-95 transition-all cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400"
+                className="w-11 h-11 flex items-center justify-center rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.3)] dark:shadow-[-3px_-3px_6px_rgba(255,255,255,0.04),3px_3px_6px_rgba(0,0,0,0.45)] active:scale-95 transition-all cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400"
                 title="Transfer Dana Antar Dompet"
                 aria-label="Transfer Dana"
               >
@@ -676,7 +687,7 @@ export function FinancePage() {
                   setEditingWalletId(null)
                   setShowWalletForm(true)
                 }}
-                className="w-11 h-11 flex items-center justify-center rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.3)] active:scale-95 transition-all cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400"
+                className="w-11 h-11 flex items-center justify-center rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.3)] dark:shadow-[-3px_-3px_6px_rgba(255,255,255,0.04),3px_3px_6px_rgba(0,0,0,0.45)] active:scale-95 transition-all cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400"
                 title="Tambah Dompet Baru"
                 aria-label="Tambah Dompet"
               >
@@ -687,7 +698,7 @@ export function FinancePage() {
               <button
                 type="button"
                 onClick={() => setShowCategoryModal(true)}
-                className="w-11 h-11 flex items-center justify-center rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.3)] active:scale-95 transition-all cursor-pointer hover:text-amber-600 dark:hover:text-amber-400"
+                className="w-11 h-11 flex items-center justify-center rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.3)] dark:shadow-[-3px_-3px_6px_rgba(255,255,255,0.04),3px_3px_6px_rgba(0,0,0,0.45)] active:scale-95 transition-all cursor-pointer hover:text-amber-600 dark:hover:text-amber-400"
                 title="Kelola Kategori"
                 aria-label="Kelola Kategori"
               >
@@ -699,7 +710,7 @@ export function FinancePage() {
           {/* ─── Aktivitas & Transaksi Terbaru (Neumorphic Card dengan Tab Switch Mini) ─── */}
           <div
             data-testid="compact-wallets-section"
-            className="p-4 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] my-3 space-y-3"
+            className="p-4 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] dark:shadow-[-5px_-5px_10px_rgba(255,255,255,0.04),5px_5px_10px_rgba(0,0,0,0.45)] my-3 space-y-3"
           >
             {/* Baris 1 (Judul & Switcher) - Posisi Terkunci Statis Tanpa Layout Shift */}
             <div className="flex items-center justify-between gap-2">
@@ -1643,6 +1654,7 @@ export function FinancePage() {
                     onAdd={id => {
                       setAddSavingsToId(id)
                       setAddAmount('')
+                      setAddSavingsWalletId('')
                       setWithdrawSavingsFromId(null)
                     }}
                     onWithdraw={id => {
@@ -2836,11 +2848,12 @@ export function FinancePage() {
         onClose={() => {
           setAddSavingsToId(null)
           setAddAmount('')
+          setAddSavingsWalletId('')
         }}
         title={`Setor Saldo: ${savingsHook.goals.find(g => g.id === addSavingsToId)?.name || ''}`}
       >
         <div className="space-y-4 pb-2">
-          <div className="p-3.5 rounded-xl bg-primary-50/70 dark:bg-primary-950/40 border border-primary-100 dark:border-primary-900/40 text-xs text-primary-800 dark:text-primary-300">
+          <div className="p-3.5 rounded-xl bg-primary-100 dark:bg-primary-950 border border-primary-300 dark:border-primary-700 text-xs font-medium text-primary-900 dark:text-primary-100">
             Target Tabungan: <strong>{formatCurrency(savingsHook.goals.find(g => g.id === addSavingsToId)?.target_amount || 0)}</strong> • Terkumpul saat ini: <strong>{formatCurrency(savingsHook.goals.find(g => g.id === addSavingsToId)?.current_amount || 0)}</strong>
           </div>
 
@@ -2858,6 +2871,34 @@ export function FinancePage() {
             />
           </div>
 
+          {/* #4: sumber dana setoran */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="savings-source-wallet"
+              className="block text-xs font-medium text-gray-700 dark:text-gray-300"
+            >
+              Sumber Dana (opsional)
+            </label>
+            <select
+              id="savings-source-wallet"
+              value={addSavingsWalletId}
+              onChange={e => setAddSavingsWalletId(e.target.value)}
+              className="block w-full px-3 py-2.5 text-sm rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="">Tanpa dompet sumber (dana dari luar)</option>
+              {walletsHook.wallets.map(w => (
+                <option key={w.id} value={w.id}>
+                  {w.name} — saldo {formatCurrency(w.balance ?? 0)}
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px] leading-relaxed text-gray-600 dark:text-gray-400">
+              {addSavingsWalletId
+                ? 'Saldo dompet terpilih akan berkurang sebesar setoran dan tercatat sebagai transfer keluar ke tabungan.'
+                : 'Saldo dompet tidak berubah; setoran dianggap berasal dari dana di luar aplikasi.'}
+            </p>
+          </div>
+
           <div className="flex justify-end gap-2 pt-2">
             <Button
               variant="ghost"
@@ -2865,6 +2906,7 @@ export function FinancePage() {
               onClick={() => {
                 setAddSavingsToId(null)
                 setAddAmount('')
+                setAddSavingsWalletId('')
               }}
             >
               Batal
@@ -2872,8 +2914,9 @@ export function FinancePage() {
             <Button
               size="sm"
               onClick={async () => {
-                await handleAddSavings()
-                toast.success('Setoran tabungan berhasil dicatat!')
+                if (await handleAddSavings()) {
+                  toast.success('Setoran tabungan berhasil dicatat!')
+                }
               }}
               disabled={!addAmount || parseInt(addAmount, 10) <= 0}
             >

@@ -27,7 +27,7 @@ export function AttendanceDatePicker({ date, onChange }: AttendanceDatePickerPro
   const isCurrentDateToday = isToday(date)
 
   return (
-    <div className="w-full h-12 min-h-[48px] flex items-center justify-between px-3 py-2 my-2 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_9px_rgba(255,255,255,0.9),4px_4px_9px_rgba(163,177,198,0.28)] shadow-sm">
+    <div className="w-full h-12 min-h-[48px] flex items-center justify-between px-3 py-2 my-2 rounded-2xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_9px_rgba(255,255,255,0.9),4px_4px_9px_rgba(163,177,198,0.28)] dark:shadow-[-4px_-4px_9px_rgba(255,255,255,0.04),4px_4px_9px_rgba(0,0,0,0.45)] shadow-sm">
       <button
         type="button"
         onClick={goToPrev}

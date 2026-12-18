@@ -79,7 +79,7 @@ export function SavingsGoalCard({
   }, [showMenu])
 
   return (
-    <div className="p-4 rounded-3xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_9px_rgba(255,255,255,0.85),4px_4px_9px_rgba(163,177,198,0.25)] my-3 transition-all relative">
+    <div className="p-4 rounded-3xl bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_9px_rgba(255,255,255,0.85),4px_4px_9px_rgba(163,177,198,0.25)] dark:shadow-[-4px_-4px_9px_rgba(255,255,255,0.04),4px_4px_9px_rgba(0,0,0,0.45)] my-3 transition-all relative">
       {/* Baris Atas */}
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="flex items-center gap-3 min-w-0 flex-1">

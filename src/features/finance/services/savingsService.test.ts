@@ -6,8 +6,27 @@ const userId = 'test-user-savings-service'
 
 beforeEach(async () => {
   await db.savings_goals.clear()
+  await db.wallets.clear()
+  await db.transactions.clear()
   await db.sync_queue.clear()
 })
+
+async function makeWallet(balance: number, owner = userId) {
+  const id = crypto.randomUUID()
+  const now = new Date().toISOString()
+  await db.wallets.add({
+    id,
+    user_id: owner,
+    name: 'Dompet Uji',
+    type: 'bank',
+    initial_balance: balance,
+    note: null,
+    is_active: true,
+    created_at: now,
+    updated_at: now,
+  })
+  return id
+}
 
 describe('savingsService', () => {
   describe('createSavingsGoal', () => {
@@ -62,6 +81,53 @@ describe('savingsService', () => {
     it('should reject amount <= 0', async () => {
       const id = await savingsService.createSavingsGoal(userId, 'Goal', 10000000)
       await expect(savingsService.addToSavings(id, 0)).rejects.toThrow()
+    })
+
+    // #4: setoran dari dompet sumber mengurangi saldo dompet
+    it('deducts the source wallet via a transfer_out transaction', async () => {
+      const goalId = await savingsService.createSavingsGoal(userId, 'Dana Darurat', 10000000)
+      const walletId = await makeWallet(1000000)
+      await savingsService.addToSavings(goalId, 400000, walletId)
+
+      const goal = await db.savings_goals.get(goalId)
+      expect(goal!.current_amount).toBe(400000)
+      const txs = await db.transactions.where('wallet_id').equals(walletId).toArray()
+      expect(txs).toHaveLength(1)
+      expect(txs[0].type).toBe('transfer_out')
+      expect(txs[0].amount).toBe(400000)
+      expect(txs[0].note).toContain('Dana Darurat')
+      // kedua perubahan masuk antrean sync
+      const queue = await db.sync_queue.toArray()
+      expect(queue.some(q => q.entity === 'transaction' && q.entity_id === txs[0].id)).toBe(true)
+      expect(queue.some(q => q.entity === 'savings_goal' && q.entity_id === goalId)).toBe(true)
+    })
+
+    it('rejects when the source wallet balance is insufficient, atomically', async () => {
+      const goalId = await savingsService.createSavingsGoal(userId, 'Goal', 10000000)
+      const walletId = await makeWallet(100000)
+      await expect(savingsService.addToSavings(goalId, 400000, walletId)).rejects.toThrow(
+        'Saldo dompet sumber tidak mencukupi'
+      )
+      const goal = await db.savings_goals.get(goalId)
+      expect(goal!.current_amount).toBe(0)
+      expect(await db.transactions.count()).toBe(0)
+    })
+
+    it('rejects a wallet owned by another user', async () => {
+      const goalId = await savingsService.createSavingsGoal(userId, 'Goal', 10000000)
+      const walletId = await makeWallet(1000000, 'other-user')
+      await expect(savingsService.addToSavings(goalId, 100000, walletId)).rejects.toThrow(
+        'Dompet sumber tidak ditemukan.'
+      )
+      expect(await db.transactions.count()).toBe(0)
+    })
+
+    it('without a source wallet, no transaction is recorded (dana dari luar)', async () => {
+      const goalId = await savingsService.createSavingsGoal(userId, 'Goal', 10000000)
+      await savingsService.addToSavings(goalId, 250000, null)
+      const goal = await db.savings_goals.get(goalId)
+      expect(goal!.current_amount).toBe(250000)
+      expect(await db.transactions.count()).toBe(0)
     })
   })
 

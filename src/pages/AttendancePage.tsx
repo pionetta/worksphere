@@ -169,7 +169,7 @@ export function AttendancePage() {
           )}
 
           {/* Member Roster List Card */}
-          <div className="p-4 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] my-3 space-y-3">
+          <div className="p-4 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] dark:shadow-[-5px_-5px_10px_rgba(255,255,255,0.04),5px_5px_10px_rgba(0,0,0,0.45)] my-3 space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-white/70 dark:border-white/5">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
@@ -198,7 +198,7 @@ export function AttendancePage() {
 
       {/* Members Tab */}
       {tab === 'members' && (
-        <div className="p-4 sm:p-5 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] animate-fade-in-up">
+        <div className="p-4 sm:p-5 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] dark:shadow-[-5px_-5px_10px_rgba(255,255,255,0.04),5px_5px_10px_rgba(0,0,0,0.45)] animate-fade-in-up">
           <MemberList
             members={membersHook.members}
             loading={membersHook.loading}
@@ -225,7 +225,7 @@ export function AttendancePage() {
       {tab === 'weekly' && (
         <div className="space-y-3.5 animate-fade-in-up">
           {/* Main Card: Rekap Kehadiran */}
-          <div className="p-4 sm:p-5 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] space-y-1">
+          <div className="p-4 sm:p-5 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] dark:shadow-[-5px_-5px_10px_rgba(255,255,255,0.04),5px_5px_10px_rgba(0,0,0,0.45)] space-y-1">
             {/* 1. Header Rekap */}
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/5">
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
@@ -236,7 +236,7 @@ export function AttendancePage() {
                   type="button"
                   onClick={handleExportPdf}
                   disabled={exportLoading}
-                  className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.25)] flex items-center gap-1.5 active:scale-95 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.25)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.04),2px_2px_5px_rgba(0,0,0,0.45)] flex items-center gap-1.5 active:scale-95 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all cursor-pointer disabled:opacity-50"
                   aria-label="Export PDF"
                 >
                   <FileDown className="w-3.5 h-3.5" />
@@ -246,7 +246,7 @@ export function AttendancePage() {
                   type="button"
                   onClick={handleExportExcel}
                   disabled={exportLoading}
-                  className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.25)] flex items-center gap-1.5 active:scale-95 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.25)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.04),2px_2px_5px_rgba(0,0,0,0.45)] flex items-center gap-1.5 active:scale-95 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all cursor-pointer disabled:opacity-50"
                   aria-label="Export Excel"
                 >
                   <FileDown className="w-3.5 h-3.5" />

@@ -649,10 +649,16 @@ export function TodoPage() {
               <p className="text-[11px] font-semibold text-[#737373] dark:text-[#A3A3A3] mb-0.5">
                 Breakdown Horizon
               </p>
-              <div className="flex items-center justify-between text-[11px] text-[#737373] dark:text-[#A3A3A3] font-bold">
-                <span>M: {formatCurrency(wishlistHook.summary.weeklyTotal)}</span>
-                <span>B: {formatCurrency(wishlistHook.summary.monthlyTotal)}</span>
-                <span>T: {formatCurrency(wishlistHook.summary.yearlyTotal)}</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#525252] dark:text-[#D4D4D4] font-bold">
+                <span title="Total wishlist periode mingguan">
+                  Mingguan: {formatCurrency(wishlistHook.summary.weeklyTotal)}
+                </span>
+                <span title="Total wishlist periode bulanan">
+                  Bulanan: {formatCurrency(wishlistHook.summary.monthlyTotal)}
+                </span>
+                <span title="Total wishlist periode tahunan">
+                  Tahunan: {formatCurrency(wishlistHook.summary.yearlyTotal)}
+                </span>
               </div>
             </div>
           </div>

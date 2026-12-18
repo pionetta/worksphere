@@ -62,8 +62,8 @@ export function useSavingsGoals(userId: string | null) {
   )
 
   const addToSavings = useCallback(
-    async (id: string, amount: number) => {
-      await savingsService.addToSavings(id, amount)
+    async (id: string, amount: number, sourceWalletId?: string | null) => {
+      await savingsService.addToSavings(id, amount, sourceWalletId)
       await refresh()
     },
     [refresh]

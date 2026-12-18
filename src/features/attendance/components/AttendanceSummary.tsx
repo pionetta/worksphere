@@ -45,7 +45,7 @@ export function AttendanceSummary({
   return (
     <div className="grid grid-cols-2 gap-3">
       {/* Kotak Hadir */}
-      <div className="p-3.5 rounded-[22px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_8px_rgba(255,255,255,0.85),4px_4px_8px_rgba(163,177,198,0.22)] flex items-center justify-between transition-all">
+      <div className="p-3.5 rounded-[22px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_8px_rgba(255,255,255,0.85),4px_4px_8px_rgba(163,177,198,0.22)] dark:shadow-[-4px_-4px_8px_rgba(255,255,255,0.04),4px_4px_8px_rgba(0,0,0,0.45)] flex items-center justify-between transition-all">
         <div>
           <span className="text-xs font-semibold tracking-wider uppercase block text-emerald-600 dark:text-emerald-400">
             Hadir
@@ -65,7 +65,7 @@ export function AttendanceSummary({
       </div>
 
       {/* Kotak Absen */}
-      <div className="p-3.5 rounded-[22px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_8px_rgba(255,255,255,0.85),4px_4px_8px_rgba(163,177,198,0.22)] flex items-center justify-between transition-all">
+      <div className="p-3.5 rounded-[22px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_8px_rgba(255,255,255,0.85),4px_4px_8px_rgba(163,177,198,0.22)] dark:shadow-[-4px_-4px_8px_rgba(255,255,255,0.04),4px_4px_8px_rgba(0,0,0,0.45)] flex items-center justify-between transition-all">
         <div>
           <span className="text-xs font-semibold tracking-wider uppercase block text-rose-600 dark:text-rose-400">
             Absen
@@ -85,7 +85,7 @@ export function AttendanceSummary({
       </div>
 
       {/* Kotak Libur */}
-      <div className="p-3.5 rounded-[22px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_8px_rgba(255,255,255,0.85),4px_4px_8px_rgba(163,177,198,0.22)] flex items-center justify-between transition-all">
+      <div className="p-3.5 rounded-[22px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_8px_rgba(255,255,255,0.85),4px_4px_8px_rgba(163,177,198,0.22)] dark:shadow-[-4px_-4px_8px_rgba(255,255,255,0.04),4px_4px_8px_rgba(0,0,0,0.45)] flex items-center justify-between transition-all">
         <div>
           <span className="text-xs font-semibold tracking-wider uppercase block text-amber-600 dark:text-amber-400">
             Libur
@@ -102,7 +102,7 @@ export function AttendanceSummary({
       </div>
 
       {/* Kotak Belum Absen */}
-      <div className="p-3.5 rounded-[22px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_8px_rgba(255,255,255,0.85),4px_4px_8px_rgba(163,177,198,0.22)] flex items-center justify-between transition-all">
+      <div className="p-3.5 rounded-[22px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-4px_-4px_8px_rgba(255,255,255,0.85),4px_4px_8px_rgba(163,177,198,0.22)] dark:shadow-[-4px_-4px_8px_rgba(255,255,255,0.04),4px_4px_8px_rgba(0,0,0,0.45)] flex items-center justify-between transition-all">
         <div>
           <span className="text-xs font-semibold tracking-wider uppercase block text-indigo-600 dark:text-indigo-400">
             Belum Absen

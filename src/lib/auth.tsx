@@ -6,6 +6,7 @@ import {
   getUserProfile,
   DEFAULT_PERMISSIONS,
 } from '@/services/userService'
+import { seedDemoData } from '@/lib/demoSeed'
 import type { UserRole, UserPermissions } from '@/types'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -309,6 +310,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const parsed = normalizeDemoUser(JSON.parse(localUserJson))
         if (parsed) {
           setUser(parsed)
+          // #5: sesi demo lama yang masih kosong ikut mendapat data contoh.
+          seedDemoData(parsed.id).catch(() => {})
           syncProfile(parsed).finally(() => setLoading(false))
           return
         }
@@ -396,6 +399,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(DEMO_USER))
     setUser(DEMO_USER)
     setSession(null)
+    // #5: isi data contoh (lokal saja, tanpa sync ke cloud) sebelum masuk.
+    await seedDemoData(DEMO_USER.id).catch(() => {})
     await syncProfile(DEMO_USER)
   }
 
