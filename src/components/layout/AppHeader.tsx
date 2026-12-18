@@ -16,6 +16,7 @@ import type { Theme } from '@/hooks/useTheme'
 import type { User } from '@supabase/supabase-js'
 import type { SyncStatus } from '@/hooks/useSyncStatus'
 import type { NetworkStatus } from '@/lib/sync/networkDetector'
+import { SyncIndicator } from './SyncIndicator'
 
 function getGreeting(): string {
   const hour = new Date().getHours()
@@ -45,6 +46,7 @@ export interface AppHeaderProps {
   syncStatus?: SyncStatus
   networkStatus?: NetworkStatus
   pendingCount?: number
+  lastSyncTime?: Date | null
   onRetrySync?: () => void
   onOpenCalendar?: () => void
   onOpenCustomizer?: () => void
@@ -64,6 +66,7 @@ export function AppHeader({
   syncStatus = 'synced',
   networkStatus = 'online',
   pendingCount = 0,
+  lastSyncTime,
   onRetrySync,
   onOpenCalendar,
   onOpenCustomizer,
@@ -168,8 +171,15 @@ export function AppHeader({
           </div>
         </div>
 
-        {/* Sisi Kanan: Tombol Aksi Neumorphic (Kalender & Slider/Filter) */}
+        {/* Sisi Kanan: indikator sync berlabel + tombol aksi */}
         <div className="flex items-center gap-2.5 shrink-0">
+          <SyncIndicator
+            syncStatus={syncStatus}
+            networkStatus={networkStatus}
+            pendingCount={pendingCount}
+            lastSyncTime={lastSyncTime}
+            onRetry={onRetrySync}
+          />
           <button
             type="button"
             onClick={() => {

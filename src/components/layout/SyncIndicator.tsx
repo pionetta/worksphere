@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { cn } from '@/utils/cn'
-import { WifiOff, RefreshCw, CheckCircle2 } from 'lucide-react'
+import { WifiOff, RefreshCw, CheckCircle2, AlertTriangle, Clock } from 'lucide-react'
 import type { SyncStatus } from '@/hooks/useSyncStatus'
 import type { NetworkStatus } from '@/lib/sync/networkDetector'
 import { formatDistanceToNow } from 'date-fns'
@@ -22,56 +23,76 @@ export function SyncIndicator({
   onRetry,
   className,
 }: SyncIndicatorProps) {
-  // Always render something to show status, even when synced
+  const [showDetail, setShowDetail] = useState(false)
   const timeAgo = lastSyncTime
     ? formatDistanceToNow(lastSyncTime, { addSuffix: true, locale: id })
     : ''
 
+  const offline = networkStatus === 'offline' || syncStatus === 'offline'
+  const label = offline
+    ? 'Menunggu jaringan'
+    : syncStatus === 'syncing'
+      ? 'Menyinkronkan…'
+      : syncStatus === 'error'
+        ? 'Gagal sinkron'
+        : syncStatus === 'pending' || pendingCount > 0
+          ? `${pendingCount} menunggu sinkron`
+          : timeAgo
+            ? `Tersinkron · ${timeAgo}`
+            : 'Tersinkron'
+
+  const icon = offline ? (
+    <WifiOff className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+  ) : syncStatus === 'syncing' ? (
+    <RefreshCw className="w-3.5 h-3.5 shrink-0 animate-spin text-primary-500" />
+  ) : syncStatus === 'error' ? (
+    <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-danger" />
+  ) : syncStatus === 'pending' || pendingCount > 0 ? (
+    <Clock className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+  ) : (
+    <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-success" />
+  )
+
   return (
-    <div
-      className={cn(
-        'flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium',
-        'transition-colors',
-        className
-      )}
-    >
-      {networkStatus === 'offline' ? (
-        <>
-          <WifiOff className="w-3.5 h-3.5 text-gray-400" />
-          <span className="text-gray-500 dark:text-gray-400">Offline</span>
-        </>
-      ) : syncStatus === 'syncing' ? (
-        <>
-          <RefreshCw className="w-3.5 h-3.5 animate-spin text-primary-500" />
-          <span className="text-primary-600 dark:text-primary-400">Menyinkronkan...</span>
-        </>
-      ) : syncStatus === 'error' ? (
-        <>
-          <WifiOff className="w-3.5 h-3.5 text-danger" />
-          <span className="text-danger">Gagal sinkron</span>
-          {onRetry && (
+    <div className={cn('relative', className)}>
+      <button
+        type="button"
+        onClick={() => setShowDetail(prev => !prev)}
+        aria-expanded={showDetail}
+        aria-label={`Status sinkronisasi: ${label}. Ketuk untuk detail.`}
+        className="flex max-w-[11rem] items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800/60 sm:max-w-none"
+      >
+        {icon}
+        <span role="status" aria-live="polite" className="truncate">
+          {label}
+        </span>
+      </button>
+      {showDetail && (
+        <div
+          role="dialog"
+          aria-label="Detail sinkronisasi"
+          className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-white/70 bg-[#F0F3F8] p-3 text-xs text-slate-700 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:border-white/5 dark:bg-[#1E232D] dark:text-slate-200 dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)]"
+        >
+          <p className="font-semibold">{label}</p>
+          <p className="mt-1.5 text-slate-500 dark:text-slate-400">
+            {pendingCount > 0
+              ? `${pendingCount} perubahan menunggu dikirim ke server.`
+              : 'Tidak ada perubahan yang menunggu.'}
+          </p>
+          <p className="mt-1 text-slate-500 dark:text-slate-400">
+            {timeAgo ? `Terakhir tersinkron ${timeAgo}.` : 'Belum ada sinkronisasi tercatat.'}
+          </p>
+          {syncStatus === 'error' && onRetry && (
             <button
+              type="button"
               onClick={onRetry}
-              className="ml-1 text-primary-500 hover:text-primary-600 underline"
+              className="mt-2.5 rounded-lg bg-indigo-600 px-3 py-1.5 font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
             >
-              Coba
+              Coba lagi
             </button>
           )}
-        </>
-      ) : syncStatus === 'pending' && pendingCount > 0 ? (
-        <>
-          <RefreshCw className="w-3.5 h-3.5 text-warning" />
-          <span className="text-gray-500 dark:text-gray-400">{pendingCount} antrian</span>
-        </>
-      ) : syncStatus === 'synced' && networkStatus === 'online' ? (
-        <div
-          className="flex items-center gap-1.5 opacity-70 hover:opacity-100 transition-opacity"
-          title={timeAgo ? `Tersinkronisasi ${timeAgo}` : 'Tersinkronisasi'}
-        >
-          <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-          <span className="text-gray-500 dark:text-gray-400 hidden sm:inline">Tersinkron</span>
         </div>
-      ) : null}
+      )}
     </div>
   )
 }
