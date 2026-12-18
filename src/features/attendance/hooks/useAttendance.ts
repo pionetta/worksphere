@@ -1,28 +1,32 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as attendanceService from '@/features/attendance/services/attendanceService'
 import type { Attendance, AttendanceStatus } from '@/types'
 import { toISODate } from '@/utils/date'
 
 export function useAttendance(userId: string | null, date: Date) {
-  const [attendance, setAttendance] = useState<Attendance[]>([])
-  const [loading, setLoading] = useState(true)
+  const dateStr0 = toISODate(date)
+  const cacheKey = `attendance:${userId}:${dateStr0}`
+  const [attendance, setAttendance] = useState<Attendance[]>(() => getHookCache<Attendance[]>(cacheKey) ?? [])
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
 
   const dateStr = toISODate(date)
 
   const refresh = useCallback(
     async (silent = false) => {
       if (!userId) return
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       try {
         const data = await attendanceService.getAttendanceForDate(userId, dateStr)
         setAttendance(data)
+        setHookCache(cacheKey, data)
       } finally {
         setLoading(false)
       }
     },
-    [userId, dateStr]
+    [userId, dateStr, cacheKey]
   )
 
   useEffect(() => {

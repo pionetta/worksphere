@@ -1,30 +1,33 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as transactionService from '@/features/finance/services/transactionService'
 import * as transferService from '@/features/finance/services/transferService'
 import type { Transaction } from '@/types'
 
 export function useTransactions(userId: string | null) {
-  const [transactions, setTransactions] = useState<Transaction[]>([])
-  const [loading, setLoading] = useState(true)
+  const cacheKey = `transactions:${userId}`
+  const [transactions, setTransactions] = useState<Transaction[]>(() => getHookCache<Transaction[]>(cacheKey) ?? [])
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(
     async (silent = false) => {
       if (!userId) return
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       setError(null)
       try {
         const data = await transactionService.getTransactions(userId)
         setTransactions(data)
+        setHookCache(cacheKey, data)
       } catch {
         setError('Gagal memuat data transaksi. Silakan coba lagi.')
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {

@@ -1,29 +1,32 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as walletService from '@/features/finance/services/walletService'
 import type { WalletWithBalance, Wallet, WalletType } from '@/types'
 
 export function useWallets(userId: string | null) {
-  const [wallets, setWallets] = useState<WalletWithBalance[]>([])
-  const [loading, setLoading] = useState(true)
+  const cacheKey = `wallets:${userId}`
+  const [wallets, setWallets] = useState<WalletWithBalance[]>(() => getHookCache<WalletWithBalance[]>(cacheKey) ?? [])
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(
     async (silent = false) => {
       if (!userId) return
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       setError(null)
       try {
         const data = await walletService.getWalletsWithBalance(userId)
         setWallets(data)
+        setHookCache(cacheKey, data)
       } catch {
         setError('Gagal memuat data dompet. Silakan coba lagi.')
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {

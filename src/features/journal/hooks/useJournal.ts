@@ -1,17 +1,20 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as journalService from '../services/journalService'
 import type { JournalEntry, JournalPeriod, JournalType } from '@/types'
 
 export function useJournal(userId: string | null) {
-  const [entries, setEntries] = useState<JournalEntry[]>([])
-  const [summary, setSummary] = useState<journalService.JournalSummary>({
+  const cacheKey = `journal:${userId}`
+  const cached = getHookCache<{ list: JournalEntry[]; summary: any }>(cacheKey)
+  const [entries, setEntries] = useState<JournalEntry[]>(() => cached?.list ?? [])
+  const [summary, setSummary] = useState<journalService.JournalSummary>(() => cached?.summary ?? ({
     totalNotes: 0,
     totalAchievements: 0,
     dailyWins: 0,
     weeklyWins: 0,
     monthlyWins: 0,
-  })
-  const [loading, setLoading] = useState(true)
+  }))
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(
@@ -21,7 +24,7 @@ export function useJournal(userId: string | null) {
         setLoading(false)
         return
       }
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       setError(null)
@@ -32,13 +35,14 @@ export function useJournal(userId: string | null) {
         ])
         setEntries(list)
         setSummary(sum)
+        setHookCache(cacheKey, { list, summary: sum })
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Gagal memuat catatan & pencapaian')
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {

@@ -1,29 +1,32 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as savingsService from '@/features/finance/services/savingsService'
 import type { SavingsGoal } from '@/types'
 
 export function useSavingsGoals(userId: string | null) {
-  const [goals, setGoals] = useState<SavingsGoal[]>([])
-  const [loading, setLoading] = useState(true)
+  const cacheKey = `savings:${userId}`
+  const [goals, setGoals] = useState<SavingsGoal[]>(() => getHookCache<SavingsGoal[]>(cacheKey) ?? [])
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(
     async (silent = false) => {
       if (!userId) return
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       setError(null)
       try {
         const data = await savingsService.getSavingsGoals(userId)
         setGoals(data)
+        setHookCache(cacheKey, data)
       } catch {
         setError('Gagal memuat data tabungan. Silakan coba lagi.')
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {

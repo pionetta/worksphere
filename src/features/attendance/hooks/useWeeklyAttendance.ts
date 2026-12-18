@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as attendanceService from '@/features/attendance/services/attendanceService'
 import {
   calculateWeeklyRecap,
@@ -11,12 +12,13 @@ import type { Attendance, Member } from '@/types'
 
 export function useWeeklyAttendance(userId: string | null, members: Member[]) {
   const [currentDate, setCurrentDate] = useState<Date>(getToday)
-  const [attendance, setAttendance] = useState<Attendance[]>([])
-  const [loading, setLoading] = useState(true)
+  const cacheKey = `weekly-attendance:${userId}`
+  const [attendance, setAttendance] = useState<Attendance[]>(() => getHookCache<Attendance[]>(cacheKey) ?? [])
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
 
   const refresh = useCallback(async () => {
     if (!userId) return
-    setLoading(true)
+    if (getHookCache(cacheKey) === undefined) setLoading(true)
     try {
       const recap = calculateWeeklyRecap(members, [], currentDate)
       const data = await attendanceService.getAttendanceForDateRange(
@@ -25,10 +27,11 @@ export function useWeeklyAttendance(userId: string | null, members: Member[]) {
         recap.endDate
       )
       setAttendance(data)
+      setHookCache(cacheKey, data)
     } finally {
       setLoading(false)
     }
-  }, [userId, members, currentDate])
+  }, [userId, members, currentDate, cacheKey])
 
   useEffect(() => {
     refresh()

@@ -1,10 +1,13 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as wishlistService from '../services/wishlistService'
 import type { WishlistItem, WishlistPeriod, WishlistPriority, WishlistStatus } from '@/types'
 
 export function useWishlist(userId: string | null) {
-  const [items, setItems] = useState<WishlistItem[]>([])
-  const [summary, setSummary] = useState<wishlistService.WishlistSummary>({
+  const cacheKey = `wishlist:${userId}`
+  const cached = getHookCache<{ list: WishlistItem[]; summary: any }>(cacheKey)
+  const [items, setItems] = useState<WishlistItem[]>(() => cached?.list ?? [])
+  const [summary, setSummary] = useState<wishlistService.WishlistSummary>(() => cached?.summary ?? ({
     totalEstimated: 0,
     totalAchieved: 0,
     pendingCount: 0,
@@ -12,8 +15,8 @@ export function useWishlist(userId: string | null) {
     weeklyTotal: 0,
     monthlyTotal: 0,
     yearlyTotal: 0,
-  })
-  const [loading, setLoading] = useState(true)
+  }))
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(
@@ -23,7 +26,7 @@ export function useWishlist(userId: string | null) {
         setLoading(false)
         return
       }
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       setError(null)
@@ -34,13 +37,14 @@ export function useWishlist(userId: string | null) {
         ])
         setItems(list)
         setSummary(sum)
+        setHookCache(cacheKey, { list, summary: sum })
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Gagal memuat wishlist')
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {

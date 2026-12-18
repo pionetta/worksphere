@@ -1,25 +1,28 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import * as memberService from '@/features/attendance/services/memberService'
 import type { Member } from '@/types'
 
 export function useMembers(userId: string | null) {
-  const [members, setMembers] = useState<Member[]>([])
-  const [loading, setLoading] = useState(true)
+  const cacheKey = `members:${userId}`
+  const [members, setMembers] = useState<Member[]>(() => getHookCache<Member[]>(cacheKey) ?? [])
+  const [loading, setLoading] = useState(() => getHookCache(cacheKey) === undefined)
 
   const refresh = useCallback(
     async (silent = false) => {
       if (!userId) return
-      if (!silent) {
+      if (!silent && getHookCache(cacheKey) === undefined) {
         setLoading(true)
       }
       try {
         const data = await memberService.getAllMembers(userId)
         setMembers(data)
+        setHookCache(cacheKey, data)
       } finally {
         setLoading(false)
       }
     },
-    [userId]
+    [userId, cacheKey]
   )
 
   useEffect(() => {

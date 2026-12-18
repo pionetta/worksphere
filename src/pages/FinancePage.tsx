@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
+import { getHookCache, setHookCache } from '@/lib/hookCache'
 import { useWallets } from '@/features/finance/hooks/useWallets'
 import { useTransactions } from '@/features/finance/hooks/useTransactions'
 import { useBudgets } from '@/features/finance/hooks/useBudgets'
@@ -207,19 +208,21 @@ export function FinancePage() {
     return savingsHook.goals.reduce((sum, g) => sum + (g.current_amount || 0), 0)
   }, [savingsHook.goals])
 
-  const [categories, setCategories] = useState<Category[]>([])
-  const [categoriesLoading, setCategoriesLoading] = useState(true)
+  const categoriesCacheKey = `categories:${userId}`
+  const [categories, setCategories] = useState<Category[]>(() => getHookCache<Category[]>(categoriesCacheKey) ?? [])
+  const [categoriesLoading, setCategoriesLoading] = useState(() => getHookCache(categoriesCacheKey) === undefined)
 
   const refreshCategories = useCallback(async () => {
     if (!userId) return
-    setCategoriesLoading(true)
+    if (getHookCache(categoriesCacheKey) === undefined) setCategoriesLoading(true)
     try {
       const data = await categoryService.getAllCategories(userId)
       setCategories(data)
+      setHookCache(categoriesCacheKey, data)
     } finally {
       setCategoriesLoading(false)
     }
-  }, [userId])
+  }, [userId, categoriesCacheKey])
 
   useEffect(() => {
     async function init() {
