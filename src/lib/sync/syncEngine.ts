@@ -305,6 +305,13 @@ const NATURAL_KEY_FILTERS: Record<
           { column: 'year', value: p.year },
         ]
       : null,
+  transaction: p =>
+    p.user_id && p.recurring_occurrence_key
+      ? [
+          { column: 'user_id', value: p.user_id },
+          { column: 'recurring_occurrence_key', value: p.recurring_occurrence_key },
+        ]
+      : null,
   workspace_member: p =>
     p.workspace_id && p.user_id
       ? [

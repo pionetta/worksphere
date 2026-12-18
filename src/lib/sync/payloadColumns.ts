@@ -47,6 +47,7 @@ export const ENTITY_COLUMNS: Record<string, readonly string[]> = {
     'transaction_date',
     'note',
     'transfer_group_id',
+    'recurring_occurrence_key',
     'created_at',
     'updated_at',
     'deleted_at',

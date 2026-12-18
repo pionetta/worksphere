@@ -26,7 +26,7 @@ export function calculateNextDueDate(
   } else if (frequency === 'weekly') {
     d.setDate(d.getDate() + intervalCount * 7)
   } else if (frequency === 'monthly') {
-    // #32 month-end clamp: Jan 31 + 1 month must land on Feb 28/29, not
+    // #33 month-end clamp: Jan 31 + 1 month must land on Feb 28/29, not
     // overflow into Mar 3 via setMonth.
     const target = new Date(year, month - 1 + intervalCount, 1)
     const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate()
@@ -39,6 +39,15 @@ export function calculateNextDueDate(
   }
 
   return toISODate(d)
+}
+
+/** #33 deterministic occurrence key: same recurring row + same scheduled
+ * date yields the same key on every device, so the server partial unique
+ * index (user_id, recurring_occurrence_key) rejects the second copy and
+ * the #28 23505 path adopts the surviving row. Manual transactions keep
+ * a null key and are exempt. */
+export function recurringOccurrenceKey(recurringId: string, scheduledDate: string): string {
+  return `recurring:${recurringId}:${scheduledDate}`
 }
 
 export async function getAllRecurring(userId: string): Promise<RecurringTransaction[]> {
@@ -106,7 +115,8 @@ export async function executeRecurringTransaction(
       item.amount,
       item.category_id,
       dateToUse,
-      notePrefix
+      notePrefix,
+      recurringOccurrenceKey(item.id, item.next_due_date)
     )
   } else {
     await transactionService.createExpense(
@@ -115,7 +125,8 @@ export async function executeRecurringTransaction(
       item.amount,
       item.category_id,
       dateToUse,
-      notePrefix
+      notePrefix,
+      recurringOccurrenceKey(item.id, item.next_due_date)
     )
   }
 
@@ -146,7 +157,7 @@ export async function processDueRecurringTransactions(
 
   for (const item of dueItems) {
     if (!item.auto_record) continue
-    // #32 idempotency: never record the same due date twice, even if this
+    // #33 idempotency: never record the same due date twice, even if this
     // runs concurrently or is re-triggered before the update syncs.
     if (item.last_processed_date && item.last_processed_date >= item.next_due_date) continue
     if (processingRecurringIds.has(item.id)) continue
@@ -162,7 +173,8 @@ export async function processDueRecurringTransactions(
         item.amount,
         item.category_id,
         item.next_due_date,
-        notePrefix
+        notePrefix,
+        recurringOccurrenceKey(item.id, item.next_due_date)
       )
     } else {
       await transactionService.createExpense(
@@ -171,7 +183,8 @@ export async function processDueRecurringTransactions(
         item.amount,
         item.category_id,
         item.next_due_date,
-        notePrefix
+        notePrefix,
+        recurringOccurrenceKey(item.id, item.next_due_date)
       )
     }
 

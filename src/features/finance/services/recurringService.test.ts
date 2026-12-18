@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { db } from '@/lib/db'
 import * as recurringService from './recurringService'
 import * as walletService from './walletService'
+import * as transactionService from './transactionService'
 
 describe('recurringService', () => {
   const userId = 'user-test-recurring-1'
@@ -61,6 +62,7 @@ describe('recurringService', () => {
     expect(txs).toHaveLength(1)
     expect(txs[0].amount).toBe(200000)
     expect(txs[0].type).toBe('expense')
+    expect(txs[0].recurring_occurrence_key).toMatch(/^recurring:.+:2026-08-20$/)
 
     // Check recurring transaction next_due_date advanced to next month (2026-09-20)
     const list = await recurringService.getAllRecurring(userId)
@@ -91,7 +93,7 @@ describe('recurringService', () => {
   })
 })
 
-describe('calculateNextDueDate month-end clamp (#32)', () => {
+describe('calculateNextDueDate month-end clamp (#33)', () => {
   it('clamps Jan 31 + 1 month to Feb 28 instead of overflowing', () => {
     expect(recurringService.calculateNextDueDate('2026-01-31', 'monthly', 1)).toBe('2026-02-28')
   })
@@ -100,5 +102,30 @@ describe('calculateNextDueDate month-end clamp (#32)', () => {
   })
   it('clamps Feb 29 + 1 year to Feb 28', () => {
     expect(recurringService.calculateNextDueDate('2028-02-29', 'yearly', 1)).toBe('2029-02-28')
+  })
+})
+
+describe('recurring occurrence key (#33)', () => {
+  it('same occurrence yields the same key on every device', () => {
+    const a = recurringService.recurringOccurrenceKey('rec-1', '2026-09-05')
+    const b = recurringService.recurringOccurrenceKey('rec-1', '2026-09-05')
+    expect(a).toBe(b)
+    expect(a).toBe('recurring:rec-1:2026-09-05')
+  })
+  it('manual transactions keep a null key and stay exempt', async () => {
+    const userId = 'user-test-recurring-1'
+    const walletId = await walletService.createWallet(userId, 'Manual', 'cash', 100000)
+    await transactionService.createExpense(userId, walletId, 5000, null, '2026-09-05', 'manual')
+    const txs = await db.transactions.where('wallet_id').equals(walletId).toArray()
+    expect(txs).toHaveLength(1)
+    expect(txs[0].recurring_occurrence_key ?? null).toBeNull()
+  })
+  it('different scheduled dates or rows yield different keys', () => {
+    expect(recurringService.recurringOccurrenceKey('rec-1', '2026-09-05')).not.toBe(
+      recurringService.recurringOccurrenceKey('rec-1', '2026-10-05')
+    )
+    expect(recurringService.recurringOccurrenceKey('rec-1', '2026-09-05')).not.toBe(
+      recurringService.recurringOccurrenceKey('rec-2', '2026-09-05')
+    )
   })
 })
