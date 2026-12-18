@@ -573,7 +573,7 @@ export function TodoPage() {
                   icon={<Plus className="w-4 h-4" />}
                   className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold"
                 >
-                  Buat Kebiasaan Baru
+                  Buat Kebiasaan Pertama
                 </Button>
               }
             />

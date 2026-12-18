@@ -935,42 +935,40 @@ export function FinancePage() {
             {recentSectionTab === 'transactions' && (
               <div>
                 {monthlyTransactions.length === 0 ? (
-                  <div className="py-8 px-4 text-center flex flex-col items-center justify-center rounded-2xl bg-white/40 dark:bg-slate-900/30 border border-white/60 dark:border-white/5 shadow-inner">
-                    <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-inner mb-3">
-                      <Receipt className="w-6 h-6" />
-                    </div>
-                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                      Belum ada transaksi di dompet ini
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mt-1 mb-4">
-                      {summaryTypeFilter !== 'all'
+                  <EmptyState
+                    icon={<Receipt className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />}
+                    title="Belum ada transaksi di dompet ini"
+                    description={
+                      summaryTypeFilter !== 'all'
                         ? 'Ubah filter atau catat transaksi baru untuk mulai melihat aktivitas.'
-                        : 'Mulai catat transaksi untuk melihat ringkasan keuangan Anda.'}
-                    </p>
-                    <div className="flex items-center gap-2">
-                      {summaryTypeFilter !== 'all' && (
-                        <button
-                          type="button"
-                          onClick={() => setSummaryTypeFilter('all')}
-                          className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
+                        : 'Mulai catat transaksi pertama untuk melihat ringkasan keuangan Anda.'
+                    }
+                    action={
+                      <div className="flex items-center gap-2">
+                        {summaryTypeFilter !== 'all' && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setSummaryTypeFilter('all')}
+                          >
+                            Tampilkan Semua
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            setTransactionType(summaryTypeFilter === 'income' ? 'income' : 'expense')
+                            setEditingTransaction(null)
+                            setShowTransactionForm(true)
+                          }}
+                          icon={<Plus className="w-3.5 h-3.5" />}
                         >
-                          Tampilkan Semua
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setTransactionType(summaryTypeFilter === 'income' ? 'income' : 'expense')
-                          setEditingTransaction(null)
-                          setShowTransactionForm(true)
-                        }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 active:scale-95 transition-all cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                        + Catat Sekarang
-                      </button>
-                    </div>
-                  </div>
+                          Catat Transaksi Pertama
+                        </Button>
+                      </div>
+                    }
+                    className="py-8 rounded-2xl bg-white/40 dark:bg-slate-900/30 border border-white/60 dark:border-white/5 shadow-inner"
+                  />
                 ) : (
                   <>
                     <TransactionList
@@ -1048,24 +1046,17 @@ export function FinancePage() {
                 ) : walletsHook.error ? (
                   <ErrorState message={walletsHook.error} onRetry={walletsHook.refresh} />
                 ) : walletsHook.wallets.length === 0 ? (
-                  <div className="py-8 px-4 text-center flex flex-col items-center justify-center rounded-2xl bg-white/40 dark:bg-slate-900/30 border border-white/60 dark:border-white/5 shadow-inner">
-                    <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-inner mb-3">
-                      <Wallet className="w-6 h-6" />
-                    </div>
-                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                      Belum ada dompet
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mt-1 mb-4">
-                      Tambahkan dompet untuk mulai mencatat keuangan Anda.
-                    </p>
-                    <Button
-                      size="sm"
-                      onClick={() => setShowWalletForm(true)}
-                      icon={<Plus className="w-3.5 h-3.5" />}
-                    >
-                      Tambah Dompet
-                    </Button>
-                  </div>
+                  <EmptyState
+                    icon={<Wallet className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />}
+                    title="Belum ada dompet"
+                    description="Buat dompet pertama Anda untuk mulai mencatat keuangan."
+                    actionLabel="Buat Dompet Pertama"
+                    onAction={() => {
+                      setEditingWalletId(null)
+                      setShowWalletForm(true)
+                    }}
+                    className="py-8 rounded-2xl bg-white/40 dark:bg-slate-900/30 border border-white/60 dark:border-white/5 shadow-inner"
+                  />
                 ) : (
                   <>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 transition-all">
@@ -1398,7 +1389,7 @@ export function FinancePage() {
                   }}
                   icon={<Plus className="w-4 h-4" />}
                 >
-                  Tambah Dompet
+                  Buat Dompet Pertama
                 </Button>
               }
             />
@@ -1566,7 +1557,13 @@ export function FinancePage() {
                   })
                 }}
                 emptyTitle="Tidak ada transaksi yang sesuai"
-                emptyDescription="Ubah filter atau tambahkan transaksi baru."
+                emptyDescription="Ubah filter atau catat transaksi baru untuk mulai melihat aktivitas."
+                emptyActionLabel="Catat Transaksi Baru"
+                onEmptyAction={() => {
+                  setTransactionType('expense')
+                  setEditingTransaction(null)
+                  setShowTransactionForm(true)
+                }}
               />
             </div>
           )}
@@ -2389,7 +2386,7 @@ export function FinancePage() {
                   onClick={() => setShowWalletForm(true)}
                   icon={<Plus className="w-4 h-4" />}
                 >
-                  Tambah Dompet
+                  Buat Dompet Pertama
                 </Button>
               }
             />

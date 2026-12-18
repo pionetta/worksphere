@@ -1,5 +1,4 @@
-import { useState, useMemo } from 'react'
-import { Button } from '@/components/ui/Button'
+import { useState, useMemo, useEffect } from 'react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { MemberForm } from './MemberForm'
@@ -14,12 +13,22 @@ interface MemberListProps {
   onAdd: (name: string, note: string | null) => Promise<void>
   onEdit: (id: string, data: Partial<Pick<Member, 'name' | 'note'>>) => Promise<void>
   onToggleActive: (id: string, isActive: boolean) => Promise<void>
+  /** Increment to open the add-member form from outside (e.g. attendance empty state). */
+  openAddSignal?: number
+  onOpenAddHandled?: () => void
 }
 
-export function MemberList({ members, loading, onAdd, onEdit, onToggleActive }: MemberListProps) {
+export function MemberList({ members, loading, onAdd, onEdit, onToggleActive, openAddSignal = 0, onOpenAddHandled }: MemberListProps) {
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
+
+  useEffect(() => {
+    if (openAddSignal > 0) {
+      setShowForm(true)
+      onOpenAddHandled?.()
+    }
+  }, [openAddSignal, onOpenAddHandled])
 
   const editingMember = members.find(m => m.id === editingId)
 
@@ -115,17 +124,18 @@ export function MemberList({ members, loading, onAdd, onEdit, onToggleActive }: 
         <EmptyState
           icon={<Users className="w-6 h-6 text-slate-400" />}
           title="Belum ada anggota"
-          description="Tambahkan anggota untuk mulai mencatat absensi."
-          action={
-            <Button onClick={() => setShowForm(true)} icon={<Plus className="w-4 h-4" />}>
-              Tambah Anggota
-            </Button>
-          }
+          description="Tambahkan anggota pertama untuk mulai mencatat absensi."
+          actionLabel="Tambah Anggota Pertama"
+          onAction={() => setShowForm(true)}
         />
       ) : filteredMembers.length === 0 ? (
-        <div className="py-8 text-center text-slate-500 dark:text-slate-400 text-xs">
-          Tidak ada anggota yang cocok dengan "{searchQuery}"
-        </div>
+        <EmptyState
+          icon={<Users className="w-6 h-6 text-slate-400" />}
+          title="Tidak ada anggota yang cocok"
+          description={`Tidak ada anggota yang cocok dengan "${searchQuery}".`}
+          actionLabel="Hapus Pencarian"
+          onAction={() => setSearchQuery('')}
+        />
       ) : (
         <div className="space-y-0">
           {filteredMembers.map(member => (

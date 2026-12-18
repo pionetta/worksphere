@@ -14,6 +14,7 @@ interface AttendanceListProps {
   loading?: boolean
   saving?: boolean
   hasChanges?: boolean
+  onAddMember?: () => void
 }
 
 export function AttendanceList({
@@ -25,6 +26,7 @@ export function AttendanceList({
   loading,
   saving,
   hasChanges,
+  onAddMember,
 }: AttendanceListProps) {
   if (loading) {
     return <LoadingState text="Memuat anggota..." />
@@ -37,7 +39,9 @@ export function AttendanceList({
       <EmptyState
         icon={<Users className="w-6 h-6 text-gray-400" />}
         title="Belum ada anggota"
-        description="Tambahkan anggota untuk mulai mencatat absensi."
+        description="Tambahkan anggota pertama untuk mulai mencatat absensi."
+        actionLabel={onAddMember ? 'Tambah Anggota Pertama' : undefined}
+        onAction={onAddMember}
       />
     )
   }

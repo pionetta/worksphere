@@ -138,6 +138,16 @@ export function KanbanBoard({
                   <p className="text-[10px] text-gray-400/80 dark:text-gray-500/80 mt-0.5">
                     Tarik tugas ke sini
                   </p>
+                  {onAddTask && (
+                    <button
+                      type="button"
+                      onClick={() => onAddTask(col.id)}
+                      className="mt-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95 transition-all cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Buat Tugas
+                    </button>
+                  )}
                 </div>
               ) : (
                 colTasks.map(task => (

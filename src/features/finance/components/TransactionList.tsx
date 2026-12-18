@@ -12,6 +12,8 @@ interface TransactionListProps {
   onDelete?: (id: string) => void
   emptyTitle?: string
   emptyDescription?: string
+  emptyActionLabel?: string
+  onEmptyAction?: () => void
 }
 
 export function TransactionList({
@@ -23,6 +25,8 @@ export function TransactionList({
   onDelete,
   emptyTitle = 'Belum ada transaksi',
   emptyDescription = 'Transaksi yang Anda catat akan muncul di sini.',
+  emptyActionLabel,
+  onEmptyAction,
 }: TransactionListProps) {
   if (transactions.length === 0) {
     return (
@@ -30,6 +34,8 @@ export function TransactionList({
         icon={<Receipt className="w-6 h-6 text-gray-400" />}
         title={emptyTitle}
         description={emptyDescription}
+        actionLabel={emptyActionLabel}
+        onAction={onEmptyAction}
       />
     )
   }

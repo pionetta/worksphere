@@ -73,13 +73,14 @@ export function CategoryList({ categories, loading, onAdd, onEdit, onRemove }: C
       {filteredCategories.length === 0 ? (
         <EmptyState
           icon={<Tag className="w-6 h-6 text-gray-400" />}
-          title="Tidak ada kategori"
-          description={searchQuery ? 'Kategori yang Anda cari tidak ditemukan.' : 'Belum ada kategori yang ditambahkan.'}
-          action={
-            <Button size="sm" onClick={() => setShowForm(true)} icon={<Plus className="w-4 h-4" />}>
-              Tambah Kategori Baru
-            </Button>
+          title={searchQuery ? 'Tidak ada kategori yang cocok' : 'Belum ada kategori'}
+          description={
+            searchQuery
+              ? `Kategori "${searchQuery}" tidak ditemukan.`
+              : 'Buat kategori pertama untuk mengelompokkan transaksi Anda.'
           }
+          actionLabel={searchQuery ? 'Hapus Pencarian' : 'Buat Kategori Pertama'}
+          onAction={searchQuery ? () => setSearchQuery('') : () => setShowForm(true)}
         />
       ) : (
         <div className="space-y-1.5 max-h-[380px] overflow-y-auto pr-0.5">
