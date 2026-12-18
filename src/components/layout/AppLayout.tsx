@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '@/lib/auth'
+import { useAuth } from '@/lib/authCore'
 import type { Theme } from '@/hooks/useTheme'
 import { useSyncStatus } from '@/hooks/useSyncStatus'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { AppHeader } from './AppHeader'
 import { BottomNavigation, SidebarNavigation } from './Navigation'
 import { OfflineBanner } from './SyncIndicator'
+import { DemoBanner } from './DemoBanner'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ProfileModal } from '@/components/profile/ProfileModal'
 import { startReminderScheduler } from '@/lib/reminders'
@@ -60,6 +61,9 @@ export function AppLayout({
       <div
         className="relative z-10 flex flex-col flex-1 min-w-0 transition-colors duration-200"
       >
+        {/* Label mode demo (C16) */}
+        <DemoBanner user={user} />
+
         {/* Offline banner */}
         <OfflineBanner isOnline={network === 'online'} />
 

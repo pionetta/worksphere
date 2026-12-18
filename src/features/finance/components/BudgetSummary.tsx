@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { Progress } from '@/components/ui/progress'
-import { getBudgetStatus, STATUS_CONFIG } from '@/features/finance/components/BudgetCard'
+import { getBudgetStatus, STATUS_CONFIG } from '@/features/finance/components/budgetStatus'
 import { formatCurrency } from '@/utils/currency'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { Budget } from '@/types'

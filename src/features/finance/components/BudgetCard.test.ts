@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getBudgetStatus } from '@/features/finance/components/BudgetCard'
+import { getBudgetStatus } from '@/features/finance/components/budgetStatus'
 
 describe('BudgetCard — getBudgetStatus', () => {
   describe('Normal status', () => {
@@ -74,19 +74,19 @@ describe('BudgetCard — getBudgetStatus', () => {
 
 describe('BudgetCard Status Config', () => {
   it('should have correct label for normal', async () => {
-    const { STATUS_CONFIG } = await import('@/features/finance/components/BudgetCard')
+    const { STATUS_CONFIG } = await import('@/features/finance/components/budgetStatus')
     expect(STATUS_CONFIG.normal.label).toBe('Normal')
     expect(STATUS_CONFIG.normal.variant).toBe('success')
   })
 
   it('should have correct label for warning', async () => {
-    const { STATUS_CONFIG } = await import('@/features/finance/components/BudgetCard')
+    const { STATUS_CONFIG } = await import('@/features/finance/components/budgetStatus')
     expect(STATUS_CONFIG.warning.label).toBe('Hampir habis')
     expect(STATUS_CONFIG.warning.variant).toBe('warning')
   })
 
   it('should have correct label for exceeded', async () => {
-    const { STATUS_CONFIG } = await import('@/features/finance/components/BudgetCard')
+    const { STATUS_CONFIG } = await import('@/features/finance/components/budgetStatus')
     expect(STATUS_CONFIG.exceeded.label).toBe('Terlampaui')
     expect(STATUS_CONFIG.exceeded.variant).toBe('danger')
   })

@@ -1,6 +1,5 @@
 import puppeteer from 'puppeteer-core'
 import path from 'path'
-import fs from 'fs'
 
 const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
 const OUTPUT_DIR = 'd:\\Udi\\Aplikasi\\worksphere\\screenshots\\vercel_ref'

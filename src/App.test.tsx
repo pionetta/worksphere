@@ -4,10 +4,13 @@ import { MemoryRouter } from 'react-router-dom'
 import { AppRoutes } from '@/App'
 
 const mockUseAuth = vi.fn()
-vi.mock('@/lib/auth', () => ({
+vi.mock('@/lib/authCore', () => ({
   useAuth: () => mockUseAuth(),
   useIsAdmin: () => true,
   usePermissions: () => ({ attendance: true, finance: true, todo: true }),
+  isDemoUser: () => false,
+}))
+vi.mock('@/lib/auth', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 

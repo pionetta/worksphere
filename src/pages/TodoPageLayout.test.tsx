@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { TodoPage } from '@/pages/TodoPage'
 
 // Mock useAuth
-vi.mock('@/lib/auth', () => ({
+vi.mock('@/lib/authCore', () => ({
   useAuth: () => ({
     user: { id: 'user-123', email: 'user@example.com' },
     isAuthenticated: true,

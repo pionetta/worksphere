@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useAuth } from '@/lib/auth'
+import { useAuth } from '@/lib/authCore'
 import {
   getAllUsers,
   updateUserRole,

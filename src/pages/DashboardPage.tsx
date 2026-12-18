@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth, usePermissions, useIsAdmin } from '@/lib/auth'
+import { useAuth, usePermissions, useIsAdmin } from '@/lib/authCore'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { useDashboard } from '@/hooks/useDashboard'
 import { useDashboardWidgets } from '@/hooks/useDashboardWidgets'

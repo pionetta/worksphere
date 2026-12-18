@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { NavLink } from 'react-router-dom'
 import { cn } from '@/utils/cn'
-import { usePermissions, useIsAdmin } from '@/lib/auth'
+import { usePermissions, useIsAdmin } from '@/lib/authCore'
 import { Home, Users, Wallet, ListTodo, ShieldCheck, LogOut } from 'lucide-react'
 import type { User } from '@supabase/supabase-js'
 
@@ -11,7 +11,7 @@ interface NavItem {
   icon: React.ReactNode
 }
 
-export function useNavItems(): NavItem[] {
+function useNavItems(): NavItem[] {
   const permissions = usePermissions()
   const isAdmin = useIsAdmin()
 

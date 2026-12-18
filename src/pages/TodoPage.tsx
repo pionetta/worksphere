@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { useAuth } from '@/lib/auth'
+import { useAuth } from '@/lib/authCore'
 import { useTasks } from '@/features/todo/hooks/useTasks'
 import { useSubtasks } from '@/features/todo/hooks/useSubtasks'
 import { useTaskFilters } from '@/features/todo/hooks/useTaskFilters'

@@ -41,7 +41,6 @@ async function inspectVercel() {
   console.log('Found elements:', JSON.stringify(links, null, 2))
 
   // Try to click Demo or Login or navigate
-  const demoBtn = await page.$('button, a')
   const buttons = await page.$$('button, a')
   for (const b of buttons) {
     const txt = await page.evaluate(el => el.textContent, b)

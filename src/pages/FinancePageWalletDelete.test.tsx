@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { FinancePage } from './FinancePage'
 import * as walletService from '@/features/finance/services/walletService'
 
-vi.mock('@/lib/auth', () => ({
+vi.mock('@/lib/authCore', () => ({
   useAuth: () => ({
     user: { id: 'test-user', email: 'test@example.com' },
     isAuthenticated: true,

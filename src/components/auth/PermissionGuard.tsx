@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
-import { useAuth, usePermissions, useIsAdmin } from '@/lib/auth'
+import { useAuth, usePermissions, useIsAdmin } from '@/lib/authCore'
 import type { UserPermissions } from '@/types'
 import { ShieldAlert, UserX, ArrowLeft, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/Button'

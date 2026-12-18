@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QuickActions } from './QuickActions'
 
-vi.mock('@/lib/auth', () => ({
+vi.mock('@/lib/authCore', () => ({
   useAuth: () => ({
     user: { id: 'user-1', email: 'test@worksphere.id' },
     isAuthenticated: true,

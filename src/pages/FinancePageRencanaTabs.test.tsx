@@ -6,7 +6,7 @@ import { FinancePage } from './FinancePage'
 import { resolveFinanceTabParam } from '@/features/finance/utils/financeTabs'
 import * as walletService from '@/features/finance/services/walletService'
 
-vi.mock('@/lib/auth', () => ({
+vi.mock('@/lib/authCore', () => ({
   useAuth: () => ({
     user: { id: 'test-user', email: 'test@example.com' },
     isAuthenticated: true,

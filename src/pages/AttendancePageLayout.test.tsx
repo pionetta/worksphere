@@ -5,7 +5,7 @@ import { AttendancePage } from '@/pages/AttendancePage'
 import type { Member } from '@/types'
 
 // Mock useAuth
-vi.mock('@/lib/auth', () => ({
+vi.mock('@/lib/authCore', () => ({
   useAuth: () => ({
     user: { id: 'user-123', email: 'user@example.com' },
     isAuthenticated: true,
