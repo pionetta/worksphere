@@ -9,6 +9,7 @@ interface TaskListProps {
   assigneeMap?: Map<string, string>
   onTaskClick?: (task: Task) => void
   onStatusChange?: (taskId: string, status: TaskStatus) => void
+  onFocusTask?: (task: Task) => void
   emptyTitle?: string
   emptyDescription?: string
   onAddTask?: () => void
@@ -20,6 +21,7 @@ export function TaskList({
   assigneeMap = new Map(),
   onTaskClick,
   onStatusChange,
+  onFocusTask,
   emptyTitle = 'Belum ada tugas',
   emptyDescription = 'Tambahkan tugas untuk mulai mengatur pekerjaan Anda.',
   onAddTask,
@@ -46,6 +48,7 @@ export function TaskList({
           subtasks={subtasksMap.get(task.id)}
           onClick={() => onTaskClick?.(task)}
           onStatusChange={status => onStatusChange?.(task.id, status)}
+          onFocus={onFocusTask ? () => onFocusTask(task) : undefined}
         />
       ))}
     </div>

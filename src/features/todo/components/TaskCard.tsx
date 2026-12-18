@@ -15,6 +15,7 @@ import {
   PlayCircle,
   XCircle,
   User,
+  Timer,
 } from 'lucide-react'
 
 interface TaskCardProps {
@@ -23,6 +24,7 @@ interface TaskCardProps {
   assigneeName?: string
   onClick?: () => void
   onStatusChange?: (status: TaskStatus) => void
+  onFocus?: () => void
 }
 
 const statusIcons: Record<TaskStatus, typeof Circle> = {
@@ -52,6 +54,7 @@ export function TaskCard({
   assigneeName,
   onClick,
   onStatusChange,
+  onFocus,
 }: TaskCardProps) {
   const StatusIcon = statusIcons[task.status]
   const overdue = isOverdue(task)
@@ -194,6 +197,21 @@ export function TaskCard({
 
         {overdue && (
           <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-1" aria-label="Terlambat" />
+        )}
+
+        {onFocus && task.status !== 'completed' && task.status !== 'cancelled' && (
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              onFocus()
+            }}
+            aria-label={`Mode fokus: ${task.title}`}
+            title="Mode fokus"
+            className="shrink-0 mt-0.5 p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 focus:outline-none focus:ring-2 focus:ring-[#2563EB] cursor-pointer"
+          >
+            <Timer className="w-4.5 h-4.5" />
+          </button>
         )}
       </div>
     </div>
