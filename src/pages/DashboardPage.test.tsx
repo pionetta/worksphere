@@ -20,7 +20,7 @@ const mockDashboardData = {
   data: {
     finance: { totalBalance: 500000, totalIncome: 1000000, totalExpense: 500000, walletCount: 2 },
     attendance: { present: 3, absent: 1, holiday: 0, unrecorded: 1, totalMembers: 5 },
-    todo: { total: 10, todo: 4, inProgress: 3, completed: 2, overdue: 1 },
+    todo: { total: 10, todo: 4, inProgress: 3, completed: 2, overdue: 1, dueToday: 2 },
   },
   loading: false,
   error: null,
