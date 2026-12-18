@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { aggregateIncomeExpenseByDay, aggregateExpenseByCategory } from './chartAggregationService'
+import { aggregateIncomeExpenseByDay, aggregateExpenseByCategory, aggregateCashflowLast30Days } from './chartAggregationService'
 import type { Transaction } from '@/types'
 
 function makeTx(overrides: Partial<Transaction>): Transaction {
@@ -211,5 +211,50 @@ describe('aggregateExpenseByCategory', () => {
     expect(result[0].percentage).toBe(50)
     expect(result[1].percentage).toBe(25)
     expect(result[2].percentage).toBe(25)
+  })
+})
+
+describe('aggregateCashflowLast30Days (C11)', () => {
+  const end = '2026-12-18' // rentang: 2026-11-19 s.d. 2026-12-18
+
+  it('mengembalikan tepat 30 hari berakhir pada tanggal akhir inklusif', () => {
+    const result = aggregateCashflowLast30Days([], end)
+    expect(result).toHaveLength(30)
+    expect(result[0].date).toBe('2026-11-19')
+    expect(result[29].date).toBe('2026-12-18')
+    expect(result[29].label).toBe('18 Des')
+    expect(result.every(d => d.income === 0 && d.expense === 0)).toBe(true)
+  })
+
+  it('mengagregasi per hari termasuk kedua batas rentang', () => {
+    const txs = [
+      makeTx({ id: 'a', type: 'income', amount: 100000, transaction_date: '2026-11-19' }),
+      makeTx({ id: 'b', type: 'expense', amount: 40000, transaction_date: '2026-11-19' }),
+      makeTx({ id: 'c', type: 'income', amount: 50000, transaction_date: '2026-12-18' }),
+      makeTx({ id: 'd', type: 'expense', amount: 25000, transaction_date: '2026-12-18T10:00:00' }),
+      makeTx({ id: 'e', type: 'expense', amount: 10000, transaction_date: '2026-12-01' }),
+    ]
+    const result = aggregateCashflowLast30Days(txs, end)
+    expect(result[0]).toMatchObject({ income: 100000, expense: 40000 })
+    expect(result[29]).toMatchObject({ income: 50000, expense: 25000 })
+    expect(result.find(d => d.date === '2026-12-01')!.expense).toBe(10000)
+  })
+
+  it('mengecualikan di luar rentang, terhapus, dan transfer', () => {
+    const txs = [
+      makeTx({ id: 'a', type: 'income', amount: 999000, transaction_date: '2026-11-18' }),
+      makeTx({ id: 'b', type: 'income', amount: 999000, transaction_date: '2026-12-19' }),
+      makeTx({ id: 'c', type: 'expense', amount: 999000, transaction_date: '2026-12-10', deleted_at: '2026-12-11T00:00:00.000Z' }),
+      makeTx({ id: 'd', type: 'transfer_out', amount: 999000, transaction_date: '2026-12-10' }),
+    ]
+    const result = aggregateCashflowLast30Days(txs, end)
+    expect(result.every(d => d.income === 0 && d.expense === 0)).toBe(true)
+  })
+
+  it('melintasi batas tahun dengan benar', () => {
+    const result = aggregateCashflowLast30Days([], '2027-01-05')
+    expect(result[0].date).toBe('2026-12-07')
+    expect(result[29].date).toBe('2027-01-05')
+    expect(result[29].label).toBe('5 Jan')
   })
 })

@@ -35,6 +35,7 @@ import { DebtPaymentModal } from '@/features/finance/components/DebtPaymentModal
 import { useDebts } from '@/features/finance/hooks/useDebts'
 import { groupDebts } from '@/features/finance/services/debtService'
 import { IncomeExpenseChart } from '@/features/finance/components/IncomeExpenseChart'
+import { Cashflow30Chart } from '@/features/finance/components/Cashflow30Chart'
 import { ExpenseByCategoryChart } from '@/features/finance/components/ExpenseByCategoryChart'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
@@ -1124,6 +1125,9 @@ export function FinancePage() {
               onManageCategories={() => setShowCategoryModal(true)}
             />
           </div>
+
+          {/* Arus kas 30 hari terakhir (C11) */}
+          <Cashflow30Chart userId={userId || null} refreshSignal={transactionsHook.transactions} />
 
           {/* Ringkasan Anggaran & Tabungan (Bento Grid 2 Kolom di Tablet/Desktop) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

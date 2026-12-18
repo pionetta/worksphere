@@ -107,3 +107,59 @@ export function aggregateExpenseByCategory(
   result.sort((a, b) => b.amount - a.amount)
   return result
 }
+
+// ─── Arus Kas 30 Hari Terakhir (C11) ─────────────────────────────────────────
+
+export interface CashflowDay {
+  date: string // YYYY-MM-DD (tanggal lokal)
+  label: string // mis. "18 Des"
+  income: number
+  expense: number
+}
+
+const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+function addDaysISO(iso: string, delta: number): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d + delta))
+  return dt.toISOString().slice(0, 10)
+}
+
+/**
+ * Agregasi pemasukan vs pengeluaran per hari untuk 30 hari terakhir,
+ * berakhir pada `endDateISO` (tanggal lokal hari ini, inklusif).
+ * Hanya transaksi income/expense yang tidak terhapus; transfer dan
+ * penyesuaian tidak dihitung sebagai arus kas.
+ */
+export function aggregateCashflowLast30Days(
+  transactions: Transaction[],
+  endDateISO: string
+): CashflowDay[] {
+  const startDateISO = addDaysISO(endDateISO, -29)
+  const byDate = new Map<string, { income: number; expense: number }>()
+
+  for (const t of transactions) {
+    if (t.deleted_at !== null) continue
+    if (t.type !== 'income' && t.type !== 'expense') continue
+    const datePart = t.transaction_date.split('T')[0]
+    if (datePart < startDateISO || datePart > endDateISO) continue
+    const entry = byDate.get(datePart) ?? { income: 0, expense: 0 }
+    if (t.type === 'income') entry.income += t.amount
+    else entry.expense += t.amount
+    byDate.set(datePart, entry)
+  }
+
+  const days: CashflowDay[] = []
+  for (let i = 0; i < 30; i++) {
+    const date = addDaysISO(startDateISO, i)
+    const [, m, d] = date.split('-').map(Number)
+    const entry = byDate.get(date)
+    days.push({
+      date,
+      label: `${d} ${MONTHS_ID[m - 1]}`,
+      income: entry?.income ?? 0,
+      expense: entry?.expense ?? 0,
+    })
+  }
+  return days
+}
