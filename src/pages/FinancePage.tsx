@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
 import { useWallets } from '@/features/finance/hooks/useWallets'
 import { useTransactions } from '@/features/finance/hooks/useTransactions'
@@ -77,22 +78,23 @@ import {
   DEFAULT_FILTERS,
   type TransactionFilters,
 } from '@/features/finance/utils/transactionFilters'
+import {
+  resolveFinanceTabParam,
+  type FinanceTab,
+  type RencanaSection,
+} from '@/features/finance/utils/financeTabs'
 
-type Tab =
-  | 'summary'
-  | 'wallets'
-  | 'transactions'
-  | 'categories'
-  | 'budgets'
-  | 'savings'
-  | 'debts'
-  | 'recurring'
+type Tab = FinanceTab
 
 const SUB_TABS: { id: Tab; label: string }[] = [
   { id: 'summary', label: 'Ringkasan' },
   { id: 'wallets', label: 'Dompet' },
   { id: 'transactions', label: 'Transaksi' },
   { id: 'categories', label: 'Kategori' },
+  { id: 'rencana', label: 'Rencana' },
+]
+
+const RENCANA_SECTIONS: { id: RencanaSection; label: string }[] = [
   { id: 'recurring', label: 'Rutin' },
   { id: 'budgets', label: 'Anggaran' },
   { id: 'savings', label: 'Tabungan' },
@@ -102,8 +104,44 @@ const SUB_TABS: { id: Tab; label: string }[] = [
 export function FinancePage() {
   const { user } = useAuth()
   const userId = user?.id
-  const [tab, setTab] = useState<Tab>('summary')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialTab = resolveFinanceTabParam(searchParams.get('tab'), searchParams.get('section'))
+  const [tab, setTab] = useState<Tab>(initialTab.tab)
+  const [rencanaSection, setRencanaSection] = useState<RencanaSection>(initialTab.section)
   const [activeTabIndex, setActiveTabIndex] = useState(0)
+
+  // Deep link (?tab=...) termasuk tab lama yang kini sub-bagian Rencana.
+  const tabParam = searchParams.get('tab')
+  const sectionParam = searchParams.get('section')
+  useEffect(() => {
+    if (!tabParam && !sectionParam) return
+    const resolved = resolveFinanceTabParam(tabParam, sectionParam)
+    setTab(resolved.tab)
+    setRencanaSection(resolved.section)
+  }, [tabParam, sectionParam])
+
+  const selectTab = useCallback(
+    (nextTab: Tab, section?: RencanaSection) => {
+      setTab(nextTab)
+      if (section) setRencanaSection(section)
+      setSearchParams(
+        prev => {
+          const next = new URLSearchParams(prev)
+          next.set('tab', nextTab)
+          if (nextTab === 'rencana') next.set('section', section ?? rencanaSection)
+          else next.delete('section')
+          return next
+        },
+        { replace: true }
+      )
+    },
+    [rencanaSection, setSearchParams]
+  )
+
+  const openRencana = useCallback(
+    (section: RencanaSection) => selectTab('rencana', section),
+    [selectTab]
+  )
 
   // Keep activeTabIndex in sync if tab is changed externally
   useEffect(() => {
@@ -115,7 +153,20 @@ export function FinancePage() {
 
   const handleSelectTab = (index: number) => {
     setActiveTabIndex(index)
-    setTab(SUB_TABS[index].id)
+    selectTab(SUB_TABS[index].id)
+  }
+
+  const handleRencanaSectionKeyDown = (e: React.KeyboardEvent, index: number) => {
+    let next: number | null = null
+    if (e.key === 'ArrowRight') next = (index + 1) % RENCANA_SECTIONS.length
+    else if (e.key === 'ArrowLeft')
+      next = (index - 1 + RENCANA_SECTIONS.length) % RENCANA_SECTIONS.length
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = RENCANA_SECTIONS.length - 1
+    if (next === null) return
+    e.preventDefault()
+    openRencana(RENCANA_SECTIONS[next].id)
+    document.getElementById(`finance-rencana-tab-${RENCANA_SECTIONS[next].id}`)?.focus()
   }
 
   const handleTabKeyDown = (e: React.KeyboardEvent, index: number) => {
@@ -590,7 +641,11 @@ export function FinancePage() {
             Keuangan
           </h1>
           <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
-            {SUB_TABS.find(t => t.id === tab)?.label ?? 'Ringkasan'} — ringkasan finansial dan arus kas Anda
+            {SUB_TABS.find(t => t.id === tab)?.label ?? 'Ringkasan'}
+            {tab === 'rencana'
+              ? ` — ${RENCANA_SECTIONS.find(sec => sec.id === rencanaSection)?.label ?? ''}`
+              : ''}{' '}
+            — ringkasan finansial dan arus kas Anda
           </p>
         </div>
       </div>
@@ -610,7 +665,11 @@ export function FinancePage() {
               type="button"
               role="tab"
               aria-selected={selected}
-              aria-controls={`finance-panel-${t.id}`}
+              aria-controls={
+                t.id === 'rencana'
+                  ? `finance-panel-rencana-${rencanaSection}`
+                  : `finance-panel-${t.id}`
+              }
               tabIndex={selected ? 0 : -1}
               onClick={() => handleSelectTab(idx)}
               onKeyDown={e => handleTabKeyDown(e, idx)}
@@ -625,6 +684,39 @@ export function FinancePage() {
           )
         })}
       </div>
+
+      {/* ─── Sub-bagian Rencana: Rutin, Anggaran, Tabungan, Utang ─── */}
+      {tab === 'rencana' && (
+        <div
+          role="tablist"
+          aria-label="Sub-bagian rencana keuangan"
+          className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 touch-pan-x"
+        >
+          {RENCANA_SECTIONS.map((sec, idx) => {
+            const selected = rencanaSection === sec.id
+            return (
+              <button
+                key={sec.id}
+                id={`finance-rencana-tab-${sec.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`finance-panel-rencana-${sec.id}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => openRencana(sec.id)}
+                onKeyDown={e => handleRencanaSectionKeyDown(e, idx)}
+                className={`shrink-0 min-h-11 px-4 py-2 rounded-full text-sm font-semibold border transition-all cursor-pointer ${
+                  selected
+                    ? 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-400/40'
+                    : 'bg-white/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200/70 dark:border-white/10 hover:text-indigo-600'
+                }`}
+              >
+                {sec.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       {/* Summary Tab (Halaman Utama Keuangan) */}
       {tab === 'summary' && (
@@ -799,7 +891,7 @@ export function FinancePage() {
                   {/* Mode Transaksi: Kanan link "Lihat Semua →" */}
                   <button
                     type="button"
-                    onClick={() => setTab('transactions')}
+                    onClick={() => selectTab('transactions')}
                     className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
                   >
                     Lihat Semua &rarr;
@@ -829,7 +921,7 @@ export function FinancePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setTab('wallets')}
+                      onClick={() => selectTab('wallets')}
                       className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
                     >
                       Lihat Semua &rarr;
@@ -1045,10 +1137,10 @@ export function FinancePage() {
               budgets={budgetsHook.budgets}
               spentByCategory={spentByCategory}
               categoryMap={categoryMap}
-              onViewAll={() => setTab('budgets')}
+              onViewAll={() => openRencana('budgets')}
             />
 
-            <SavingsSummary savings={savingsHook.goals} onViewAll={() => setTab('savings')} />
+            <SavingsSummary savings={savingsHook.goals} onViewAll={() => openRencana('savings')} />
           </div>
 
           {/* Ringkasan Transaksi Rutin / Langganan */}
@@ -1075,7 +1167,7 @@ export function FinancePage() {
               ) : recurringHook.recurringList.length > 0 ? (
                 <button
                   type="button"
-                  onClick={() => setTab('recurring')}
+                  onClick={() => openRencana('recurring')}
                   className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
                 >
                   Lihat Semua &rarr;
@@ -1146,8 +1238,8 @@ export function FinancePage() {
       )}
 
       {/* ─── Recurring Tab (Transaksi Rutin & Tagihan) ─── */}
-      {tab === 'recurring' && (
-        <div role="tabpanel" id="finance-panel-recurring" aria-labelledby="finance-tab-recurring" className="space-y-4 animate-fade-in-up">
+      {tab === 'rencana' && rencanaSection === 'recurring' && (
+        <div role="tabpanel" id="finance-panel-rencana-recurring" aria-labelledby="finance-rencana-tab-recurring" className="space-y-4 animate-fade-in-up">
           <div className="flex items-center justify-between p-3.5 sm:p-4 rounded-3xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 shadow-lg shadow-indigo-500/5 transition-colors">
             <div>
               <h3 className="text-sm sm:text-base font-bold text-[#1E1B4B] dark:text-slate-100">
@@ -1244,7 +1336,7 @@ export function FinancePage() {
           <div className="flex items-center justify-between p-3.5 rounded-3xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 shadow-lg shadow-indigo-500/5 transition-colors">
             <button
               type="button"
-              onClick={() => setTab('summary')}
+              onClick={() => selectTab('summary')}
               className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline active:scale-95 transition-all cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -1348,7 +1440,7 @@ export function FinancePage() {
           <div className="flex items-center justify-between p-3.5 rounded-3xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 shadow-lg shadow-indigo-500/5 transition-colors">
             <button
               type="button"
-              onClick={() => setTab('summary')}
+              onClick={() => selectTab('summary')}
               className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline active:scale-95 transition-all cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -1527,8 +1619,8 @@ export function FinancePage() {
       )}
 
           {/* Budgets Tab */}
-          {tab === 'budgets' && (
-            <div role="tabpanel" id="finance-panel-budgets" aria-labelledby="finance-tab-budgets" className="space-y-4">
+          {tab === 'rencana' && rencanaSection === 'budgets' && (
+            <div role="tabpanel" id="finance-panel-rencana-budgets" aria-labelledby="finance-rencana-tab-budgets" className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/5">
                 <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   Total Anggaran:{' '}
@@ -1601,8 +1693,8 @@ export function FinancePage() {
           )}
 
           {/* Savings Tab */}
-          {tab === 'savings' && (
-            <div role="tabpanel" id="finance-panel-savings" aria-labelledby="finance-tab-savings" className="space-y-4">
+          {tab === 'rencana' && rencanaSection === 'savings' && (
+            <div role="tabpanel" id="finance-panel-rencana-savings" aria-labelledby="finance-rencana-tab-savings" className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/5">
                 <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   Total Terkumpul:{' '}
@@ -1678,8 +1770,8 @@ export function FinancePage() {
           )}
 
       {/* Debts Tab */}
-      {tab === 'debts' && (
-        <div role="tabpanel" id="finance-panel-debts" aria-labelledby="finance-tab-debts" className="space-y-4">
+      {tab === 'rencana' && rencanaSection === 'debts' && (
+        <div role="tabpanel" id="finance-panel-rencana-debts" aria-labelledby="finance-rencana-tab-debts" className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
               Utang & Piutang

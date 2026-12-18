@@ -198,6 +198,7 @@ describe('FinancePage Error States', () => {
     it('should show empty state when no budgets exist', async () => {
       renderFinancePage()
 
+      await userEvent.click(screen.getByRole('tab', { name: 'Rencana' }))
       const budgetsTab = screen.getByRole('tab', { name: 'Anggaran' })
       await userEvent.click(budgetsTab)
 
@@ -211,6 +212,7 @@ describe('FinancePage Error States', () => {
 
       renderFinancePage()
 
+      await userEvent.click(screen.getByRole('tab', { name: 'Rencana' }))
       const budgetsTab = screen.getByRole('tab', { name: 'Anggaran' })
       await userEvent.click(budgetsTab)
 
@@ -225,6 +227,7 @@ describe('FinancePage Error States', () => {
     it('should show empty state when no savings goals exist', async () => {
       renderFinancePage()
 
+      await userEvent.click(screen.getByRole('tab', { name: 'Rencana' }))
       const savingsTab = screen.getByRole('tab', { name: 'Tabungan' })
       await userEvent.click(savingsTab)
 
@@ -238,6 +241,7 @@ describe('FinancePage Error States', () => {
 
       renderFinancePage()
 
+      await userEvent.click(screen.getByRole('tab', { name: 'Rencana' }))
       const savingsTab = screen.getByRole('tab', { name: 'Tabungan' })
       await userEvent.click(savingsTab)
 
@@ -264,11 +268,13 @@ describe('FinancePage Error States', () => {
         expect(screen.getByText('Riwayat Transaksi')).toBeInTheDocument()
       })
 
+      await userEvent.click(screen.getByRole('tab', { name: 'Rencana' }))
       await userEvent.click(screen.getByRole('tab', { name: 'Anggaran' }))
       await waitFor(() => {
         expect(screen.getByText('Belum ada anggaran')).toBeInTheDocument()
       })
 
+      await userEvent.click(screen.getByRole('tab', { name: 'Rencana' }))
       await userEvent.click(screen.getByRole('tab', { name: 'Tabungan' }))
       await waitFor(() => {
         expect(screen.getByText('Belum ada target tabungan')).toBeInTheDocument()
