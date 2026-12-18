@@ -878,6 +878,59 @@ export async function pullCloudData(userId: string, userEmail?: string | null): 
       const remoteIds = new Set(remoteRows.map(r => r.id as string))
       await upsertRows(dexieKey, remoteRows)
 
+      // Category dedup reconciliation: after the server-side dedup,
+      // local duplicate categories (same user + lower(name) + type as a
+      // surviving server row, different id) must disappear locally and
+      // references repoint to the keeper. A duplicate whose create is
+      // stuck failed in the queue (23505 against the unique index) is
+      // resolved the same way, clearing its queue entries; a pending
+      // or processing local category is never touched.
+      if (table === 'categories') {
+        const keyOf = (r: Row) =>
+          `${r.user_id}:${String(r.name ?? '').trim().toLowerCase()}:${r.type}`
+        const keeperByKey = new Map(remoteRows.map(r => [keyOf(r), r]))
+        const localCats: Row[] = await db.categories.toArray().catch(() => [])
+        for (const local of localCats) {
+          if (local.user_id !== userId || remoteIds.has(local.id)) continue
+          const keeper = keeperByKey.get(keyOf(local))
+          if (!keeper || keeper.id === local.id) continue
+          const queueItems = queued.filter(item => item.entity_id === local.id)
+          if (queueItems.some(item => item.status !== 'failed')) continue
+          await db.transaction(
+            'rw',
+            [db.categories, db.transactions, db.budgets, db.recurring_transactions, db.sync_queue],
+            async () => {
+              for (const refTable of [db.transactions, db.budgets, db.recurring_transactions]) {
+                const refs = await refTable
+                  .filter(ref => ref.category_id === local.id)
+                  .toArray()
+                for (const ref of refs) {
+                  await refTable.update(ref.id, { category_id: keeper.id })
+                }
+              }
+              const queuedRefs = await db.sync_queue
+                .filter(
+                  item =>
+                    item.entity_id !== local.id &&
+                    (item.status === 'pending' || item.status === 'failed') &&
+                    item.payload?.category_id === local.id
+                )
+                .toArray()
+              for (const item of queuedRefs) {
+                await db.sync_queue.update(item.id, {
+                  payload: { ...item.payload, category_id: keeper.id },
+                })
+              }
+              for (const item of queueItems) {
+                await db.sync_queue.delete(item.id)
+              }
+              await db.categories.delete(local.id)
+            }
+          )
+          hasUpdates = true
+        }
+      }
+
       // Delete propagation: local rows absent remotely were deleted on
       // another device or membership was revoked. Only when every fetch
       // covering the row's scope succeeded, and never for queued rows.
