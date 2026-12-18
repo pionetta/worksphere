@@ -36,7 +36,7 @@ export function AttendanceRow({
               {member.note}
             </p>
           ) : (
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+            <p className="text-[11px] text-slate-400 dark:text-slate-400 truncate">
               Anggota Tim
             </p>
           )}

@@ -98,7 +98,7 @@ export function WeeklyAttendanceTable({
             {recap.recaps.map(r => (
               <tr
                 key={r.memberId}
-                className="border-b border-slate-100 dark:border-white/5 last:border-0 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                className="border-b border-slate-100 dark:border-white/10 last:border-0 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
               >
                 {/* Kolom Nama (Sticky Left) */}
                 <td className="sticky left-0 bg-[#F0F3F8]/95 dark:bg-slate-800/95 backdrop-blur-sm z-10 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 min-w-[140px] max-w-[200px] whitespace-normal break-words" title={r.memberName}>

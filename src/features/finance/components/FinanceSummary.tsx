@@ -576,7 +576,7 @@ export function FinanceSummary({
                 <div className="flex items-center gap-2">
                   <div
                     className={cn(
-                      "text-3xl font-extrabold text-white tracking-tight transition-all duration-300",
+                      "amount text-3xl font-extrabold text-white tracking-tight transition-all duration-300",
                       showBalance ? "opacity-100 blur-none" : "opacity-90 blur-[1px]"
                     )}
                   >
@@ -735,7 +735,7 @@ export function FinanceSummary({
             <span className="truncate max-w-[140px] sm:max-w-[200px]">
               {activeSlide.isTotal ? 'Semua Kas' : activeSlide.title}
             </span>
-            <span className="text-slate-400 dark:text-slate-500 font-medium text-[11px]">
+            <span className="text-slate-400 dark:text-slate-400 font-medium text-[11px]">
               ({safeActiveIndex + 1}/{totalSlides})
             </span>
           </div>

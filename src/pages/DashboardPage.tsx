@@ -301,10 +301,10 @@ export function DashboardPage() {
                     {canAccessAttendance ? (
                       <Link
                         to="/app/attendance"
-                        className="col-span-1 flex flex-col justify-between h-full min-h-[165px] p-4 cursor-pointer bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] border border-white/70 dark:border-white/5 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 active:scale-[0.98] active:shadow-[inset_-4px_-4px_8px_rgba(255,255,255,0.9),inset_4px_4px_8px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-4px_-4px_8px_rgba(255,255,255,0.03),inset_4px_4px_8px_rgba(0,0,0,0.5)]"
+                        className="col-span-1 flex flex-col justify-between h-full min-h-[165px] p-4 cursor-pointer bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] border border-white/70 dark:border-white/10 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 active:scale-[0.98] active:shadow-[inset_-4px_-4px_8px_rgba(255,255,255,0.9),inset_4px_4px_8px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-4px_-4px_8px_rgba(255,255,255,0.03),inset_4px_4px_8px_rgba(0,0,0,0.5)]"
                       >
                         <div className="flex items-center justify-between">
-                          <div className="w-8 h-8 rounded-xl bg-[#F0F3F8] dark:bg-[#1E232D] shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.3)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.03),inset_2px_2px_4px_rgba(0,0,0,0.4)] border border-white/60 dark:border-white/5 flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-xl bg-[#F0F3F8] dark:bg-[#1E232D] shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.3)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.03),inset_2px_2px_4px_rgba(0,0,0,0.4)] border border-white/60 dark:border-white/10 flex items-center justify-center shrink-0">
                             <UserCheck className="w-4 h-4 text-emerald-500" />
                           </div>
                           <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -349,7 +349,7 @@ export function DashboardPage() {
                         </div>
                       </Link>
                     ) : (
-                      <div className="col-span-1 flex flex-col justify-between h-full min-h-[165px] p-4 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] border border-dashed border-white/70 dark:border-white/5 opacity-70 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)]">
+                      <div className="col-span-1 flex flex-col justify-between h-full min-h-[165px] p-4 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] border border-dashed border-white/70 dark:border-white/10 opacity-70 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)]">
                         <div className="flex items-center justify-between text-xs font-semibold text-[#737373] dark:text-[#A3A3A3]">
                           <span>Absensi</span>
                           <Lock className="w-3.5 h-3.5" />
@@ -362,10 +362,10 @@ export function DashboardPage() {
                     {canAccessTodo ? (
                       <Link
                         to="/app/todo"
-                        className="col-span-1 flex flex-col justify-between h-full min-h-[165px] p-4 cursor-pointer bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] border border-white/70 dark:border-white/5 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 active:scale-[0.98] active:shadow-[inset_-4px_-4px_8px_rgba(255,255,255,0.9),inset_4px_4px_8px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-4px_-4px_8px_rgba(255,255,255,0.03),inset_4px_4px_8px_rgba(0,0,0,0.5)]"
+                        className="col-span-1 flex flex-col justify-between h-full min-h-[165px] p-4 cursor-pointer bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] border border-white/70 dark:border-white/10 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 active:scale-[0.98] active:shadow-[inset_-4px_-4px_8px_rgba(255,255,255,0.9),inset_4px_4px_8px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-4px_-4px_8px_rgba(255,255,255,0.03),inset_4px_4px_8px_rgba(0,0,0,0.5)]"
                       >
                         <div className="flex items-center justify-between">
-                          <div className="w-8 h-8 rounded-xl bg-[#F0F3F8] dark:bg-[#1E232D] shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.3)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.03),inset_2px_2px_4px_rgba(0,0,0,0.4)] border border-white/60 dark:border-white/5 flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-xl bg-[#F0F3F8] dark:bg-[#1E232D] shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.3)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.03),inset_2px_2px_4px_rgba(0,0,0,0.4)] border border-white/60 dark:border-white/10 flex items-center justify-center shrink-0">
                             <CheckSquare className="w-4 h-4 text-indigo-500" />
                           </div>
                           <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -414,7 +414,7 @@ export function DashboardPage() {
                         </div>
                       </Link>
                     ) : (
-                      <div className="col-span-1 flex flex-col justify-between h-full min-h-[165px] p-4 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] border border-dashed border-white/70 dark:border-white/5 opacity-70 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)]">
+                      <div className="col-span-1 flex flex-col justify-between h-full min-h-[165px] p-4 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] border border-dashed border-white/70 dark:border-white/10 opacity-70 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)]">
                         <div className="flex items-center justify-between text-xs font-semibold text-[#737373] dark:text-[#A3A3A3]">
                           <span>To-Do</span>
                           <Lock className="w-3.5 h-3.5" />
@@ -431,9 +431,9 @@ export function DashboardPage() {
                 return (
                   <div
                     key={widget.id}
-                    className="col-span-2 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] p-4.5 border border-white/70 dark:border-white/5 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 space-y-3"
+                    className="col-span-2 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] p-4.5 border border-white/70 dark:border-white/10 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 space-y-3"
                   >
-                    <div className="w-full flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/70 dark:border-white/5">
+                    <div className="w-full flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/70 dark:border-white/10">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                           <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
@@ -462,7 +462,7 @@ export function DashboardPage() {
                         {habitsHook.habitsWithStats.slice(0, 3).map(item => (
                           <div
                             key={item.habit.id}
-                            className="flex items-center justify-between p-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/60 dark:border-white/5 shadow-[-3px_-3px_6px_rgba(255,255,255,0.8),3px_3px_6px_rgba(163,177,198,0.2)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)]"
+                            className="flex items-center justify-between p-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/60 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.8),3px_3px_6px_rgba(163,177,198,0.2)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)]"
                           >
                             <div className="flex items-center gap-2 min-w-0 pr-2">
                               <span className="text-base leading-none">{item.habit.icon || '🎯'}</span>
@@ -483,7 +483,7 @@ export function DashboardPage() {
                                 'px-2.5 py-1 rounded-xl text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer select-none active:scale-95 shrink-0',
                                 item.isCompletedToday
                                   ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-[0_4px_12px_rgba(16,185,129,0.35)]'
-                                  : 'bg-[#F0F3F8] dark:bg-[#1E232D] text-slate-700 dark:text-slate-200 border border-white/70 dark:border-white/5 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.3)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.3)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)]'
+                                  : 'bg-[#F0F3F8] dark:bg-[#1E232D] text-slate-700 dark:text-slate-200 border border-white/70 dark:border-white/10 shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(163,177,198,0.3)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.3)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)]'
                               )}
                             >
                               <Check className="w-3 h-3 stroke-[3]" />
@@ -502,9 +502,9 @@ export function DashboardPage() {
                 return (
                   <div
                     key={widget.id}
-                    className="col-span-2 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] p-4.5 border border-white/70 dark:border-white/5 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 space-y-3"
+                    className="col-span-2 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] p-4.5 border border-white/70 dark:border-white/10 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 space-y-3"
                   >
-                    <div className="w-full flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/70 dark:border-white/5">
+                    <div className="w-full flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/70 dark:border-white/10">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 rounded-md bg-blue-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                           <ListTodo className="w-3.5 h-3.5" />
@@ -533,7 +533,7 @@ export function DashboardPage() {
                         {taskList.map(task => (
                           <div
                             key={task.id}
-                            className="flex items-center justify-between text-xs py-2 px-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/60 dark:border-white/5 shadow-[-3px_-3px_6px_rgba(255,255,255,0.8),3px_3px_6px_rgba(163,177,198,0.2)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)]"
+                            className="flex items-center justify-between text-xs py-2 px-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/60 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.8),3px_3px_6px_rgba(163,177,198,0.2)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)]"
                           >
                             <div className="flex items-center gap-2 min-w-0 pr-2">
                               <CheckSquare className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
@@ -570,9 +570,9 @@ export function DashboardPage() {
                 return (
                   <div
                     key={widget.id}
-                    className="col-span-2 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] p-4.5 border border-white/70 dark:border-white/5 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 space-y-3"
+                    className="col-span-2 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] p-4.5 border border-white/70 dark:border-white/10 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 space-y-3"
                   >
-                    <div className="w-full flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/70 dark:border-white/5">
+                    <div className="w-full flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/70 dark:border-white/10">
                       <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100 min-w-0">
                         <div className="w-6 h-6 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                           <Users className="w-3.5 h-3.5" />
@@ -590,25 +590,25 @@ export function DashboardPage() {
                     </div>
 
                     <div className="grid grid-cols-4 gap-2 text-center py-1">
-                      <div className="p-2 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.25)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.02),inset_2px_2px_4px_rgba(0,0,0,0.4)]">
+                      <div className="p-2 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/10 shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.25)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.02),inset_2px_2px_4px_rgba(0,0,0,0.4)]">
                         <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Hadir</div>
                         <div className="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
                           {data.attendance.present}
                         </div>
                       </div>
-                      <div className="p-2 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.25)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.02),inset_2px_2px_4px_rgba(0,0,0,0.4)]">
+                      <div className="p-2 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/10 shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.25)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.02),inset_2px_2px_4px_rgba(0,0,0,0.4)]">
                         <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400">Absen</div>
                         <div className="text-sm font-extrabold text-rose-700 dark:text-rose-300">
                           {data.attendance.absent}
                         </div>
                       </div>
-                      <div className="p-2 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.25)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.02),inset_2px_2px_4px_rgba(0,0,0,0.4)]">
+                      <div className="p-2 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/10 shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.25)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.02),inset_2px_2px_4px_rgba(0,0,0,0.4)]">
                         <div className="text-[10px] font-bold text-amber-600 dark:text-amber-400">Libur</div>
                         <div className="text-sm font-extrabold text-amber-700 dark:text-amber-300">
                           {data.attendance.holiday}
                         </div>
                       </div>
-                      <div className="p-2 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/5 shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.25)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.02),inset_2px_2px_4px_rgba(0,0,0,0.4)]">
+                      <div className="p-2 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/10 shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.25)] dark:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.02),inset_2px_2px_4px_rgba(0,0,0,0.4)]">
                         <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Belum</div>
                         <div className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
                           {data.attendance.unrecorded}
@@ -621,7 +621,7 @@ export function DashboardPage() {
                         {memberRoster.slice(0, 3).map(m => (
                           <div
                             key={m.id}
-                            className="flex items-center justify-between text-xs py-2 px-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/60 dark:border-white/5 shadow-[-3px_-3px_6px_rgba(255,255,255,0.8),3px_3px_6px_rgba(163,177,198,0.2)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)]"
+                            className="flex items-center justify-between text-xs py-2 px-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/60 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.8),3px_3px_6px_rgba(163,177,198,0.2)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)]"
                           >
                             <span className="font-medium text-slate-800 dark:text-slate-100 truncate">
                               {m.name}
@@ -659,9 +659,9 @@ export function DashboardPage() {
                 return (
                   <div
                     key={widget.id}
-                    className="col-span-2 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] p-4.5 border border-white/70 dark:border-white/5 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 space-y-3"
+                    className="col-span-2 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] p-4.5 border border-white/70 dark:border-white/10 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 space-y-3"
                   >
-                    <div className="w-full flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/70 dark:border-white/5">
+                    <div className="w-full flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/70 dark:border-white/10">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                           <RefreshCw className="w-3.5 h-3.5" />
@@ -687,7 +687,7 @@ export function DashboardPage() {
                         {upcomingBills.map(bill => (
                           <div
                             key={bill.id}
-                            className="flex items-center justify-between p-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/60 dark:border-white/5 text-xs shadow-[-3px_-3px_6px_rgba(255,255,255,0.8),3px_3px_6px_rgba(163,177,198,0.2)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)]"
+                            className="flex items-center justify-between p-2.5 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/60 dark:border-white/10 text-xs shadow-[-3px_-3px_6px_rgba(255,255,255,0.8),3px_3px_6px_rgba(163,177,198,0.2)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)]"
                           >
                             <div className="min-w-0 pr-2">
                               <p className="font-semibold text-slate-800 dark:text-slate-100 truncate">
@@ -720,9 +720,9 @@ export function DashboardPage() {
                 return (
                   <div
                     key={widget.id}
-                    className="col-span-2 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] p-4.5 border border-white/70 dark:border-white/5 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 space-y-3"
+                    className="col-span-2 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] p-4.5 border border-white/70 dark:border-white/10 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)] transition-all duration-200 space-y-3"
                   >
-                    <div className="w-full flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/70 dark:border-white/5">
+                    <div className="w-full flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/70 dark:border-white/10">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                           <Calendar className="w-3.5 h-3.5" />
@@ -740,7 +740,7 @@ export function DashboardPage() {
                       </button>
                     </div>
 
-                    <div className="p-3 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/60 dark:border-white/5 flex items-center justify-between gap-2 shadow-[-3px_-3px_6px_rgba(255,255,255,0.8),3px_3px_6px_rgba(163,177,198,0.2)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)]">
+                    <div className="p-3 rounded-2xl bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/60 dark:border-white/10 flex items-center justify-between gap-2 shadow-[-3px_-3px_6px_rgba(255,255,255,0.8),3px_3px_6px_rgba(163,177,198,0.2)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.02),2px_2px_5px_rgba(0,0,0,0.4)]">
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
                           Pusat Jadwal Lintas Modul

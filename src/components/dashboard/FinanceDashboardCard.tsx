@@ -66,7 +66,7 @@ export function FinanceDashboardCard({
             </button>
           </div>
 
-          <p className="text-xl font-bold text-gray-900 dark:text-gray-100 mt-1 tracking-tight">
+          <p className="amount text-xl font-bold text-gray-900 dark:text-gray-100 mt-1 tracking-tight">
             {showBalance ? formatCurrency(totalBalance) : '••••••••'}
           </p>
 
@@ -76,7 +76,7 @@ export function FinanceDashboardCard({
                 <TrendingUp className="w-2.5 h-2.5" />
               </div>
               <span className="text-gray-500 dark:text-gray-400">Masuk:</span>
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="amount font-semibold text-emerald-600 dark:text-emerald-400">
                 {showBalance ? formatCurrency(totalIncome) : '•••'}
               </span>
             </div>
@@ -85,7 +85,7 @@ export function FinanceDashboardCard({
                 <TrendingDown className="w-2.5 h-2.5" />
               </div>
               <span className="text-gray-500 dark:text-gray-400">Keluar:</span>
-              <span className="font-semibold text-rose-600 dark:text-rose-400">
+              <span className="amount font-semibold text-rose-600 dark:text-rose-400">
                 {showBalance ? formatCurrency(totalExpense) : '•••'}
               </span>
             </div>

@@ -859,7 +859,7 @@ export function FinancePage() {
             </div>
 
             {/* Baris 2 (Toolbars / Aksi Tambahan) - Terpisah di bawah Baris 1 */}
-            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-200/50 dark:border-white/5 gap-2">
+            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-200/50 dark:border-white/10 gap-2">
               {recentSectionTab === 'transactions' ? (
                 <>
                   {/* Mode Transaksi: Kiri tombol export (PDF, Excel) */}
@@ -967,7 +967,7 @@ export function FinancePage() {
                         </Button>
                       </div>
                     }
-                    className="py-8 rounded-2xl bg-white/40 dark:bg-slate-900/30 border border-white/60 dark:border-white/5 shadow-inner"
+                    className="py-8 rounded-2xl bg-white/40 dark:bg-slate-900/30 border border-white/60 dark:border-white/10 shadow-inner"
                   />
                 ) : (
                   <>
@@ -1055,7 +1055,7 @@ export function FinancePage() {
                       setEditingWalletId(null)
                       setShowWalletForm(true)
                     }}
-                    className="py-8 rounded-2xl bg-white/40 dark:bg-slate-900/30 border border-white/60 dark:border-white/5 shadow-inner"
+                    className="py-8 rounded-2xl bg-white/40 dark:bg-slate-900/30 border border-white/60 dark:border-white/10 shadow-inner"
                   />
                 ) : (
                   <>
@@ -1618,7 +1618,7 @@ export function FinancePage() {
           {/* Budgets Tab */}
           {tab === 'rencana' && rencanaSection === 'budgets' && (
             <div role="tabpanel" id="finance-panel-rencana-budgets" aria-labelledby="finance-rencana-tab-budgets" className="space-y-4">
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/5">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/10">
                 <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   Total Anggaran:{' '}
                   <span className="font-extrabold text-slate-900 dark:text-slate-100">
@@ -1692,7 +1692,7 @@ export function FinancePage() {
           {/* Savings Tab */}
           {tab === 'rencana' && rencanaSection === 'savings' && (
             <div role="tabpanel" id="finance-panel-rencana-savings" aria-labelledby="finance-rencana-tab-savings" className="space-y-4">
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/5">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/80 dark:border-white/10">
                 <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   Total Terkumpul:{' '}
                   <span className="font-extrabold text-slate-900 dark:text-slate-100">

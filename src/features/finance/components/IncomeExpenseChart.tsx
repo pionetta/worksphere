@@ -104,7 +104,7 @@ export function IncomeExpenseChart({ transactions, year, month }: IncomeExpenseC
           </p>
 
           {/* Ghost Legend */}
-          <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 dark:text-gray-500">
+          <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 dark:text-gray-400">
             <span className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-emerald-500/50" /> Pemasukan
             </span>

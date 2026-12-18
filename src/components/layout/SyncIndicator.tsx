@@ -71,7 +71,7 @@ export function SyncIndicator({
         <div
           role="dialog"
           aria-label="Detail sinkronisasi"
-          className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-white/70 bg-[#F0F3F8] p-3 text-xs text-slate-700 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:border-white/5 dark:bg-[#1E232D] dark:text-slate-200 dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)]"
+          className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-white/70 bg-[#F0F3F8] p-3 text-xs text-slate-700 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:border-white/10 dark:bg-[#1E232D] dark:text-slate-200 dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)]"
         >
           <p className="font-semibold">{label}</p>
           <p className="mt-1.5 text-slate-500 dark:text-slate-400">

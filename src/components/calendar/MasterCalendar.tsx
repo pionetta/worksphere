@@ -261,7 +261,7 @@ export function MasterCalendar({ userId, onEventClick }: MasterCalendarProps) {
               key={day}
               className={cn(
                 'text-[11px] font-extrabold py-0.5',
-                idx === 0 ? 'text-rose-500' : 'text-gray-400 dark:text-gray-500'
+                idx === 0 ? 'text-rose-500' : 'text-gray-400 dark:text-gray-400'
               )}
             >
               {day}
@@ -340,7 +340,7 @@ export function MasterCalendar({ userId, onEventClick }: MasterCalendarProps) {
         </div>
 
         {selectedDateEvents.length === 0 ? (
-          <div className="py-6 text-center text-xs text-gray-400 dark:text-gray-500 flex flex-col items-center justify-center gap-1.5">
+          <div className="py-6 text-center text-xs text-gray-400 dark:text-gray-400 flex flex-col items-center justify-center gap-1.5">
             <Sparkles className="w-5 h-5 text-gray-300 dark:text-gray-600" />
             <span>Tidak ada agenda atau jadwal jatuh tempo pada tanggal ini.</span>
           </div>

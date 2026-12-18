@@ -49,7 +49,7 @@ export function MemberList({ members, loading, onAdd, onEdit, onToggleActive, op
   return (
     <div>
       {/* 1. Baris Header & Aksi yang Seimbang */}
-      <div className="flex items-center justify-between pb-3 border-b border-white/80 dark:border-white/5">
+      <div className="flex items-center justify-between pb-3 border-b border-white/80 dark:border-white/10">
         <div className="flex items-center gap-2">
           <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">
             Kelola Anggota
