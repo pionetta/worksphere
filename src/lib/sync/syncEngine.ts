@@ -666,40 +666,36 @@ export async function cleanupCompletedItems(userId: string): Promise<number> {
 // ─── Cloud Pull & Realtime Multi-Device Sync ─────────────────────────────────
 
 /**
- * Pull all cloud data for a user into local Dexie (Downsync)
+ * Pull all cloud data for a user into local Dexie (Downsync).
+ *
+ * Besides rows the user owns, this pulls shared data RLS already allows:
+ * pending invitations addressed to the user's email, workspaces/wallets
+ * where the user is an accepted member, fellow members of those, tasks
+ * in those workspaces (or assigned to the user), and transactions in
+ * shared wallets. Delete reconciliation only removes a local row when
+ * the fetch covering its scope succeeded and the row has no unsynced
+ * queue entry; a failed pull never deletes anything.
  */
-export async function pullCloudData(userId: string): Promise<void> {
+export async function pullCloudData(userId: string, userEmail?: string | null): Promise<void> {
   if (typeof navigator !== 'undefined' && !navigator.onLine) return
   if (!userId) return
 
   const { db } = await import('@/lib/db')
-
-  // ownerColumn: workspaces are owned via owner_id, everything else user_id.
-  const tablesToSync = [
-    { table: 'workspaces', dexieKey: 'workspaces' as const, ownerColumn: 'owner_id' },
-    { table: 'workspace_members', dexieKey: 'workspace_members' as const, ownerColumn: 'user_id' },
-    { table: 'members', dexieKey: 'members' as const, ownerColumn: 'user_id' },
-    { table: 'wallets', dexieKey: 'wallets' as const, ownerColumn: 'user_id' },
-    { table: 'wallet_members', dexieKey: 'wallet_members' as const, ownerColumn: 'user_id' },
-    { table: 'categories', dexieKey: 'categories' as const, ownerColumn: 'user_id' },
-    { table: 'tasks', dexieKey: 'tasks' as const, ownerColumn: 'user_id' },
-    { table: 'subtasks', dexieKey: 'subtasks' as const, ownerColumn: 'user_id' },
-    { table: 'habits', dexieKey: 'habits' as const, ownerColumn: 'user_id' },
-    { table: 'habit_logs', dexieKey: 'habit_logs' as const, ownerColumn: 'user_id' },
-    { table: 'attendance', dexieKey: 'attendance' as const, ownerColumn: 'user_id' },
-    { table: 'transactions', dexieKey: 'transactions' as const, ownerColumn: 'user_id' },
-    { table: 'recurring_transactions', dexieKey: 'recurring_transactions' as const, ownerColumn: 'user_id' },
-    { table: 'budgets', dexieKey: 'budgets' as const, ownerColumn: 'user_id' },
-    { table: 'savings_goals', dexieKey: 'savings_goals' as const, ownerColumn: 'user_id' },
-    { table: 'debts', dexieKey: 'debts' as const, ownerColumn: 'user_id' },
-    { table: 'wishlists', dexieKey: 'wishlists' as const, ownerColumn: 'user_id' },
-    { table: 'journal_entries', dexieKey: 'journal_entries' as const, ownerColumn: 'user_id' },
-  ]
-
   const PAGE_SIZE = 1000
   let hasUpdates = false
 
-  // Entities with unsynced local changes must never be deleted by a pull.
+  let email = userEmail?.trim().toLowerCase() || null
+  if (!email) {
+    try {
+      const { data } = await supabase.auth.getUser()
+      email = data.user?.email?.trim().toLowerCase() || null
+    } catch {
+      email = null
+    }
+  }
+
+  // Entities with unsynced local changes must never be deleted or
+  // overwritten by a pull.
   const queued = await db.sync_queue
     .where('user_id')
     .equals(userId)
@@ -707,55 +703,196 @@ export async function pullCloudData(userId: string): Promise<void> {
     .toArray()
   const queuedEntityIds = new Set(queued.map(item => item.entity_id))
 
-  for (const { table, dexieKey, ownerColumn } of tablesToSync) {
+  type Row = Record<string, any>
+  type Filter = (query: any) => any
+
+  /** Paginated fetch; null means the fetch failed (never delete then). */
+  async function fetchAll(table: string, filter: Filter): Promise<Row[] | null> {
+    const rows: Row[] = []
     try {
-      // #26 pagination: PostgREST caps a single response, so page through
-      // with range() until a short page comes back.
-      const remoteRows: any[] = []
-      let pageFailed = false
       for (let from = 0; ; from += PAGE_SIZE) {
-        const { data, error } = await (supabase.from(table) as any)
-          .select('*')
-          .eq(ownerColumn, userId)
+        const { data, error } = await filter((supabase.from(table) as any).select('*'))
           .order('id', { ascending: true })
           .range(from, from + PAGE_SIZE - 1)
-        if (error || !Array.isArray(data)) {
-          pageFailed = true
-          break
-        }
-        remoteRows.push(...data)
+        if (error || !Array.isArray(data)) return null
+        rows.push(...data)
         if (data.length < PAGE_SIZE) break
       }
-      // A failed pull (e.g. table does not exist in production yet) must
-      // never trigger delete propagation.
-      if (pageFailed) continue
+    } catch {
+      return null
+    }
+    return rows
+  }
 
-      const remoteIds = new Set<string>()
-      for (const item of remoteRows) {
-        remoteIds.add(item.id)
-        const local = await (db[dexieKey] as any).get(item.id)
-        if (
-          !local ||
-          !local.updated_at ||
-          new Date(item.updated_at).getTime() > new Date(local.updated_at).getTime()
-        ) {
-          await (db[dexieKey] as any).put(item)
-          hasUpdates = true
-        }
+  /** Fetch by id-list filters, chunked; null if any chunk failed. */
+  async function fetchByIds(
+    table: string,
+    column: string,
+    ids: string[]
+  ): Promise<Row[] | null> {
+    if (ids.length === 0) return []
+    const rows: Row[] = []
+    for (let i = 0; i < ids.length; i += 100) {
+      const chunk = await fetchAll(table, q => q.in(column, ids.slice(i, i + 100)))
+      if (chunk === null) return null
+      rows.push(...chunk)
+    }
+    return rows
+  }
+
+  function dedupe(rows: Row[]): Row[] {
+    return [...new Map(rows.map(r => [r.id, r])).values()]
+  }
+
+  async function upsertRows(dexieKey: string, rows: Row[]): Promise<void> {
+    for (const item of rows) {
+      if (queuedEntityIds.has(item.id)) continue
+      const local = await (db as any)[dexieKey].get(item.id)
+      if (
+        !local ||
+        !local.updated_at ||
+        !item.updated_at ||
+        new Date(item.updated_at).getTime() > new Date(local.updated_at).getTime()
+      ) {
+        await (db as any)[dexieKey].put(item)
+        hasUpdates = true
       }
+    }
+  }
 
-      // #26 delete propagation: local rows owned by this user that no
-      // longer exist remotely were deleted on another device. Rows with
-      // unsynced queue entries are exempt (they may not have reached the
-      // server yet).
-      const localRows = await (db[dexieKey] as any)
-        .where(ownerColumn)
-        .equals(userId)
-        .toArray()
-        .catch(() => [])
+  // ── Memberships first: they define the shared scope ──────────────────
+  async function fetchMemberships(table: string): Promise<Row[] | null> {
+    const mine = await fetchAll(table, q => q.eq('user_id', userId))
+    if (mine === null) return null
+    if (!email) return mine
+    const invited = await fetchAll(table, q => q.ilike('invited_email', escapeIlike(email)))
+    if (invited === null) return null
+    return dedupe([...mine, ...invited])
+  }
+
+  const workspaceMemberships = await fetchMemberships('workspace_members')
+  const walletMemberships = await fetchMemberships('wallet_members')
+  const membershipsKnown = workspaceMemberships !== null && walletMemberships !== null
+
+  const acceptedWorkspaceIds = (workspaceMemberships ?? [])
+    .filter(m => m.status === 'accepted')
+    .map(m => m.workspace_id as string)
+  const acceptedWalletIds = (walletMemberships ?? [])
+    .filter(m => m.status === 'accepted')
+    .map(m => m.wallet_id as string)
+
+  // Owned parents, needed to pull fellow members of own workspace/wallet.
+  const ownedWorkspaces = await fetchAll('workspaces', q => q.eq('owner_id', userId))
+  const ownedWallets = await fetchAll('wallets', q => q.eq('user_id', userId))
+  const ownedWorkspaceIds = (ownedWorkspaces ?? []).map(w => w.id as string)
+  const ownedWalletIds = (ownedWallets ?? []).map(w => w.id as string)
+
+  const memberWorkspaceIds = [...new Set([...ownedWorkspaceIds, ...acceptedWorkspaceIds])]
+  const memberWalletIds = [...new Set([...ownedWalletIds, ...acceptedWalletIds])]
+
+  // ── Table pulls ───────────────────────────────────────────────────────
+  // sharedScope: whether a local non-owned row falls in the fetched
+  // shared scope, so absence remotely means it was deleted/revoked.
+  interface TablePull {
+    table: string
+    dexieKey: string
+    ownerColumn: string
+    shared?: () => Promise<Row[] | null>
+    inSharedScope?: (local: Row) => boolean
+  }
+
+  const tablesToSync: TablePull[] = [
+    {
+      table: 'workspaces', dexieKey: 'workspaces', ownerColumn: 'owner_id',
+      shared: () => fetchByIds('workspaces', 'id', acceptedWorkspaceIds),
+      inSharedScope: () => membershipsKnown,
+    },
+    {
+      table: 'workspace_members', dexieKey: 'workspace_members', ownerColumn: 'user_id',
+      shared: async () => {
+        if (!membershipsKnown) return null
+        const fellows = await fetchByIds('workspace_members', 'workspace_id', memberWorkspaceIds)
+        return fellows === null ? null : dedupe([...(workspaceMemberships ?? []), ...fellows])
+      },
+      inSharedScope: () => membershipsKnown,
+    },
+    { table: 'members', dexieKey: 'members', ownerColumn: 'user_id' },
+    {
+      table: 'wallets', dexieKey: 'wallets', ownerColumn: 'user_id',
+      shared: () => fetchByIds('wallets', 'id', acceptedWalletIds),
+      inSharedScope: () => membershipsKnown,
+    },
+    {
+      table: 'wallet_members', dexieKey: 'wallet_members', ownerColumn: 'user_id',
+      shared: async () => {
+        if (!membershipsKnown) return null
+        const fellows = await fetchByIds('wallet_members', 'wallet_id', memberWalletIds)
+        return fellows === null ? null : dedupe([...(walletMemberships ?? []), ...fellows])
+      },
+      inSharedScope: () => membershipsKnown,
+    },
+    { table: 'categories', dexieKey: 'categories', ownerColumn: 'user_id' },
+    {
+      table: 'tasks', dexieKey: 'tasks', ownerColumn: 'user_id',
+      shared: async () => {
+        const inWorkspaces = await fetchByIds('tasks', 'workspace_id', acceptedWorkspaceIds)
+        const assigned = await fetchAll('tasks', q => q.eq('assignee_id', userId))
+        if (inWorkspaces === null || assigned === null) return null
+        return dedupe([...inWorkspaces, ...assigned])
+      },
+      inSharedScope: local =>
+        membershipsKnown &&
+        (acceptedWorkspaceIds.includes(local.workspace_id) || local.assignee_id === userId),
+    },
+    { table: 'subtasks', dexieKey: 'subtasks', ownerColumn: 'user_id' },
+    { table: 'habits', dexieKey: 'habits', ownerColumn: 'user_id' },
+    { table: 'habit_logs', dexieKey: 'habit_logs', ownerColumn: 'user_id' },
+    { table: 'attendance', dexieKey: 'attendance', ownerColumn: 'user_id' },
+    {
+      table: 'transactions', dexieKey: 'transactions', ownerColumn: 'user_id',
+      shared: () => fetchByIds('transactions', 'wallet_id', acceptedWalletIds),
+      inSharedScope: local =>
+        membershipsKnown && acceptedWalletIds.includes(local.wallet_id),
+    },
+    { table: 'recurring_transactions', dexieKey: 'recurring_transactions', ownerColumn: 'user_id' },
+    { table: 'budgets', dexieKey: 'budgets', ownerColumn: 'user_id' },
+    { table: 'savings_goals', dexieKey: 'savings_goals', ownerColumn: 'user_id' },
+    { table: 'debts', dexieKey: 'debts', ownerColumn: 'user_id' },
+    { table: 'wishlists', dexieKey: 'wishlists', ownerColumn: 'user_id' },
+    { table: 'journal_entries', dexieKey: 'journal_entries', ownerColumn: 'user_id' },
+  ]
+
+  for (const { table, dexieKey, ownerColumn, shared, inSharedScope } of tablesToSync) {
+    try {
+      const owned =
+        table === 'workspaces'
+          ? ownedWorkspaces
+          : table === 'wallets'
+            ? ownedWallets
+            : await fetchAll(table, q => q.eq(ownerColumn, userId))
+      // A failed pull must never trigger delete propagation.
+      if (owned === null) continue
+
+      const sharedRows = shared ? await shared() : []
+      const remoteRows = dedupe([...owned, ...(sharedRows ?? [])])
+      const remoteIds = new Set(remoteRows.map(r => r.id as string))
+      await upsertRows(dexieKey, remoteRows)
+
+      // Delete propagation: local rows absent remotely were deleted on
+      // another device or membership was revoked. Only when every fetch
+      // covering the row's scope succeeded, and never for queued rows.
+      const localRows: Row[] = await (db as any)[dexieKey].toArray().catch(() => [])
       for (const local of localRows) {
-        if (!remoteIds.has(local.id) && !queuedEntityIds.has(local.id)) {
-          await (db[dexieKey] as any).delete(local.id)
+        if (remoteIds.has(local.id) || queuedEntityIds.has(local.id)) continue
+        const isOwned = local[ownerColumn] === userId
+        const sharedCovered =
+          sharedRows !== null && inSharedScope ? inSharedScope(local) : false
+        // Non-owned rows in shared tables are only kept while a covering
+        // membership exists; when memberships are known and the shared
+        // fetch succeeded, absence means revoked/removed.
+        const sharedTable = Boolean(shared)
+        if (isOwned || sharedCovered || (sharedTable && membershipsKnown && sharedRows !== null)) {
+          await (db as any)[dexieKey].delete(local.id)
           hasUpdates = true
         }
       }
@@ -811,7 +948,19 @@ export function subscribeToUserRealtime(userId: string): () => void {
       async payload => {
         try {
           const record = (payload.new || payload.old) as any
-          if (record && record.user_id && record.user_id !== userId) {
+          // Shared tables legitimately carry other users' rows (fellow
+          // members, shared-wallet transactions, workspace tasks);
+          // RLS already limits delivery to rows this user may see.
+          const sharedTables = [
+            'workspaces', 'workspace_members', 'wallets', 'wallet_members',
+            'tasks', 'transactions',
+          ]
+          if (
+            record &&
+            record.user_id &&
+            record.user_id !== userId &&
+            !sharedTables.includes(table)
+          ) {
             return
           }
 
