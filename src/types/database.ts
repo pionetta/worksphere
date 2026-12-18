@@ -121,6 +121,8 @@ export interface Transaction {
   transaction_date: string // DATE stored as 'YYYY-MM-DD'
   note: string | null
   transfer_group_id: string | null
+  /** #33 deterministic key for recurring-generated rows; null for manual. */
+  recurring_occurrence_key?: string | null
   created_at: string
   updated_at: string
   deleted_at: string | null // soft delete

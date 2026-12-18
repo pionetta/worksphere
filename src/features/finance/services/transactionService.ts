@@ -63,7 +63,8 @@ export async function createIncome(
   amount: number,
   categoryId: string | null,
   transactionDate: string,
-  note?: string
+  note?: string,
+  recurringOccurrenceKey?: string | null
 ): Promise<string> {
   const data = validate(createIncomeSchema, {
     wallet_id: walletId,
@@ -84,6 +85,7 @@ export async function createIncome(
     transaction_date: data.transaction_date,
     note: data.note ?? null,
     transfer_group_id: null,
+    recurring_occurrence_key: recurringOccurrenceKey ?? null,
     deleted_at: null,
   })
 }
@@ -94,7 +96,8 @@ export async function createExpense(
   amount: number,
   categoryId: string | null,
   transactionDate: string,
-  note?: string
+  note?: string,
+  recurringOccurrenceKey?: string | null
 ): Promise<string> {
   const data = validate(createExpenseSchema, {
     wallet_id: walletId,
@@ -115,6 +118,7 @@ export async function createExpense(
     transaction_date: data.transaction_date,
     note: data.note ?? null,
     transfer_group_id: null,
+    recurring_occurrence_key: recurringOccurrenceKey ?? null,
     deleted_at: null,
   })
 }
