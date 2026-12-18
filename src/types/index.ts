@@ -50,6 +50,8 @@ export type {
   WishlistItem,
   JournalEntry,
   SyncQueueRow,
+  AppNotification,
+  AppNotificationKind,
   // Database schema
   Database,
 } from './database'

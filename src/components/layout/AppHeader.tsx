@@ -17,6 +17,7 @@ import type { User } from '@supabase/supabase-js'
 import type { SyncStatus } from '@/hooks/useSyncStatus'
 import type { NetworkStatus } from '@/lib/sync/networkDetector'
 import { SyncIndicator } from './SyncIndicator'
+import { NotificationBell } from './NotificationBell'
 
 function getGreeting(): string {
   const hour = new Date().getHours()
@@ -180,6 +181,7 @@ export function AppHeader({
             lastSyncTime={lastSyncTime}
             onRetry={onRetrySync}
           />
+          <NotificationBell userId={user?.id} userEmail={user?.email} />
           <button
             type="button"
             onClick={() => {
