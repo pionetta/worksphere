@@ -594,7 +594,15 @@ export function FinanceSummary({
                   </div>
                 </div>
 
-                <div className="mt-1 flex items-center gap-1.5 text-[11px] sm:text-xs text-white/80 font-medium">
+                {/* Arus bersih periode = pemasukan − pengeluaran periode itu.
+                    Saldo di atasnya adalah saldo saat ini (mencakup saldo awal
+                    dompet, transaksi periode lain, dan transfer/tabungan),
+                    jadi keduanya memang tidak harus sama — labelnya menyebut
+                    "arus bersih" agar selisihnya dapat direkonsiliasi. */}
+                <div
+                  className="mt-1 flex items-center gap-1.5 text-[11px] sm:text-xs text-white/80 font-medium"
+                  title="Arus bersih periode ini: pemasukan dikurangi pengeluaran. Saldo di atas juga mencakup saldo awal dompet dan transfer/tabungan, jadi angkanya tidak harus sama."
+                >
                   {isSlideNetPositive ? (
                     <TrendingUp className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                   ) : (
@@ -612,7 +620,7 @@ export function FinanceSummary({
                         ? `${isSlideNetPositive ? '+' : ''}${formatCurrency(slide.net)}`
                         : '••••••'}
                     </span>{' '}
-                    {month ? `${MONTH_NAMES[month - 1]} ${year}` : 'bulan ini'}
+                    arus bersih {month ? `${MONTH_NAMES[month - 1]} ${year}` : 'bulan ini'}
                   </span>
                 </div>
               </div>

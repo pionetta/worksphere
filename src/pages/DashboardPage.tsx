@@ -233,12 +233,15 @@ export function DashboardPage() {
                             {showBalance ? `Rp ${formatAmount(data.finance.totalBalance)}` : 'Rp ••••••'}
                           </div>
                           <div className="mt-1.5 flex items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 bg-black/20 text-white px-2 py-0.5 rounded-full text-xs font-medium backdrop-blur-xs">
+                            <span
+                              className="inline-flex items-center gap-1 bg-black/20 text-white px-2 py-0.5 rounded-full text-xs font-medium backdrop-blur-xs"
+                              title="Arus bersih bulan ini: pemasukan dikurangi pengeluaran. Saldo di atas juga mencakup saldo awal dompet dan transfer/tabungan, jadi angkanya tidak harus sama."
+                            >
                               <TrendingUp className="w-3.5 h-3.5 text-emerald-200" />
                               <span className="text-emerald-200 font-semibold">
                                 {showBalance ? `${netIncomeDisplay}` : '••••••'}
                               </span>
-                              <span>bulan ini</span>
+                              <span>arus bersih bulan ini</span>
                             </span>
                           </div>
                         </div>
