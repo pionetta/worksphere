@@ -80,7 +80,7 @@ export function ExpenseByCategoryChart({
               <span>Kelola Kategori</span>
             </button>
           )}
-          <span className="text-[11px] font-medium text-[#737373] dark:text-[#A3A3A3]">
+          <span className="text-[11px] font-medium text-[#666666] dark:text-[#A3A3A3]">
             {categories.length} Kategori
           </span>
         </div>
@@ -146,19 +146,19 @@ export function ExpenseByCategoryChart({
           <h4 className="text-xs sm:text-sm font-bold text-[#171717] dark:text-[#F5F5F5] mb-1">
             Belum Ada Pengeluaran
           </h4>
-          <p className="text-[11px] text-[#737373] dark:text-[#A3A3A3] max-w-xs leading-relaxed mb-3">
+          <p className="text-[11px] text-[#666666] dark:text-[#A3A3A3] max-w-xs leading-relaxed mb-3">
             Belum ada pengeluaran yang dicatat bulan ini. Catat transaksi pengeluaran untuk melihat komposisi persentase belanja berdasarkan kategori.
           </p>
 
           {/* Ghost Categories Pills */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 opacity-60">
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F7F7F5] dark:bg-[#181818] text-[#737373] dark:text-[#A3A3A3] border border-dashed border-[#E6E6E3] dark:border-[#272727]">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F7F7F5] dark:bg-[#181818] text-[#666666] dark:text-[#A3A3A3] border border-dashed border-[#E6E6E3] dark:border-[#272727]">
               Makanan & Minuman
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F7F7F5] dark:bg-[#181818] text-[#737373] dark:text-[#A3A3A3] border border-dashed border-[#E6E6E3] dark:border-[#272727]">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F7F7F5] dark:bg-[#181818] text-[#666666] dark:text-[#A3A3A3] border border-dashed border-[#E6E6E3] dark:border-[#272727]">
               Transportasi
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F7F7F5] dark:bg-[#181818] text-[#737373] dark:text-[#A3A3A3] border border-dashed border-[#E6E6E3] dark:border-[#272727]">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F7F7F5] dark:bg-[#181818] text-[#666666] dark:text-[#A3A3A3] border border-dashed border-[#E6E6E3] dark:border-[#272727]">
               Tagihan
             </span>
           </div>

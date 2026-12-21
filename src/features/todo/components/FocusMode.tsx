@@ -146,7 +146,7 @@ export function FocusMode({ task, userId, onExit, onComplete }: FocusModeProps) 
         <div className="flex items-center gap-2 flex-wrap justify-center">
           <PriorityBadge priority={task.priority} />
           {task.category && (
-            <span className="text-xs text-[#737373] dark:text-[#A3A3A3] bg-[#F1F1EF] dark:bg-[#1C1C1C] border border-[#E6E6E3] dark:border-[#272727] px-2 py-0.5 rounded-md font-medium">
+            <span className="text-xs text-[#666666] dark:text-[#A3A3A3] bg-[#F1F1EF] dark:bg-[#1C1C1C] border border-[#E6E6E3] dark:border-[#272727] px-2 py-0.5 rounded-md font-medium">
               {task.category}
             </span>
           )}

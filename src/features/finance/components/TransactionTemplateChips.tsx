@@ -34,7 +34,7 @@ export function TransactionTemplateChips({
         <h3 className="text-xs sm:text-sm font-bold text-[#1E1B4B] dark:text-slate-100">
           Template Cepat
         </h3>
-        <span className="text-xs text-[#737373] dark:text-[#A3A3A3]">
+        <span className="text-xs text-[#666666] dark:text-[#A3A3A3]">
           sekali ketuk tercatat hari ini
         </span>
       </div>

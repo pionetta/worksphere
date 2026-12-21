@@ -266,11 +266,11 @@ export function LoginPage() {
               )}
               <div>
                 <label htmlFor="new-password" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Kata Sandi Baru</label>
-                <input id="new-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Minimal 6 karakter, huruf dan angka" />
+                <input id="new-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Minimal 6 karakter, huruf dan angka" />
               </div>
               <div>
                 <label htmlFor="confirm-new-password" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Konfirmasi Kata Sandi Baru</label>
-                <input id="confirm-new-password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required autoComplete="new-password" className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ulangi kata sandi baru" />
+                <input id="confirm-new-password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required autoComplete="new-password" className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ulangi kata sandi baru" />
               </div>
               <button type="submit" disabled={loading} className="w-full min-h-11 flex items-center justify-center py-3 px-4 rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#3B82F6] text-white font-extrabold text-sm shadow-md shadow-blue-500/25 disabled:opacity-50 cursor-pointer">
                 {loading ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}
@@ -328,7 +328,7 @@ export function LoginPage() {
                     onChange={e => setEmail(e.target.value)}
                     required
                     autoComplete="email"
-                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                     placeholder="email@contoh.com"
                   />
                 </div>
@@ -402,7 +402,7 @@ export function LoginPage() {
                       onChange={e => setUsername(e.target.value)}
                       required
                       autoComplete="username"
-                      className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                      className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                       placeholder="Nama lengkap atau username"
                     />
                   </div>
@@ -428,7 +428,7 @@ export function LoginPage() {
                     onChange={e => setEmail(e.target.value)}
                     required
                     autoComplete="email"
-                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                     placeholder="email@contoh.com"
                   />
                 </div>
@@ -468,7 +468,7 @@ export function LoginPage() {
                     onChange={e => setPassword(e.target.value)}
                     required
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                     placeholder={
                       mode === 'login' ? 'Masukkan password' : 'Min. 6 karakter (huruf & angka)'
                     }
@@ -496,7 +496,7 @@ export function LoginPage() {
                       onChange={e => setConfirmPassword(e.target.value)}
                       required
                       autoComplete="new-password"
-                      className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                      className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                       placeholder="Ulangi password"
                     />
                   </div>

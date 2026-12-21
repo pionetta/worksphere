@@ -162,7 +162,7 @@ export function SidebarNavigation({ user, onOpenProfile, onLogout }: SidebarNavi
               <p className="text-sm font-medium text-[#171717] dark:text-[#F5F5F5] truncate group-hover:text-primary-600 dark:group-hover:text-primary-400">
                 {displayName}
               </p>
-              <p className="text-xs text-[#737373] dark:text-[#A3A3A3] truncate">Lihat profil</p>
+              <p className="text-xs text-[#666666] dark:text-[#A3A3A3] truncate">Lihat profil</p>
             </div>
           </button>
         )}

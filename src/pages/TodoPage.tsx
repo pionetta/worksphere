@@ -483,13 +483,18 @@ export function TodoPage() {
         </div>
 
         {/* Titik Indikator (Pagination Dots) */}
-        <div className="flex items-center justify-center gap-1.5 mt-0.5 mb-1.5">
+        <div
+          role="group"
+          aria-label="Pilih tampilan tugas"
+          className="flex items-center justify-center gap-1.5 mt-0.5 mb-1.5"
+        >
           {TODO_VIEWS.map((v, idx) => (
             <button
               key={v.id}
               type="button"
               onClick={() => setViewMode(v.id)}
               aria-label={`Buka ${v.label}`}
+              aria-current={activeViewIndex === idx ? 'true' : undefined}
               className={cn(
                 'cursor-pointer transition-all duration-300',
                 activeViewIndex === idx
@@ -500,18 +505,6 @@ export function TodoPage() {
           ))}
         </div>
 
-        {/* Accessible fallback buttons for test compatibility and screen readers */}
-        <div className="sr-only">
-          {TODO_VIEWS.map(v => (
-            <button
-              key={v.id}
-              type="button"
-              onClick={() => setViewMode(v.id)}
-            >
-              {v.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* ─── 0. Habit Tracker View ─── */}
@@ -520,7 +513,7 @@ export function TodoPage() {
           {/* Summary Stat Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <div className="p-3.5 rounded-2xl bg-white dark:bg-[#121212] border border-[#E6E6E3] dark:border-[#272727] shadow-xs">
-              <p className="text-[11px] font-semibold text-[#737373] dark:text-[#A3A3A3] mb-0.5">
+              <p className="text-[11px] font-semibold text-[#666666] dark:text-[#A3A3A3] mb-0.5">
                 Total Kebiasaan
               </p>
               <p className="text-lg sm:text-xl font-extrabold text-[#171717] dark:text-[#F5F5F5]">
@@ -530,7 +523,7 @@ export function TodoPage() {
             </div>
 
             <div className="p-3.5 rounded-2xl bg-white dark:bg-[#121212] border border-[#E6E6E3] dark:border-[#272727] shadow-xs">
-              <p className="text-[11px] font-semibold text-[#737373] dark:text-[#A3A3A3] mb-0.5">
+              <p className="text-[11px] font-semibold text-[#666666] dark:text-[#A3A3A3] mb-0.5">
                 Selesai Hari Ini
               </p>
               <p className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -544,7 +537,7 @@ export function TodoPage() {
             </div>
 
             <div className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-white dark:bg-[#121212] border border-[#E6E6E3] dark:border-[#272727] shadow-xs flex flex-col justify-between">
-              <p className="text-[11px] font-semibold text-[#737373] dark:text-[#A3A3A3] mb-0.5">
+              <p className="text-[11px] font-semibold text-[#666666] dark:text-[#A3A3A3] mb-0.5">
                 Total Check-in
               </p>
               <p className="text-lg sm:text-xl font-extrabold text-[#2563EB] dark:text-[#3B82F6]">
@@ -625,7 +618,7 @@ export function TodoPage() {
           {/* Wishlist Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <div className="p-3.5 rounded-2xl bg-white dark:bg-[#121212] border border-[#E6E6E3] dark:border-[#272727] shadow-xs">
-              <p className="text-[11px] font-semibold text-[#737373] dark:text-[#A3A3A3] mb-0.5">
+              <p className="text-[11px] font-semibold text-[#666666] dark:text-[#A3A3A3] mb-0.5">
                 Estimasi Dibutuhkan
               </p>
               <p className="text-sm sm:text-base font-extrabold text-rose-600 dark:text-rose-400 truncate">
@@ -637,7 +630,7 @@ export function TodoPage() {
             </div>
 
             <div className="p-3.5 rounded-2xl bg-white dark:bg-[#121212] border border-[#E6E6E3] dark:border-[#272727] shadow-xs">
-              <p className="text-[11px] font-semibold text-[#737373] dark:text-[#A3A3A3] mb-0.5">
+              <p className="text-[11px] font-semibold text-[#666666] dark:text-[#A3A3A3] mb-0.5">
                 Sudah Terbeli / Tercapai
               </p>
               <p className="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 truncate">
@@ -649,7 +642,7 @@ export function TodoPage() {
             </div>
 
             <div className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-white dark:bg-[#121212] border border-[#E6E6E3] dark:border-[#272727] shadow-xs flex flex-col justify-between">
-              <p className="text-[11px] font-semibold text-[#737373] dark:text-[#A3A3A3] mb-0.5">
+              <p className="text-[11px] font-semibold text-[#666666] dark:text-[#A3A3A3] mb-0.5">
                 Breakdown Horizon
               </p>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#525252] dark:text-[#D4D4D4] font-bold">
@@ -685,7 +678,7 @@ export function TodoPage() {
                     'py-1.5 px-3 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap',
                     wishlistPeriodFilter === tab.id
                       ? 'bg-[#171717] text-white dark:bg-[#F5F5F5] dark:text-[#171717] shadow-xs'
-                      : 'text-[#737373] dark:text-[#A3A3A3] hover:text-[#171717] dark:hover:text-[#F5F5F5]'
+                      : 'text-[#666666] dark:text-[#A3A3A3] hover:text-[#171717] dark:hover:text-[#F5F5F5]'
                   )}
                 >
                   {tab.label}
