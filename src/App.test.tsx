@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { AppRoutes } from '@/App'
+import { AppRoutes, PublicLoadingScreen, AppLoadingScreen } from '@/App'
 
 const mockUseAuth = vi.fn()
 vi.mock('@/lib/authCore', () => ({
@@ -311,5 +311,47 @@ describe('Theme persistence', () => {
   it('should default to system when no stored value', () => {
     const stored = localStorage.getItem('worksphere-theme')
     expect(stored).toBeNull()
+  })
+})
+
+describe('Fallback pemuatan rute (kedipan skeleton)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockUseAuth.mockReturnValue({ user: null, loading: false, isAuthenticated: false })
+  })
+
+  it('rute publik / menampilkan fallback netral lebar, bukan skeleton dasbor', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppRoutes />
+      </MemoryRouter>
+    )
+    // Render pertama: chunk landing belum termuat, fallback yang tampil.
+    const fallback = screen.queryByTestId('public-loading')
+    if (fallback) {
+      expect(fallback.className).toContain('animate-fade-in-delayed')
+      expect(fallback.querySelector('.max-w-4xl')).not.toBeNull()
+      expect(screen.queryByTestId('app-loading')).toBeNull()
+    }
+    await waitFor(() => {
+      expect(screen.getByText('Halaman Utama Worksphere')).toBeInTheDocument()
+    })
+    expect(screen.queryByTestId('public-loading')).toBeNull()
+  })
+
+  it('PublicLoadingScreen selebar tata letak publik dan muncul tertunda', () => {
+    render(<PublicLoadingScreen />)
+    const el = screen.getByTestId('public-loading')
+    expect(el.className).toContain('min-h-dvh')
+    expect(el.className).toContain('animate-fade-in-delayed')
+    expect(el.querySelector('.max-w-4xl')).not.toBeNull()
+    expect(el.querySelector('.max-w-md')).toBeNull()
+  })
+
+  it('AppLoadingScreen tetap skeleton dasbor sempit untuk rute aplikasi', () => {
+    render(<AppLoadingScreen />)
+    const el = screen.getByTestId('app-loading')
+    expect(el.className).toContain('max-w-md')
+    expect(el.className).toContain('animate-fade-in-delayed')
   })
 })
