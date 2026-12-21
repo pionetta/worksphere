@@ -7,22 +7,27 @@ interface AttendanceStatusSelectorProps {
   value?: Status | null
   onChange: (status: Status) => void
   disabled?: boolean
+  /** Tanggal mendatang: Hadir/Absen belum dapat diisi, Libur boleh direncanakan. */
+  futureDate?: boolean
 }
 
 export function AttendanceStatusSelector({
   value,
   onChange,
   disabled,
+  futureDate,
 }: AttendanceStatusSelectorProps) {
+  const presentAbsentDisabled = disabled || futureDate
+  const futureTitle = 'Presensi tanggal mendatang belum dapat diisi'
   return (
     <div className="flex items-center gap-2 shrink-0" role="group" aria-label="Status Kehadiran">
       {/* Tombol Hadir (Check) */}
       <button
         type="button"
         onClick={() => onChange('present')}
-        disabled={disabled}
+        disabled={presentAbsentDisabled}
         aria-label="Hadir"
-        title="Hadir"
+        title={futureDate ? futureTitle : 'Hadir'}
         className={cn(
           'w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-90 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
           value === 'present'
@@ -38,9 +43,9 @@ export function AttendanceStatusSelector({
       <button
         type="button"
         onClick={() => onChange('absent')}
-        disabled={disabled}
+        disabled={presentAbsentDisabled}
         aria-label="Absen"
-        title="Absen"
+        title={futureDate ? futureTitle : 'Absen'}
         className={cn(
           'w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-90 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
           value === 'absent'

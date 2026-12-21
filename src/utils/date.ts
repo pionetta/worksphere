@@ -168,3 +168,8 @@ export function toISODate(date: Date): string {
 export function todayLocalISO(now: Date = new Date()): string {
   return toISODate(now)
 }
+
+/** Tanggal YYYY-MM-DD berada setelah hari ini (lokal). */
+export function isFutureISODate(date: string, now: Date = new Date()): boolean {
+  return date > todayLocalISO(now)
+}
