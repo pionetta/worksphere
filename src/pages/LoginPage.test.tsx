@@ -71,6 +71,14 @@ describe('LoginPage (#14)', () => {
     expect(link).toHaveAttribute('href', '/')
   })
 
+  it('target sentuh tautan dan tombol Google/Demo minimal 44px', () => {
+    renderLogin()
+    expect(screen.getByRole('link', { name: /Lupa kata sandi/ })).toHaveClass('min-h-[44px]')
+    expect(screen.getByRole('button', { name: /Daftar sekarang/i })).toHaveClass('min-h-[44px]')
+    expect(screen.getByRole('button', { name: /Masuk dengan Google/ })).toHaveClass('min-h-[44px]')
+    expect(screen.getByRole('button', { name: /Coba Mode Demo/ })).toHaveClass('min-h-[44px]')
+  })
+
   it('tautan Daftar sekarang mengalihkan ke mode signup (#16)', () => {
     renderLogin()
     fireEvent.click(screen.getByRole('button', { name: /Daftar sekarang/i }))

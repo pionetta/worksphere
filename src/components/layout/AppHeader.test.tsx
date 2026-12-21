@@ -29,6 +29,19 @@ describe('AppHeader sapaan', () => {
     expect(screen.getByText(/Selamat (Pagi|Siang|Sore|Malam),/)).toBeInTheDocument()
   })
 
+  it('tombol kalender disembunyikan di ponsel sempit agar sapaan tidak tertimpa', () => {
+    render(
+      <AppHeader
+        theme="light"
+        onThemeChange={() => {}}
+        isDashboard
+        user={makeUser({ full_name: 'Pengguna Demo' })}
+      />
+    )
+    expect(screen.getByRole('button', { name: 'Kalender' })).toHaveClass('hidden', 'sm:flex')
+    expect(screen.getByText('Pengguna Demo')).toBeInTheDocument()
+  })
+
   it('fallback ke "Pengguna" bila nama profil kosong', () => {
     render(
       <AppHeader

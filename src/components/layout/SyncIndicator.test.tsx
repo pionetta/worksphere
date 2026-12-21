@@ -16,6 +16,15 @@ describe('SyncIndicator', () => {
     expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite')
   })
 
+  it('label teks hanya tampil di layar lebar, ikon saja di ponsel', () => {
+    render(<SyncIndicator syncStatus="synced" networkStatus="online" pendingCount={0} />)
+    expect(screen.getByRole('status')).toHaveClass('hidden', 'sm:inline')
+    expect(screen.getByRole('button', { name: /Status sinkronisasi/ })).toHaveClass(
+      'min-h-[44px]',
+      'min-w-[44px]'
+    )
+  })
+
   it('shows waiting-for-network label when offline', () => {
     render(<SyncIndicator syncStatus="offline" networkStatus="offline" pendingCount={0} />)
     expect(screen.getByText('Menunggu jaringan')).toBeInTheDocument()

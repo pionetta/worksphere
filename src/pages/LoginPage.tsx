@@ -496,7 +496,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
                     Kata Sandi
                   </label>
                   {mode === 'login' && (
-                    <Link to="/lupa-kata-sandi" className="text-[11px] font-bold text-[#2563EB] dark:text-blue-400 hover:underline cursor-pointer">
+                    <Link to="/lupa-kata-sandi" className="inline-flex min-h-[44px] items-center px-1 text-[11px] font-bold text-[#2563EB] dark:text-blue-400 hover:underline cursor-pointer">
                       Lupa kata sandi?
                     </Link>
                   )}
@@ -610,7 +610,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-2xl bg-white dark:bg-gray-700/80 text-gray-800 dark:text-gray-100 font-bold text-xs sm:text-sm hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-300 dark:border-gray-600 shadow-sm transition-all cursor-pointer"
+                className="w-full flex min-h-[44px] items-center justify-center gap-2.5 py-3 px-4 rounded-2xl bg-white dark:bg-gray-700/80 text-gray-800 dark:text-gray-100 font-bold text-xs sm:text-sm hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-300 dark:border-gray-600 shadow-sm transition-all cursor-pointer"
               >
                 <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
                   <path
@@ -638,7 +638,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
                 type="button"
                 onClick={handleDemoSignIn}
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-[#2563EB] dark:text-blue-300 font-extrabold text-xs sm:text-sm hover:bg-blue-100 border border-blue-200 dark:border-blue-800/50 shadow-sm transition-all cursor-pointer"
+                className="w-full flex min-h-[44px] items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-[#2563EB] dark:text-blue-300 font-extrabold text-xs sm:text-sm hover:bg-blue-100 border border-blue-200 dark:border-blue-800/50 shadow-sm transition-all cursor-pointer"
               >
                 <Zap className="w-4 h-4 text-amber-500" />
                 <span>Coba Mode Demo (Akses Instan)</span>
@@ -660,7 +660,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
                 setConfirmPassword('')
                 setFieldErrors({})
               }}
-              className="text-[#2563EB] dark:text-blue-400 hover:underline font-bold focus:outline-none cursor-pointer"
+              className="inline-flex min-h-[44px] items-center px-1 text-[#2563EB] dark:text-blue-400 hover:underline font-bold focus:outline-none cursor-pointer"
             >
               {mode === 'login' ? 'Daftar sekarang' : 'Masuk ke akun'}
             </button>

@@ -92,7 +92,7 @@ export function AppLayout({
         {/* Main content area — renders child route via Outlet with page fade-in animation */}
         <main
           key={location.pathname}
-          className="flex-1 overflow-y-auto px-4 py-4 animate-fade-in"
+          className="flex-1 overflow-y-auto px-4 pt-4 pb-28 md:pb-4 animate-fade-in"
         >
           <Outlet />
         </main>

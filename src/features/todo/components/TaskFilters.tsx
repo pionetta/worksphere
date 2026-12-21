@@ -105,7 +105,7 @@ export function TaskFiltersComponent({
                   key={opt.value}
                   onClick={() => onSetStatus(opt.value)}
                   className={cn(
-                    'px-2.5 py-1 text-xs rounded-full border transition-colors',
+                    'px-3 py-2.5 min-h-[44px] sm:min-h-0 sm:py-1 text-xs rounded-full border transition-colors',
                     'focus:outline-none focus:ring-2 focus:ring-primary-500',
                     filters.status === opt.value
                       ? 'bg-primary-500 text-white border-primary-500'
@@ -126,7 +126,7 @@ export function TaskFiltersComponent({
                   key={opt.value}
                   onClick={() => onSetPriority(opt.value)}
                   className={cn(
-                    'px-2.5 py-1 text-xs rounded-full border transition-colors',
+                    'px-3 py-2.5 min-h-[44px] sm:min-h-0 sm:py-1 text-xs rounded-full border transition-colors',
                     'focus:outline-none focus:ring-2 focus:ring-primary-500',
                     filters.priority === opt.value
                       ? 'bg-primary-500 text-white border-primary-500'
@@ -148,7 +148,7 @@ export function TaskFiltersComponent({
                 <button
                   onClick={() => onSetCategory('all')}
                   className={cn(
-                    'px-2.5 py-1 text-xs rounded-full border transition-colors',
+                    'px-3 py-2.5 min-h-[44px] sm:min-h-0 sm:py-1 text-xs rounded-full border transition-colors',
                     'focus:outline-none focus:ring-2 focus:ring-primary-500',
                     filters.category === 'all'
                       ? 'bg-primary-500 text-white border-primary-500'
@@ -162,7 +162,7 @@ export function TaskFiltersComponent({
                     key={cat}
                     onClick={() => onSetCategory(cat)}
                     className={cn(
-                      'px-2.5 py-1 text-xs rounded-full border transition-colors',
+                      'px-3 py-2.5 min-h-[44px] sm:min-h-0 sm:py-1 text-xs rounded-full border transition-colors',
                       'focus:outline-none focus:ring-2 focus:ring-primary-500',
                       filters.category === cat
                         ? 'bg-primary-500 text-white border-primary-500'
