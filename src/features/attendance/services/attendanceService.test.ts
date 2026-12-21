@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { db } from '@/lib/db'
 import * as attendanceService from '@/features/attendance/services/attendanceService'
+import { addDays } from 'date-fns'
+import { toISODate, todayLocalISO } from '@/utils/date'
 
 const userId = 'test-user-attendance-service'
 const memberId = 'test-member-attendance'
@@ -152,6 +154,47 @@ describe('attendanceService', () => {
       const mine = await attendanceService.getAttendanceForDate(userId, '2026-08-20')
       expect(mine).toHaveLength(1)
       expect(mine[0].user_id).toBe(userId)
+    })
+  })
+
+  describe('presensi tanggal mendatang', () => {
+    const tomorrow = toISODate(addDays(new Date(), 1))
+    const yesterday = toISODate(addDays(new Date(), -1))
+
+    it('menolak Hadir dan Absen untuk besok', async () => {
+      await expect(
+        attendanceService.saveAttendance(userId, memberId, tomorrow, 'present')
+      ).rejects.toThrow(/tanggal mendatang/)
+      await expect(
+        attendanceService.saveAttendance(userId, memberId, tomorrow, 'absent')
+      ).rejects.toThrow(/tanggal mendatang/)
+      expect(await attendanceService.getAttendanceForDate(userId, tomorrow)).toHaveLength(0)
+    })
+
+    it('menolak bulk Hadir untuk besok tanpa menulis sebagian', async () => {
+      await expect(
+        attendanceService.saveBulkAttendance(userId, tomorrow, [
+          { memberId, status: 'holiday' },
+          { memberId: 'member-lain', status: 'present' },
+        ])
+      ).rejects.toThrow(/tanggal mendatang/)
+      expect(await attendanceService.getAttendanceForDate(userId, tomorrow)).toHaveLength(0)
+    })
+
+    it('mengizinkan Libur direncanakan untuk besok, tetapi tidak diubah menjadi Hadir', async () => {
+      const id = await attendanceService.saveAttendance(userId, memberId, tomorrow, 'holiday')
+      expect((await db.attendance.get(id))!.status).toBe('holiday')
+      await expect(attendanceService.updateAttendanceStatus(id, 'present')).rejects.toThrow(
+        /tanggal mendatang/
+      )
+      expect((await db.attendance.get(id))!.status).toBe('holiday')
+    })
+
+    it('hari ini dan kemarin tetap dapat diisi', async () => {
+      await attendanceService.saveAttendance(userId, memberId, todayLocalISO(), 'present')
+      await attendanceService.saveAttendance(userId, memberId, yesterday, 'absent')
+      expect(await attendanceService.getAttendanceForDate(userId, todayLocalISO())).toHaveLength(1)
+      expect(await attendanceService.getAttendanceForDate(userId, yesterday)).toHaveLength(1)
     })
   })
 })

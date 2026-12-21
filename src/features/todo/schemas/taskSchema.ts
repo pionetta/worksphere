@@ -1,4 +1,8 @@
 import { z } from 'zod'
+import {
+  dateOrDateTimeStringSchema,
+  dateTimeStringSchema,
+} from '@/features/attendance/schemas/shared'
 
 export const taskStatusSchema = z.enum(['todo', 'in_progress', 'completed', 'cancelled'])
 export const taskPrioritySchema = z.enum(['urgent', 'high', 'medium', 'low'])
@@ -11,8 +15,8 @@ export const createTaskSchema = z.object({
   priority: taskPrioritySchema.default('medium'),
   timeframe: taskTimeframeSchema.default('daily').optional(),
   category: z.string().trim().max(50, 'Kategori terlalu panjang.').optional(),
-  due_date: z.string().nullable().optional(),
-  reminder_at: z.string().nullable().optional(),
+  due_date: dateOrDateTimeStringSchema.nullable().optional(),
+  reminder_at: dateTimeStringSchema.nullable().optional(),
   workspace_id: z.string().nullable().optional(),
   assignee_id: z.string().nullable().optional(),
 })
@@ -29,8 +33,8 @@ export const updateTaskSchema = z.object({
   priority: taskPrioritySchema.optional(),
   timeframe: taskTimeframeSchema.optional(),
   category: z.string().trim().max(50, 'Kategori terlalu panjang.').nullable().optional(),
-  due_date: z.string().nullable().optional(),
-  reminder_at: z.string().nullable().optional(),
+  due_date: dateOrDateTimeStringSchema.nullable().optional(),
+  reminder_at: dateTimeStringSchema.nullable().optional(),
   workspace_id: z.string().nullable().optional(),
   assignee_id: z.string().nullable().optional(),
 })

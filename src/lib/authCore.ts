@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import type { User, Session, AuthError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { clearHookCache } from '@/lib/hookCache'
+import { DEMO_USER_ID, isDemoUserId } from '@/lib/demoUser'
 import type { UserRole, UserPermissions } from '@/types'
 
 // Logika auth non-komponen (C16): dipisah dari auth.tsx agar berkas
@@ -22,7 +23,7 @@ interface AuthState {
 export const DEMO_STORAGE_KEY = 'worksphere_local_user'
 
 export const DEMO_USER: User = {
-  id: '00000000-0000-4000-8000-000000000001',
+  id: DEMO_USER_ID,
   app_metadata: { provider: 'email' },
   user_metadata: { full_name: 'Pengguna Demo', role: 'user' },
   aud: 'authenticated',
@@ -251,7 +252,7 @@ export const AuthContext = createContext<AuthContextValue | null>(null)
 
 /** True bila pengguna yang masuk adalah akun demo tetap (data contoh). */
 export function isDemoUser(user: User | null | undefined): boolean {
-  return user?.id === DEMO_USER.id
+  return isDemoUserId(user?.id)
 }
 
 // ─── Hooks ─────────────────────────────────────────────────────────────────────

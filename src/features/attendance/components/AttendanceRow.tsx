@@ -8,6 +8,7 @@ interface AttendanceRowProps {
   status?: AttendanceStatus
   onStatusChange: (status: AttendanceStatus) => void
   disabled?: boolean
+  futureDate?: boolean
 }
 
 export function AttendanceRow({
@@ -17,6 +18,7 @@ export function AttendanceRow({
   status,
   onStatusChange,
   disabled,
+  futureDate,
 }: AttendanceRowProps) {
   const currentStatus = status ?? attendance?.status
 
@@ -32,13 +34,9 @@ export function AttendanceRow({
             {member.name}
           </p>
           {member.note ? (
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              {member.note}
-            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{member.note}</p>
           ) : (
-            <p className="text-[11px] text-slate-400 dark:text-slate-400 truncate">
-              Anggota Tim
-            </p>
+            <p className="text-[11px] text-slate-400 dark:text-slate-400 truncate">Anggota Tim</p>
           )}
         </div>
       </div>
@@ -46,6 +44,7 @@ export function AttendanceRow({
         value={currentStatus}
         onChange={onStatusChange}
         disabled={disabled}
+        futureDate={futureDate}
       />
     </div>
   )

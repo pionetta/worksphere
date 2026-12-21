@@ -4,7 +4,6 @@ import {
   isToday,
   isTomorrow,
   isYesterday,
-  isPast,
   parseISO,
   startOfWeek,
   endOfWeek,
@@ -86,13 +85,29 @@ export function formatOverdue(date: string | Date): string {
   return `Terlambat ${formatDistanceToNow(d, { locale: id })}`
 }
 
-export function isOverdueDate(date: string | Date): boolean {
+/**
+ * Batas akhir jatuh tempo. Tanggal saja (YYYY-MM-DD) berarti akhir hari
+ * lokal tanggal itu — bukan tengah malam UTC seperti hasil new Date(str),
+ * yang di WITA jatuh pukul 08.00 pagi hari yang sama.
+ */
+export function dueDateStart(date: string | Date): Date {
   if (typeof date === 'string' && !date.includes('T')) {
     const d = parseISO(date)
-    return isPast(endOfDay(d))
+    d.setHours(0, 0, 0, 0)
+    return d
   }
-  const d = typeof date === 'string' ? parseISO(date) : date
-  return isPast(d)
+  return typeof date === 'string' ? parseISO(date) : date
+}
+
+export function dueDeadline(date: string | Date): Date {
+  if (typeof date === 'string' && !date.includes('T')) {
+    return endOfDay(parseISO(date))
+  }
+  return typeof date === 'string' ? parseISO(date) : date
+}
+
+export function isOverdueDate(date: string | Date, now: Date = new Date()): boolean {
+  return dueDeadline(date).getTime() < now.getTime()
 }
 
 /**
@@ -167,4 +182,9 @@ export function toISODate(date: Date): string {
  */
 export function todayLocalISO(now: Date = new Date()): string {
   return toISODate(now)
+}
+
+/** Tanggal YYYY-MM-DD berada setelah hari ini (lokal). */
+export function isFutureISODate(date: string, now: Date = new Date()): boolean {
+  return date > todayLocalISO(now)
 }

@@ -2,6 +2,7 @@ import * as taskRepo from '@/features/todo/repositories/taskRepository'
 import * as subtaskRepo from '@/features/todo/repositories/subtaskRepository'
 import { createTaskSchema, updateTaskSchema } from '@/features/todo/schemas/taskSchema'
 import { validate } from '@/lib/validation'
+import { isOverdueDate } from '@/utils/date'
 import type { Task, TaskStatus, TaskPriority } from '@/types'
 
 export async function createTask(
@@ -156,19 +157,15 @@ export async function changeStatus(id: string, status: TaskStatus): Promise<void
   }
 }
 
-export function isOverdue(task: Task): boolean {
+/**
+ * Sumber kebenaran tunggal status terlambat: tugas jatuh tempo hari ini
+ * belum terlambat sampai hari lokal berakhir; selesai/dibatalkan tidak
+ * pernah terlambat.
+ */
+export function isOverdue(task: Task, now: Date = new Date()): boolean {
   if (!task.due_date) return false
   if (task.status === 'completed' || task.status === 'cancelled') return false
-  const dueStr = task.due_date
-  // If date-only string (e.g. "YYYY-MM-DD"), task is only overdue after the end of that day
-  if (!dueStr.includes('T')) {
-    const parts = dueStr.split('-').map(Number)
-    if (parts.length === 3) {
-      const endOfDay = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59, 999)
-      return endOfDay.getTime() < Date.now()
-    }
-  }
-  return new Date(dueStr).getTime() < Date.now()
+  return isOverdueDate(task.due_date, now)
 }
 
 export function searchTasks(tasks: Task[], query: string): Task[] {

@@ -125,13 +125,13 @@ export function TransactionItem({
             </Badge>
           </div>
           {transaction.note && (
-            <p className="text-[11px] sm:text-xs text-[#737373] dark:text-[#A3A3A3] truncate mt-0.5">
+            <p className="text-[11px] sm:text-xs text-[#666666] dark:text-[#A3A3A3] truncate mt-0.5">
               {transaction.note}
             </p>
           )}
-          <p className="text-[10px] sm:text-[11px] text-[#A3A3A3] dark:text-[#737373] mt-0.5">
+          <p className="text-[10px] sm:text-[11px] text-[#A3A3A3] dark:text-[#666666] mt-0.5">
             {walletName && (
-              <span className="font-semibold text-[#737373] dark:text-[#A3A3A3]">{walletName} · </span>
+              <span className="font-semibold text-[#666666] dark:text-[#A3A3A3]">{walletName} · </span>
             )}
             {formatDate(transaction.transaction_date)}
           </p>
@@ -159,7 +159,7 @@ export function TransactionItem({
                 e.stopPropagation()
                 onEdit(transaction)
               }}
-              className="p-1.5 rounded-lg text-[#737373] hover:text-[#171717] dark:hover:text-[#F5F5F5] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[#666666] hover:text-[#171717] dark:hover:text-[#F5F5F5] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
               aria-label="Edit transaksi"
               title="Edit transaksi"
             >
@@ -173,7 +173,7 @@ export function TransactionItem({
                 e.stopPropagation()
                 onDelete(transaction.id)
               }}
-              className="p-1.5 rounded-lg text-[#737373] hover:text-rose-600 hover:bg-rose-500/10 dark:hover:text-rose-400 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[#666666] hover:text-rose-600 hover:bg-rose-500/10 dark:hover:text-rose-400 transition-colors cursor-pointer"
               aria-label="Hapus transaksi"
               title="Hapus transaksi"
             >
@@ -187,7 +187,7 @@ export function TransactionItem({
               <button
                 type="button"
                 onClick={e => e.stopPropagation()}
-                className="p-1.5 rounded-lg text-[#737373] hover:text-[#171717] dark:hover:text-[#F5F5F5] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[#666666] hover:text-[#171717] dark:hover:text-[#F5F5F5] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
                 aria-label="Menu transaksi"
               >
                 <MoreVertical className="w-3.5 h-3.5" />

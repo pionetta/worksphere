@@ -6,6 +6,18 @@ import {
 } from '@/features/attendance/schemas/attendanceSchema'
 import { validate } from '@/lib/validation'
 import type { Attendance, AttendanceStatus } from '@/types'
+import { isFutureISODate } from '@/utils/date'
+
+export const FUTURE_ATTENDANCE_MESSAGE =
+  'Presensi tanggal mendatang belum dapat diisi. Hanya status Libur yang dapat direncanakan.'
+
+function assertNotFutureAttendance(date: string, status: AttendanceStatus): void {
+  // Libur adalah rencana yang sah untuk tanggal mendatang; Hadir/Absen
+  // baru bermakna setelah harinya terjadi.
+  if (status !== 'holiday' && isFutureISODate(date)) {
+    throw new Error(FUTURE_ATTENDANCE_MESSAGE)
+  }
+}
 
 export async function getAttendanceForDate(userId: string, date: string): Promise<Attendance[]> {
   return attendanceRepo.listAttendanceByDate(userId, date)
@@ -32,6 +44,7 @@ export async function saveAttendance(
     status,
     note,
   })
+  assertNotFutureAttendance(date, status)
 
   return attendanceRepo.upsertAttendance(userId, memberId, date, status, note)
 }
@@ -41,6 +54,9 @@ export async function saveBulkAttendance(
   date: string,
   entries: Array<{ memberId: string; status: AttendanceStatus; note?: string }>
 ): Promise<void> {
+  for (const entry of entries) {
+    assertNotFutureAttendance(date, entry.status)
+  }
   validate(bulkAttendanceSchema, {
     date,
     entries: entries.map(e => ({
@@ -61,6 +77,10 @@ export async function updateAttendanceStatus(
   note?: string
 ): Promise<void> {
   validate(updateAttendanceSchema, { status, note })
+  const existing = await attendanceRepo.getAttendanceById(id)
+  if (existing) {
+    assertNotFutureAttendance(existing.attendance_date, status)
+  }
   return attendanceRepo.updateAttendance(id, { status, note: note ?? undefined })
 }
 

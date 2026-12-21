@@ -53,7 +53,8 @@ describe('LandingPage Component', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getAllByText(/WorkSphere/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Worksphere/).length).toBeGreaterThan(0)
+    expect(document.body.textContent).not.toContain('WorkSphere')
     expect(
       screen.getByText(/Aplikasi All-in-One: Absensi, Keuangan & Tugas/i)
     ).toBeInTheDocument()

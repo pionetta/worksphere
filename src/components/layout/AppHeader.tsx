@@ -82,8 +82,8 @@ export function AppHeader({
     user?.user_metadata?.username ||
     user?.email?.split('@')[0] ||
     'Pengguna'
-  const firstName = fullName.trim().split(' ')[0] || 'Pengguna'
-  const initial = (firstName || 'P').charAt(0).toUpperCase()
+  const displayName = fullName.trim() || 'Pengguna'
+  const initial = displayName.charAt(0).toUpperCase()
 
   const isCustomPage = !isDashboard && title && title !== 'Worksphere'
 
@@ -168,7 +168,7 @@ export function AppHeader({
               {isCustomPage ? subtitle || 'Worksphere' : `${getGreeting()},`}
             </span>
             <span className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight truncate">
-              {isCustomPage ? title : firstName}
+              {isCustomPage ? title : displayName}
             </span>
           </div>
         </div>

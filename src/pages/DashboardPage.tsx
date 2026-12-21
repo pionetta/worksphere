@@ -106,7 +106,7 @@ export function DashboardPage() {
     user?.user_metadata?.full_name ||
     user?.user_metadata?.username ||
     user?.email?.split('@')[0] ||
-    'User'
+    'Pengguna'
 
   const netIncome = (data?.finance?.totalIncome ?? 0) - (data?.finance?.totalExpense ?? 0)
   const netIncomeSign = netIncome >= 0 ? '+' : '-'
@@ -189,7 +189,7 @@ export function DashboardPage() {
                     {canAccessFinance ? (
                       <Link
                         to="/app/finance"
-                        className="group block col-span-2 rounded-[24px] p-5 bg-gradient-to-br from-[#2563EB] via-[#3B82F6] to-[#6366F1] text-white shadow-[0_12px_30px_rgba(37,99,235,0.35),inset_0_2px_3px_rgba(255,255,255,0.5)] border border-white/25 relative overflow-hidden transition-all duration-200 cursor-pointer h-full active:scale-[0.99]"
+                        className="group block col-span-2 rounded-[24px] p-5 bg-gradient-to-br from-[#1E40AF] via-[#1D4ED8] to-[#3730A3] text-white shadow-[0_12px_30px_rgba(37,99,235,0.35),inset_0_2px_3px_rgba(255,255,255,0.5)] border border-white/25 relative overflow-hidden transition-all duration-200 cursor-pointer h-full active:scale-[0.99]"
                       >
                         {/* Aksen glow halus di sudut kartu */}
                         <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500" />
@@ -233,9 +233,9 @@ export function DashboardPage() {
                             {showBalance ? `Rp ${formatAmount(data.finance.totalBalance)}` : 'Rp ••••••'}
                           </div>
                           <div className="mt-1.5 flex items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 bg-white/15 text-white/90 px-2 py-0.5 rounded-full text-xs font-medium backdrop-blur-xs">
-                              <TrendingUp className="w-3.5 h-3.5 text-emerald-300" />
-                              <span className="text-emerald-300 font-medium">
+                            <span className="inline-flex items-center gap-1 bg-black/20 text-white px-2 py-0.5 rounded-full text-xs font-medium backdrop-blur-xs">
+                              <TrendingUp className="w-3.5 h-3.5 text-emerald-200" />
+                              <span className="text-emerald-200 font-semibold">
                                 {showBalance ? `${netIncomeDisplay}` : '••••••'}
                               </span>
                               <span>bulan ini</span>
@@ -246,18 +246,18 @@ export function DashboardPage() {
                         {/* Area Pemasukan & Pengeluaran */}
                         <div className="mt-3 pt-3 border-t border-white/15 grid grid-cols-2 gap-4">
                           <div>
-                            <div className="text-white/70 text-xs">
+                            <div className="text-white/80 text-xs">
                               Pemasukan
                             </div>
-                            <div className="text-emerald-300 font-bold text-base tracking-tight mt-0.5">
+                            <div className="text-emerald-200 font-bold text-base tracking-tight mt-0.5">
                               {showBalance ? `+Rp ${formatAmount(data.finance.totalIncome)}` : '••••••••'}
                             </div>
                           </div>
                           <div className="pl-4 border-l border-white/15">
-                            <div className="text-white/70 text-xs">
+                            <div className="text-white/80 text-xs">
                               Pengeluaran
                             </div>
-                            <div className="text-rose-300 font-bold text-base tracking-tight mt-0.5">
+                            <div className="text-rose-200 font-bold text-base tracking-tight mt-0.5">
                               {showBalance ? `-Rp ${formatAmount(data.finance.totalExpense)}` : '••••••••'}
                             </div>
                           </div>
@@ -265,11 +265,11 @@ export function DashboardPage() {
                       </Link>
                     ) : (
                       <div className="col-span-2 rounded-[24px] p-5 bg-[#F0F3F8] dark:bg-[#1E232D] border border-dashed border-white/70 dark:border-white/10 opacity-70 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)]">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-[#737373] dark:text-[#A3A3A3]">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#666666] dark:text-[#A3A3A3]">
                           <Lock className="w-4 h-4" />
                           <span>Keuangan (Akses Dibatasi)</span>
                         </div>
-                        <div className="mt-2 text-xs text-[#737373] dark:text-[#A3A3A3]">
+                        <div className="mt-2 text-xs text-[#666666] dark:text-[#A3A3A3]">
                           Fitur keuangan belum diaktifkan oleh Administrator untuk akun Anda.
                         </div>
                       </div>
@@ -350,11 +350,11 @@ export function DashboardPage() {
                       </Link>
                     ) : (
                       <div className="col-span-1 flex flex-col justify-between h-full min-h-[165px] p-4 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] border border-dashed border-white/70 dark:border-white/10 opacity-70 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)]">
-                        <div className="flex items-center justify-between text-xs font-semibold text-[#737373] dark:text-[#A3A3A3]">
+                        <div className="flex items-center justify-between text-xs font-semibold text-[#666666] dark:text-[#A3A3A3]">
                           <span>Absensi</span>
                           <Lock className="w-3.5 h-3.5" />
                         </div>
-                        <div className="text-xs text-[#737373] dark:text-[#A3A3A3]">Akses dibatasi</div>
+                        <div className="text-xs text-[#666666] dark:text-[#A3A3A3]">Akses dibatasi</div>
                       </div>
                     )}
 
@@ -415,11 +415,11 @@ export function DashboardPage() {
                       </Link>
                     ) : (
                       <div className="col-span-1 flex flex-col justify-between h-full min-h-[165px] p-4 bg-[#F0F3F8] dark:bg-[#1E232D] rounded-[24px] border border-dashed border-white/70 dark:border-white/10 opacity-70 shadow-[-8px_-8px_16px_rgba(255,255,255,0.9),8px_8px_16px_rgba(163,177,198,0.35)] dark:shadow-[-6px_-6px_14px_rgba(255,255,255,0.03),6px_6px_14px_rgba(0,0,0,0.5)]">
-                        <div className="flex items-center justify-between text-xs font-semibold text-[#737373] dark:text-[#A3A3A3]">
+                        <div className="flex items-center justify-between text-xs font-semibold text-[#666666] dark:text-[#A3A3A3]">
                           <span>To-Do</span>
                           <Lock className="w-3.5 h-3.5" />
                         </div>
-                        <div className="text-xs text-[#737373] dark:text-[#A3A3A3]">Akses dibatasi</div>
+                        <div className="text-xs text-[#666666] dark:text-[#A3A3A3]">Akses dibatasi</div>
                       </div>
                     )}
                   </div>

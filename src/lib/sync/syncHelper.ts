@@ -2,6 +2,7 @@ import Dexie from 'dexie'
 import { db } from '@/lib/db'
 import type { SyncOperationType } from '@/types'
 import { sanitizeSyncPayload } from './payloadColumns'
+import { isDemoUserId } from '@/lib/demoUser'
 
 // ─── Sync Queue Helper ────────────────────────────────────────────────────────
 // Repositories call this inside the same Dexie transaction as the local
@@ -25,6 +26,12 @@ function triggerSync(userId: string): void {
 
 export async function addToSyncQueue(data: SyncQueueData): Promise<string> {
   const id = crypto.randomUUID()
+
+  // Mode demo: data contoh hanya tersimpan di perangkat ini (janji banner
+  // demo), jadi perubahan demo tidak pernah masuk antrean cloud dan tidak
+  // memicu sinkronisasi. Tanpa ini setiap aksi demo gagal sinkron karena
+  // tidak ada sesi Supabase untuk pengguna demo.
+  if (isDemoUserId(data.user_id)) return id
   const timestamp = new Date().toISOString()
 
   // #22 coalescing: a delete supersedes any still-pending create/update for

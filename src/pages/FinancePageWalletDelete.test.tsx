@@ -27,6 +27,18 @@ vi.mock('@/lib/db', () => {
     tasks: 'id, user_id, title, status, priority, deadline',
     subtasks: 'id, user_id, task_id',
     sync_queue: 'id, user_id, status, entity',
+    wallet_members: 'id, wallet_id, user_id, status, role, created_at',
+    workspaces: 'id, owner_id, name, created_at',
+    workspace_members: 'id, workspace_id, user_id, status, role, created_at',
+    debts: 'id, user_id, type, person_name, status, due_date',
+    habits: 'id, user_id, title, frequency, is_archived, created_at',
+    habit_logs: 'id, user_id, habit_id, completed_date, created_at',
+    wishlists: 'id, user_id, period, priority, status, target_date, created_at',
+    journal_entries: 'id, user_id, type, period, category, entry_date, created_at',
+    recurring_transactions: 'id, user_id, wallet_id, type, frequency, next_due_date, is_active, created_at',
+    profiles: 'id, email, role, is_active, created_at',
+    notifications: 'id, user_id, kind, entity_id, is_read, created_at',
+    transaction_templates: 'id, user_id, name, type, wallet_id, category_id, created_at',
   })
   return { db }
 })

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { formatCurrency } from '@/utils/currency'
-import { formatDate } from '@/utils/date'
+import { formatDate, dueDateStart } from '@/utils/date'
 import { calculateProgress } from '@/features/finance/services/savingsService'
 import { calculateTargetBreakdown } from '@/features/finance/utils/paymentCalculator'
 import {
@@ -26,10 +26,9 @@ interface SavingsGoalCardProps {
 }
 
 function getDeadlineInfo(deadline: string) {
-  const targetDate = new Date(deadline)
+  const targetDate = dueDateStart(deadline)
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  targetDate.setHours(0, 0, 0, 0)
 
   const diffTime = targetDate.getTime() - today.getTime()
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))

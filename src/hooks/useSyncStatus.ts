@@ -10,6 +10,7 @@ import {
 } from '@/lib/sync/syncEngine'
 import { isOnline, onNetworkChange } from '@/lib/sync/networkDetector'
 import { toast } from 'sonner'
+import { isDemoUserId } from '@/lib/demoUser'
 
 // ─── Sync Status ──────────────────────────────────────────────────────────────
 
@@ -25,6 +26,9 @@ export interface SyncState {
 }
 
 export function useSyncStatus(userId: string | null): SyncState {
+  // Mode demo hanya lokal: tidak ada sinkronisasi cloud, jadi indikator
+  // tetap tenang dan tidak ada toast kegagalan.
+  const isDemo = isDemoUserId(userId)
   const [status, setStatus] = useState<SyncStatus>(isOnline() ? 'synced' : 'offline')
   const [pendingCount, setPendingCount] = useState(0)
   const [lastSyncResult, setLastSyncResult] = useState<SyncResult | null>(null)
@@ -35,7 +39,7 @@ export function useSyncStatus(userId: string | null): SyncState {
   const syncInProgressRef = useRef(false)
 
   const updatePendingCount = useCallback(async () => {
-    if (!userId) return
+    if (!userId || isDemo) return
     // #27 honest indicator: failed items count as outstanding work and
     // surface as an error state instead of hiding behind "Tersinkron".
     const [pending, failed] = await Promise.all([
@@ -46,10 +50,10 @@ export function useSyncStatus(userId: string | null): SyncState {
     if (failed > 0) {
       setStatus(prev => (prev === 'syncing' ? prev : 'error'))
     }
-  }, [userId])
+  }, [userId, isDemo])
 
   const doSync = useCallback(async () => {
-    if (!userId || !isOnline() || syncInProgressRef.current) return
+    if (!userId || isDemo || !isOnline() || syncInProgressRef.current) return
 
     syncInProgressRef.current = true
     setStatus('syncing')
@@ -81,10 +85,10 @@ export function useSyncStatus(userId: string | null): SyncState {
     } finally {
       syncInProgressRef.current = false
     }
-  }, [userId, updatePendingCount])
+  }, [userId, isDemo, updatePendingCount])
 
   const retry = useCallback(async () => {
-    if (!userId || isSyncInProgress()) return
+    if (!userId || isDemo || isSyncInProgress()) return
 
     syncInProgressRef.current = true
     setStatus('syncing')
@@ -109,11 +113,11 @@ export function useSyncStatus(userId: string | null): SyncState {
     } finally {
       syncInProgressRef.current = false
     }
-  }, [userId, updatePendingCount])
+  }, [userId, isDemo, updatePendingCount])
 
   // Realtime multi-device subscription & Initial pull
   useEffect(() => {
-    if (!userId) return
+    if (!userId || isDemo) return
 
     // 1. Initial downsync
     if (isOnline()) {
@@ -137,11 +141,11 @@ export function useSyncStatus(userId: string | null): SyncState {
       unsubscribeRealtime()
       window.removeEventListener('focus', handleFocus)
     }
-  }, [userId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [userId, isDemo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Network change listener
   useEffect(() => {
-    if (!userId) return
+    if (!userId || isDemo) return
 
     const unsubscribe = onNetworkChange(() => {
       if (isOnline()) {
@@ -152,29 +156,29 @@ export function useSyncStatus(userId: string | null): SyncState {
     })
 
     return unsubscribe
-  }, [userId, doSync])
+  }, [userId, isDemo, doSync])
 
   // Auto-sync when online and new items are added to queue
   useEffect(() => {
-    if (!userId || !isOnline() || pendingCount === 0 || syncInProgressRef.current) return
+    if (!userId || isDemo || !isOnline() || pendingCount === 0 || syncInProgressRef.current) return
 
     const timer = setTimeout(() => {
       doSync()
     }, 1000)
 
     return () => clearTimeout(timer)
-  }, [userId, pendingCount, doSync])
+  }, [userId, isDemo, pendingCount, doSync])
 
   // Check pending count periodically (every 30 seconds when online)
   useEffect(() => {
-    if (!userId) return
+    if (!userId || isDemo) return
 
     updatePendingCount()
     const interval = setInterval(() => {
       updatePendingCount()
     }, 30000)
     return () => clearInterval(interval)
-  }, [userId, updatePendingCount])
+  }, [userId, isDemo, updatePendingCount])
 
   return {
     status,

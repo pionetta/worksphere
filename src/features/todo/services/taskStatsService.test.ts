@@ -68,6 +68,26 @@ describe('taskStatsService', () => {
       expect(stats.overdue).toBe(0)
     })
 
+    it('tugas jatuh tempo hari ini tidak terlambat sepanjang hari lokal', () => {
+      // Waktu lokal eksplisit agar tidak bergantung zona waktu mesin CI:
+      // due_date tanggal-saja berarti akhir hari lokal tanggal itu.
+      const tasks = [makeTask({ due_date: '2026-12-21', status: 'todo' })]
+      expect(taskStatsService.calculateStats(tasks, new Date(2026, 11, 21, 9, 0)).overdue).toBe(0)
+      expect(taskStatsService.calculateStats(tasks, new Date(2026, 11, 21, 23, 0)).overdue).toBe(0)
+      expect(taskStatsService.calculateStats(tasks, new Date(2026, 11, 22, 0, 1)).overdue).toBe(1)
+    })
+
+    it('tugas kemarin terlambat, selesai/dibatalkan tidak', () => {
+      const now = new Date(2026, 11, 21, 9, 0)
+      const tasks = [
+        makeTask({ due_date: '2026-12-20', status: 'todo' }),
+        makeTask({ due_date: '2026-12-20', status: 'completed' }),
+        makeTask({ due_date: '2026-12-20', status: 'cancelled' }),
+        makeTask({ due_date: '2026-12-21', status: 'cancelled' }),
+      ]
+      expect(taskStatsService.calculateStats(tasks, now).overdue).toBe(1)
+    })
+
     it('should handle empty task list', () => {
       const stats = taskStatsService.calculateStats([])
       expect(stats.total).toBe(0)
@@ -87,6 +107,17 @@ describe('taskStatsService', () => {
       ]
       const upcoming = taskStatsService.getUpcomingDeadlines(tasks, 7)
       expect(upcoming).toHaveLength(1)
+    })
+
+    it('menyertakan tugas hari ini sepanjang hari, membuang yang kemarin', () => {
+      const tasks = [
+        makeTask({ title: 'Hari ini', due_date: '2026-12-21', status: 'todo' }),
+        makeTask({ title: 'Kemarin', due_date: '2026-12-20', status: 'todo' }),
+      ]
+      for (const now of [new Date(2026, 11, 21, 9, 0), new Date(2026, 11, 21, 23, 0)]) {
+        const upcoming = taskStatsService.getUpcomingDeadlines(tasks, 7, now)
+        expect(upcoming.map(t => t.title)).toEqual(['Hari ini'])
+      }
     })
 
     it('should exclude completed tasks', () => {

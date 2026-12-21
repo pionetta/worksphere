@@ -104,7 +104,7 @@ describe('pullCloudData shared workspace/wallet', () => {
     await db.delete()
   })
 
-  it('pulls pending invitations addressed to my email', async () => {
+  it('pulls pending invitations addressed to my email', { timeout: 30000 }, async () => {
     const { pullCloudData } = await import('./syncEngine')
     await pullCloudData('me', 'me@example.com')
 

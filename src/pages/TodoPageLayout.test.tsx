@@ -151,6 +151,34 @@ describe('TodoPage Layout Overhaul', () => {
     expect(screen.getAllByText('Pelacak Habit').length).toBeGreaterThan(0)
   })
 
+  it('pengalih tampilan hanya satu set di pohon aksesibilitas', () => {
+    render(
+      <MemoryRouter>
+        <TodoPage />
+      </MemoryRouter>
+    )
+
+    // Titik indikator adalah satu-satunya pengalih: tidak ada tombol
+    // sr-only duplikat dengan nama yang sama.
+    for (const label of ['Daftar Tugas', 'Papan Kanban', 'Pelacak Habit', 'Wishlist', 'Catatan']) {
+      expect(screen.getAllByRole('button', { name: `Buka ${label}` })).toHaveLength(1)
+      expect(screen.queryByRole('button', { name: label })).not.toBeInTheDocument()
+    }
+    expect(screen.getByRole('button', { name: 'Buka Daftar Tugas' })).toHaveAttribute(
+      'aria-current',
+      'true'
+    )
+    expect(screen.getByRole('button', { name: 'Buka Papan Kanban' })).not.toHaveAttribute(
+      'aria-current'
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Buka Papan Kanban' }))
+    expect(screen.getByRole('button', { name: 'Buka Papan Kanban' })).toHaveAttribute(
+      'aria-current',
+      'true'
+    )
+  })
+
   it('renders unified single row with Search Input, Filter Button, and Sort Button', () => {
     render(
       <MemoryRouter>

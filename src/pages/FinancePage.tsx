@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { dueDateStart, isOverdueDate } from '@/utils/date'
 import { useAuth } from '@/lib/authCore'
 import { getHookCache, setHookCache } from '@/lib/hookCache'
 import { useWallets } from '@/features/finance/hooks/useWallets'
@@ -292,7 +293,13 @@ export function FinancePage() {
   const [templatePrefill, setTemplatePrefill] = useState<TransactionTemplate | null>(null)
   const refreshTemplates = useCallback(async () => {
     if (!userId) return
-    setTemplates(await templateService.listTemplates(userId))
+    try {
+      setTemplates(await templateService.listTemplates(userId))
+    } catch (err) {
+      console.error('Gagal memuat template transaksi:', err)
+      setTemplates([])
+      toast.error('Gagal memuat template transaksi')
+    }
   }, [userId])
   useEffect(() => { void refreshTemplates() }, [refreshTemplates])
 
@@ -475,17 +482,16 @@ export function FinancePage() {
             const diff = dueDay - todayDay
             if (diff < 0 || diff > 7) return false
           } else {
-            const dueDate = new Date(d.due_date)
-            dueDate.setHours(0, 0, 0, 0)
-            const diffDays = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+            const dueDate = dueDateStart(d.due_date)
+            const todayStart = new Date(now)
+            todayStart.setHours(0, 0, 0, 0)
+            const diffDays = Math.round((dueDate.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24))
             if (diffDays < 0 || diffDays > 7) return false
           }
         } else if (debtTimeFilter === 'overdue') {
           if (d.status === 'paid') return false
           if (!d.due_date) return false
-          const dueDate = new Date(d.due_date)
-          dueDate.setHours(0, 0, 0, 0)
-          if (dueDate.getTime() >= now.getTime()) return false
+          if (!isOverdueDate(d.due_date, now)) return false
         }
 
         // 5. Filter Kategori / Tempat
@@ -1186,7 +1192,7 @@ export function FinancePage() {
             </div>
 
             {recurringHook.recurringList.length === 0 ? (
-              <p className="text-xs text-[#737373] dark:text-[#A3A3A3] py-1">
+              <p className="text-xs text-[#666666] dark:text-[#A3A3A3] py-1">
                 Belum ada tagihan atau pengeluaran rutin terdaftar.
               </p>
             ) : (
@@ -1204,7 +1210,7 @@ export function FinancePage() {
                         <p className="font-semibold text-[#171717] dark:text-[#F5F5F5] truncate">
                           {item.note || (item.type === 'income' ? 'Pemasukan Rutin' : 'Pengeluaran Rutin')}
                         </p>
-                        <p className="text-[11px] text-[#737373] dark:text-[#A3A3A3] mt-0.5">
+                        <p className="text-[11px] text-[#666666] dark:text-[#A3A3A3] mt-0.5">
                           Jatuh tempo: {item.next_due_date}
                         </p>
                       </div>
@@ -1226,7 +1232,7 @@ export function FinancePage() {
                   <button
                     type="button"
                     onClick={() => setExpandRecurring(prev => !prev)}
-                    className="w-full py-2 mt-1 rounded-xl text-xs font-semibold text-[#737373] dark:text-[#A3A3A3] hover:text-[#171717] dark:hover:text-[#F5F5F5] hover:bg-black/5 dark:hover:bg-white/5 flex items-center justify-center gap-1.5 transition-all cursor-pointer border border-transparent hover:border-[#E6E6E3] dark:hover:border-[#272727]"
+                    className="w-full py-2 mt-1 rounded-xl text-xs font-semibold text-[#666666] dark:text-[#A3A3A3] hover:text-[#171717] dark:hover:text-[#F5F5F5] hover:bg-black/5 dark:hover:bg-white/5 flex items-center justify-center gap-1.5 transition-all cursor-pointer border border-transparent hover:border-[#E6E6E3] dark:hover:border-[#272727]"
                   >
                     {expandRecurring ? (
                       <>
@@ -1255,7 +1261,7 @@ export function FinancePage() {
               <h3 className="text-sm sm:text-base font-bold text-[#1E1B4B] dark:text-slate-100">
                 Transaksi Rutin & Tagihan
               </h3>
-              <p className="text-xs text-[#737373] dark:text-[#A3A3A3] mt-0.5">
+              <p className="text-xs text-[#666666] dark:text-[#A3A3A3] mt-0.5">
                 {recurringHook.recurringList.filter(r => r.is_active).length} Langganan Aktif
               </p>
             </div>
@@ -1352,7 +1358,7 @@ export function FinancePage() {
               <ArrowLeft className="w-4 h-4" />
               <span>Kembali ke Halaman Utama Keuangan</span>
             </button>
-            <span className="text-xs font-semibold text-[#737373] dark:text-[#A3A3A3]">
+            <span className="text-xs font-semibold text-[#666666] dark:text-[#A3A3A3]">
               {walletsHook.wallets.length} Dompet
             </span>
           </div>
@@ -1456,7 +1462,7 @@ export function FinancePage() {
               <ArrowLeft className="w-4 h-4" />
               <span>Kembali ke Halaman Utama Keuangan</span>
             </button>
-            <span className="text-xs font-semibold text-[#737373] dark:text-[#A3A3A3]">
+            <span className="text-xs font-semibold text-[#666666] dark:text-[#A3A3A3]">
               {filteredTransactions.length} Transaksi
             </span>
           </div>
@@ -1579,7 +1585,7 @@ export function FinancePage() {
                 <h3 className="text-xs sm:text-sm font-bold text-[#1E1B4B] dark:text-slate-100">
                   Riwayat Transaksi
                 </h3>
-                <span className="text-xs font-semibold text-[#737373] dark:text-[#A3A3A3]">
+                <span className="text-xs font-semibold text-[#666666] dark:text-[#A3A3A3]">
                   {filteredTransactions.length} transaksi
                 </span>
               </div>

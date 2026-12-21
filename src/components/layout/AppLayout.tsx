@@ -29,16 +29,20 @@ export function AppLayout({
 }: AppLayoutProps) {
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, signOut } = useAuth()
-  const sync = useSyncStatus(user?.id ?? null)
+  const { user, signOut, isActive } = useAuth()
+  // Bug #14: akun tertangguh dikunci RLS di server; jangan jalankan
+  // sinkronisasi/pull/realtime data agar tidak muncul toast gagal
+  // berulang di belakang layar tertangguh. Realtime profil di
+  // AuthProvider tetap hidup untuk mendeteksi pengaktifan kembali.
+  const sync = useSyncStatus(isActive ? (user?.id ?? null) : null)
   const network = useNetworkStatus()
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
 
   // C13: periksa pengingat absensi/tugas saat aplikasi terbuka.
   useEffect(() => {
-    if (!user?.id) return
+    if (!user?.id || !isActive) return
     return startReminderScheduler(user.id)
-  }, [user?.id])
+  }, [user?.id, isActive])
   const [showProfileModal, setShowProfileModal] = useState(false)
 
   const handleLogout = async () => {
