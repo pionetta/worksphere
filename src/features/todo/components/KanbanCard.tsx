@@ -1,6 +1,7 @@
 import { PriorityBadge } from './PriorityBadge'
 import { Calendar, Circle, ArrowLeft, ArrowRight, Check, ListChecks, User } from 'lucide-react'
 import { formatDate } from '@/utils/date'
+import { isOverdue } from '@/features/todo/services/taskService'
 import { cn } from '@/lib/utils'
 import type { Task, TaskStatus, Subtask } from '@/types'
 
@@ -20,7 +21,7 @@ export function KanbanCard({
   onChangeStatus,
 }: KanbanCardProps) {
   const isCompleted = task.status === 'completed'
-  const isOverdue = task.due_date && new Date(task.due_date) < new Date() && !isCompleted
+  const overdue = isOverdue(task)
 
   // Subtask progress
   const totalSubtasks = subtasks.length
@@ -114,7 +115,7 @@ export function KanbanCard({
         {task.due_date ? (
           <span className={cn(
             'text-[10px] flex items-center gap-1 font-medium',
-            isOverdue
+            overdue
               ? 'text-rose-600 dark:text-rose-400 font-bold'
               : 'text-gray-500 dark:text-gray-400'
           )}>

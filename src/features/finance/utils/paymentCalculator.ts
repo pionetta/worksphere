@@ -1,3 +1,5 @@
+import { dueDateStart } from '@/utils/date'
+
 /**
  * Utility for calculating automated savings and debt repayment targets (Daily, Weekly, Monthly)
  */
@@ -48,12 +50,11 @@ export function calculateTargetBreakdown(
     }
   }
 
-  const target = new Date(deadlineOrMonths)
+  const target = dueDateStart(deadlineOrMonths)
   if (isNaN(target.getTime())) return null
 
   const today = new Date(baseDate)
   today.setHours(0, 0, 0, 0)
-  target.setHours(0, 0, 0, 0)
 
   const diffTime = target.getTime() - today.getTime()
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))

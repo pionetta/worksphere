@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { dueDateStart, isOverdueDate } from '@/utils/date'
 import { useAuth } from '@/lib/authCore'
 import { getHookCache, setHookCache } from '@/lib/hookCache'
 import { useWallets } from '@/features/finance/hooks/useWallets'
@@ -475,17 +476,16 @@ export function FinancePage() {
             const diff = dueDay - todayDay
             if (diff < 0 || diff > 7) return false
           } else {
-            const dueDate = new Date(d.due_date)
-            dueDate.setHours(0, 0, 0, 0)
-            const diffDays = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+            const dueDate = dueDateStart(d.due_date)
+            const todayStart = new Date(now)
+            todayStart.setHours(0, 0, 0, 0)
+            const diffDays = Math.round((dueDate.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24))
             if (diffDays < 0 || diffDays > 7) return false
           }
         } else if (debtTimeFilter === 'overdue') {
           if (d.status === 'paid') return false
           if (!d.due_date) return false
-          const dueDate = new Date(d.due_date)
-          dueDate.setHours(0, 0, 0, 0)
-          if (dueDate.getTime() >= now.getTime()) return false
+          if (!isOverdueDate(d.due_date, now)) return false
         }
 
         // 5. Filter Kategori / Tempat

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { formatCurrency } from '@/utils/currency'
-import { formatDate } from '@/utils/date'
+import { formatDate, dueDateStart } from '@/utils/date'
 import { getInstallmentProgress, getEffectivePaidAmount } from '@/features/finance/services/debtService'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -29,10 +29,9 @@ interface DebtCardProps {
 }
 
 function getDeadlineInfo(dueDate: string) {
-  const targetDate = new Date(dueDate)
+  const targetDate = dueDateStart(dueDate)
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  targetDate.setHours(0, 0, 0, 0)
 
   const diffTime = targetDate.getTime() - today.getTime()
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
