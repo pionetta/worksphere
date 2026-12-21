@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
 import { AuthProvider } from '@/lib/auth'
 import { useAuth } from '@/lib/authCore'
@@ -10,6 +10,7 @@ import { LoginPage } from '@/pages/LoginPage'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Toaster } from '@/components/ui/sonner'
 import { lazyWithRetry } from '@/utils/lazyWithRetry'
+import { routeTitle } from '@/utils/routeTitle'
 
 const LandingPage = lazyWithRetry(() => import('@/pages/LandingPage').then(m => ({ default: m.LandingPage })), 'LandingPage')
 const DashboardPage = lazyWithRetry(() =>
@@ -121,6 +122,8 @@ export function AppLoadingScreen() {
 }
 
 function NotFoundPage() {
+  const { pathname } = useLocation()
+  const inApp = pathname === '/app' || pathname.startsWith('/app/')
   return (
     <main className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
       <p className="text-5xl font-black text-indigo-600">404</p>
@@ -129,10 +132,10 @@ function NotFoundPage() {
         Alamat yang Anda buka tidak ada atau sudah dipindahkan. Periksa kembali tautannya.
       </p>
       <Link
-        to="/"
+        to={inApp ? '/app' : '/'}
         className="inline-flex min-h-11 items-center justify-center px-5 py-2.5 rounded-2xl bg-indigo-600 text-white text-sm font-bold"
       >
-        Kembali ke Beranda
+        {inApp ? 'Kembali ke Dasbor' : 'Kembali ke Beranda'}
       </Link>
     </main>
   )
@@ -153,6 +156,10 @@ export function AppRoutes() {
   const { isAuthenticated, loading } = useAuth()
   const { theme, setTheme } = useTheme()
   const location = useLocation()
+
+  useEffect(() => {
+    document.title = routeTitle(location.pathname, location.search, location.hash)
+  }, [location.pathname, location.search, location.hash])
 
   // Landing publik tidak perlu menunggu sesi: tampilkan segera, tombolnya
   // menyesuaikan setelah status auth diketahui.
@@ -192,6 +199,17 @@ export function AppRoutes() {
             <Navigate to={safeReturnPath(location.state)} replace />
           ) : (
             <LoginPage />
+          )
+        }
+      />
+
+      <Route
+        path="/lupa-kata-sandi"
+        element={
+          isAuthenticated ? (
+            <Navigate to="/app" replace />
+          ) : (
+            <LoginPage initialMode="forgot_password" />
           )
         }
       />
