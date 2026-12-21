@@ -1,7 +1,7 @@
 import { db } from '@/lib/db'
 import { NOTIFICATIONS_CHANGED_EVENT } from '@/lib/appNotifications'
 import { getNotificationPermission, sendPushNotification } from '@/lib/notifications'
-import { todayLocalISO } from '@/utils/date'
+import { todayLocalISO, dueDeadline } from '@/utils/date'
 
 /**
  * C13 — Pengingat absensi & tugas pada jam pilihan pengguna.
@@ -106,7 +106,7 @@ async function countDueTasks(userId: string, now: Date): Promise<number> {
       t.status !== 'cancelled' &&
       (t.user_id === userId || t.assignee_id === userId) &&
       t.due_date &&
-      new Date(t.due_date).getTime() <= endOfToday.getTime()
+      dueDeadline(t.due_date).getTime() <= endOfToday.getTime()
   ).length
 }
 

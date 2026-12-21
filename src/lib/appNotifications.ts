@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { dueDeadline } from '@/utils/date'
 import type { AppNotification } from '@/types'
 
 export const NOTIFICATIONS_CHANGED_EVENT = 'worksphere-notifications-changed'
@@ -80,7 +81,7 @@ export async function syncAppNotifications(
   for (const t of tasks) {
     if (t.deleted_at || t.status === 'completed' || t.status === 'cancelled') continue
     const assigned = t.assignee_id === userId
-    const due = t.due_date ? new Date(t.due_date).getTime() <= endOfToday.getTime() : false
+    const due = t.due_date ? dueDeadline(t.due_date).getTime() <= endOfToday.getTime() : false
     const visible = t.user_id === userId || assigned || Boolean(t.workspace_id)
     if (!visible || (!assigned && !due)) continue
     const id = `task:${t.id}`
