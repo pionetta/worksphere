@@ -15,8 +15,8 @@ export default defineConfig({
       manifestFilename: 'manifest.json',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icons/*.png', 'bg-mesh.jpg', 'assets/bg-mesh.jpg', 'app-bg.png'],
       manifest: {
-        name: 'WorkSphere - Absensi, Keuangan & To-Do',
-        short_name: 'WorkSphere',
+        name: 'Worksphere - Absensi, Keuangan & To-Do',
+        short_name: 'Worksphere',
         description: 'Aplikasi All-in-One: Absensi Real-time, Catatan Keuangan, Manajemen Tugas.',
         lang: 'id',
         theme_color: '#6366f1',

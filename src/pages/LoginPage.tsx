@@ -233,7 +233,7 @@ export function LoginPage() {
             W
           </div>
           <h1 className="text-2xl font-black tracking-tight text-gray-900 dark:text-white">
-            WorkSphere
+            Worksphere
           </h1>
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium">
             {mode === 'login'

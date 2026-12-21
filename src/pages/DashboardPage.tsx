@@ -106,7 +106,7 @@ export function DashboardPage() {
     user?.user_metadata?.full_name ||
     user?.user_metadata?.username ||
     user?.email?.split('@')[0] ||
-    'User'
+    'Pengguna'
 
   const netIncome = (data?.finance?.totalIncome ?? 0) - (data?.finance?.totalExpense ?? 0)
   const netIncomeSign = netIncome >= 0 ? '+' : '-'

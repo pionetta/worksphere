@@ -78,7 +78,7 @@ describe('notifications engine', () => {
     const success = await sendTestNotification()
     expect(success).toBe(true)
     expect(mockConstructor).toHaveBeenCalledWith(
-      expect.stringContaining('WorkSphere'),
+      expect.stringContaining('Worksphere'),
       expect.any(Object)
     )
   })

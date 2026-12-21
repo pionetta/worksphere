@@ -22,7 +22,7 @@ export function exportFinancePdf(data: FinanceExportData): void {
 
   // Title
   doc.setFontSize(16)
-  doc.text('Laporan Keuangan Kas WorkSphere', 14, 20)
+  doc.text('Laporan Keuangan Kas Worksphere', 14, 20)
 
   doc.setFontSize(10)
   const periodText = data.startDate && data.endDate

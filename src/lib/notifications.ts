@@ -1,5 +1,5 @@
 /**
- * WorkSphere — Web Push Notifications & Integrated Alert Engine
+ * Worksphere — Web Push Notifications & Integrated Alert Engine
  * Handles browser notification permissions, Service Worker showNotification,
  * instant test alerts, and scheduled reminders for attendance, finance, and tasks.
  */
@@ -99,7 +99,7 @@ export async function sendPushNotification(
  * Send a test push notification to verify browser permissions and alert display.
  */
 export async function sendTestNotification(): Promise<boolean> {
-  return sendPushNotification('🔔 WorkSphere Notifikasi Aktif', {
+  return sendPushNotification('🔔 Worksphere Notifikasi Aktif', {
     body: 'Notifikasi pengingat absensi, tenggat keuangan, dan tugas to-do siap dikirim.',
     tag: 'worksphere-test',
   })
@@ -144,7 +144,7 @@ export async function sendDebtDueAlert(
  */
 export async function sendAttendanceMorningReminder(): Promise<boolean> {
   return sendPushNotification('⏰ Waktunya Presensi Harian', {
-    body: 'Jangan lupa untuk mencatat absensi tim Anda hari ini di WorkSphere.',
+    body: 'Jangan lupa untuk mencatat absensi tim Anda hari ini di Worksphere.',
     tag: 'attendance-morning-reminder',
   })
 }
