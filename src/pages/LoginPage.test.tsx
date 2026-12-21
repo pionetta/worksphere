@@ -139,4 +139,30 @@ describe('mapAuthError', () => {
     expect(mapAuthError('whatever happened', 'Pesan umum.')).toBe('Pesan umum.')
     expect(mapAuthError(undefined, 'Pesan umum.')).toBe('Pesan umum.')
   })
+  it('nomor HP dari login tidak terbawa ke lupa kata sandi, email sah tetap terbawa', () => {
+    const { rerender } = renderLogin()
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: '081234567890' } })
+
+    rerender(
+      <MemoryRouter initialEntries={['/lupa-kata-sandi']}>
+        <LoginPage initialMode="forgot_password" />
+      </MemoryRouter>
+    )
+    expect(screen.getByLabelText(/email/i)).toHaveValue('')
+
+    rerender(
+      <MemoryRouter initialEntries={['/login']}>
+        <LoginPage />
+      </MemoryRouter>
+    )
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'tuan@contoh.com' },
+    })
+    rerender(
+      <MemoryRouter initialEntries={['/lupa-kata-sandi']}>
+        <LoginPage initialMode="forgot_password" />
+      </MemoryRouter>
+    )
+    expect(screen.getByLabelText(/email/i)).toHaveValue('tuan@contoh.com')
+  })
 })

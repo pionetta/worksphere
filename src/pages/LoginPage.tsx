@@ -31,6 +31,12 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
     setMode(prev => (prev === 'reset_password' ? prev : initialMode))
     setError(null)
     setSuccessMsg(null)
+    // Nilai yang jelas bukan email (mis. nomor HP yang diketik di login)
+    // tidak dibawa ke halaman lupa kata sandi; email sah tetap terbawa
+    // agar pengguna tidak mengetik ulang.
+    if (initialMode === 'forgot_password') {
+      setEmail(prev => (prev.trim() && !isEmailFormat(prev) ? '' : prev))
+    }
   }, [initialMode])
 
   // Supabase recovery link lands on /login?reset=true with a recovery session.

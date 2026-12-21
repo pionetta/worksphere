@@ -368,8 +368,21 @@ describe('FinanceSummary Interactive Features', () => {
       })
     )
   })
+  it('memberi label arus bersih agar selisih terhadap saldo dapat direkonsiliasi', () => {
+    render(
+      <FinanceSummary
+        totalBalance={3320000}
+        totalIncome={5000000}
+        totalExpense={1280000}
+        netIncome={3720000}
+        month={12}
+        year={2026}
+      />
+    )
+
+    expect(screen.getByText(/arus bersih Desember 2026/i)).toBeInTheDocument()
+    expect(
+      screen.getByTitle(/Arus bersih periode ini: pemasukan dikurangi pengeluaran/i)
+    ).toBeInTheDocument()
+  })
 })
-
-
-
-

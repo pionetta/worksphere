@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { TaskAnalyticsCard } from '@/features/todo/components/TaskAnalyticsCard'
 import type { Task } from '@/types'
 
-function makeTask(n: number, status: Task['status']): Task {
+function makeTask(n: number, status: Task['status'], priority: Task['priority'] = 'medium'): Task {
   const now = new Date().toISOString()
   return {
     id: `task-${n}`,
@@ -11,7 +11,7 @@ function makeTask(n: number, status: Task['status']): Task {
     title: `Tugas ${n}`,
     description: null,
     status,
-    priority: 'medium',
+    priority,
     category: null,
     due_date: null,
     reminder_at: null,
@@ -40,5 +40,26 @@ describe('TaskAnalyticsCard (#12)', () => {
       screen.getByRole('img', { name: /Dari 4 tugas: 2 selesai/i })
     ).toBeInTheDocument()
     expect(screen.getByText(/bukan tingkat kesulitan atau prioritasnya/i)).toBeInTheDocument()
+  })
+  it('menghitung semua tingkat prioritas termasuk Mendesak, jumlah kotak sama dengan total', () => {
+    const tasks = [
+      makeTask(1, 'todo', 'urgent'),
+      makeTask(2, 'todo', 'high'),
+      makeTask(3, 'in_progress', 'medium'),
+      makeTask(4, 'todo', 'medium'),
+      makeTask(5, 'completed', 'low'),
+    ]
+    render(<TaskAnalyticsCard tasks={tasks} />)
+
+    for (const [label, count] of [
+      ['Mendesak', '1'],
+      ['Tinggi', '1'],
+      ['Sedang', '2'],
+      ['Rendah', '1'],
+    ] as const) {
+      const box = screen.getByText(label).parentElement
+      expect(box?.textContent).toContain(count)
+    }
+    expect(screen.getAllByText(/dari total 5 tugas/i).length).toBeGreaterThan(0)
   })
 })

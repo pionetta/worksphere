@@ -10,9 +10,30 @@ export function TaskAnalyticsCard({ tasks }: TaskAnalyticsCardProps) {
   const total = tasks.length
   if (total === 0) return null
 
-  const highPriority = tasks.filter(t => t.priority === 'high').length
-  const mediumPriority = tasks.filter(t => t.priority === 'medium').length
-  const lowPriority = tasks.filter(t => t.priority === 'low').length
+  // Semua tingkat prioritas model tugas (urgent/high/medium/low) harus
+  // terhitung agar jumlah kotak sama dengan total tugas.
+  const priorityBoxes = [
+    {
+      label: 'Mendesak',
+      count: tasks.filter(t => t.priority === 'urgent').length,
+      className: 'text-rose-700 dark:text-rose-300',
+    },
+    {
+      label: 'Tinggi',
+      count: tasks.filter(t => t.priority === 'high').length,
+      className: 'text-rose-600 dark:text-rose-400',
+    },
+    {
+      label: 'Sedang',
+      count: tasks.filter(t => t.priority === 'medium').length,
+      className: 'text-amber-600 dark:text-amber-400',
+    },
+    {
+      label: 'Rendah',
+      count: tasks.filter(t => t.priority === 'low').length,
+      className: 'text-[#2563EB] dark:text-[#3B82F6]',
+    },
+  ]
 
   const completed = tasks.filter(t => t.status === 'completed').length
   const inProgress = tasks.filter(t => t.status === 'in_progress').length
@@ -51,33 +72,20 @@ export function TaskAnalyticsCard({ tasks }: TaskAnalyticsCardProps) {
       </div>
 
       {/* Priority Metrics Grid */}
-      <div className="grid grid-cols-3 gap-2.5 pt-1">
-        <div className="p-2.5 sm:p-3 rounded-xl bg-[#F7F7F5] dark:bg-[#181818] border border-[#E6E6E3] dark:border-[#222222] text-center space-y-0.5">
-          <span className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
-            Tinggi
-          </span>
-          <p className="text-lg font-bold text-[#171717] dark:text-[#F5F5F5]">
-            {highPriority}
-          </p>
-        </div>
-
-        <div className="p-2.5 sm:p-3 rounded-xl bg-[#F7F7F5] dark:bg-[#181818] border border-[#E6E6E3] dark:border-[#222222] text-center space-y-0.5">
-          <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-            Sedang
-          </span>
-          <p className="text-lg font-bold text-[#171717] dark:text-[#F5F5F5]">
-            {mediumPriority}
-          </p>
-        </div>
-
-        <div className="p-2.5 sm:p-3 rounded-xl bg-[#F7F7F5] dark:bg-[#181818] border border-[#E6E6E3] dark:border-[#222222] text-center space-y-0.5">
-          <span className="text-[10px] font-semibold text-[#2563EB] dark:text-[#3B82F6] uppercase tracking-wider">
-            Rendah
-          </span>
-          <p className="text-lg font-bold text-[#171717] dark:text-[#F5F5F5]">
-            {lowPriority}
-          </p>
-        </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+        {priorityBoxes.map(box => (
+          <div
+            key={box.label}
+            className="p-2.5 sm:p-3 rounded-xl bg-[#F7F7F5] dark:bg-[#181818] border border-[#E6E6E3] dark:border-[#222222] text-center space-y-0.5"
+          >
+            <span
+              className={`text-[10px] font-semibold uppercase tracking-wider ${box.className}`}
+            >
+              {box.label}
+            </span>
+            <p className="text-lg font-bold text-[#171717] dark:text-[#F5F5F5]">{box.count}</p>
+          </div>
+        ))}
       </div>
 
       {/* Status Breakdown Bar (#12: legenda berwarna + persentase agar
