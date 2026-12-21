@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/authCore'
+import { isEmailFormat } from '@/lib/emailFormat'
 import { Mail, Lock, User, Loader2, Zap, ArrowLeft, KeyRound } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -84,6 +85,10 @@ export function LoginPage() {
       setError('Masukkan alamat email Anda terlebih dahulu.')
       return
     }
+    if (!isEmailFormat(email)) {
+      setError('Pemulihan kata sandi memakai alamat email, bukan nomor HP. Periksa kembali email Anda.')
+      return
+    }
 
     setError(null)
     setSuccessMsg(null)
@@ -118,13 +123,22 @@ export function LoginPage() {
       return handleForgotPassword(e)
     }
 
+    if (email.trim() && !isEmailFormat(email)) {
+      setError(
+        mode === 'login'
+          ? 'Masuk memakai alamat email, bukan nomor HP. Periksa kembali email Anda.'
+          : 'Pendaftaran memakai alamat email, bukan nomor HP. Periksa kembali email Anda.'
+      )
+      return
+    }
+
     setError(null)
     setSuccessMsg(null)
     setLoading(true)
 
     try {
       if (mode === 'login') {
-        const { error } = await signIn(email, password)
+        const { error } = await signIn(email.trim(), password)
         if (error) {
           const msg = error.message || ''
           if (msg.includes('Invalid login')) {
@@ -154,7 +168,7 @@ export function LoginPage() {
           return
         }
 
-        const { error, data } = await signUp(email, password, { username })
+        const { error, data } = await signUp(email.trim(), password, { username })
         if (error) {
           const msg = error.message?.toLowerCase() || ''
           let errText = error.message || 'Gagal mendaftar. Silakan coba lagi.'
