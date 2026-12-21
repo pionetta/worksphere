@@ -18,6 +18,87 @@ function sanitizeRole(value: unknown): UserRole {
   return value === 'admin' ? 'admin' : 'user'
 }
 
+function isOnline(): boolean {
+  return typeof navigator === 'undefined' || navigator.onLine
+}
+
+/**
+ * Writes an admin profile change to the server FIRST and throws a clear
+ * Indonesian error when the server does not apply it.
+ *
+ * Supabase does not throw for RLS rejections: it resolves with an `error`
+ * object, or — when the update policy filters the row out entirely — with
+ * no error and zero affected rows. Both cases must fail loudly here.
+ * Callers write Dexie only after this resolves, so local state can never
+ * silently diverge from the server (false-success toast, bug #3).
+ *
+ * When Supabase is not configured the app runs local-only by design, so
+ * the local write is the only write and is allowed to proceed.
+ */
+async function updateProfileOnServer(
+  userId: string,
+  patch: Record<string, unknown>,
+  actionLabel: string
+): Promise<void> {
+  if (!isSupabaseConfigured) return
+
+  if (!isOnline()) {
+    throw new Error(
+      `Tidak ada koneksi internet. ${actionLabel} belum tersimpan di server; coba lagi saat online.`
+    )
+  }
+
+  const { data, error } = await (supabase.from('profiles') as any)
+    .update(patch)
+    .eq('id', userId)
+    .select('id')
+
+  if (error) {
+    throw new Error(`Server menolak perubahan: ${actionLabel.toLowerCase()} tidak tersimpan.`)
+  }
+  if (!data || data.length === 0) {
+    throw new Error(
+      `Server tidak menerapkan perubahan: ${actionLabel.toLowerCase()} tidak tersimpan. ` +
+        'Anda mungkin tidak lagi memiliki hak admin atau sesi Anda telah berakhir; masuk kembali lalu coba lagi.'
+    )
+  }
+}
+
+/**
+ * Best-effort creation of the signed-in user's own profile row.
+ * Unlike admin edits this must not block sign-in when it fails (the app
+ * stays usable local-first), but the failure is no longer swallowed
+ * silently: the error object is checked and logged, and because
+ * ensureUserProfile retries whenever the cloud row is proven missing,
+ * a transient failure heals on a later sign-in instead of diverging
+ * forever.
+ */
+async function upsertOwnProfile(profile: Profile): Promise<void> {
+  if (!isSupabaseConfigured || !isOnline()) return
+  try {
+    const { error } = await (supabase.from('profiles') as any).upsert({
+      id: profile.id,
+      email: profile.email,
+      display_name: profile.display_name,
+      // A self-created row always starts as plain user (RLS + guard
+      // trigger enforce this server-side too).
+      role: 'user',
+      permissions: profile.permissions,
+      is_active: profile.is_active,
+      created_at: profile.created_at,
+      updated_at: profile.updated_at,
+    })
+    if (error) {
+      console.warn(
+        'Profil belum tersimpan di server, akan dicoba lagi saat masuk berikutnya:',
+        error.message
+      )
+    }
+  } catch (err) {
+    console.warn('Profil belum tersimpan di server, akan dicoba lagi saat masuk berikutnya:', err)
+  }
+}
+
 /**
  * Ensures user profile exists in Dexie (and Supabase if online).
  * New profiles always start as 'user'; only an existing admin can
@@ -31,8 +112,12 @@ export async function ensureUserProfile(user: User): Promise<Profile> {
     user.email?.split('@')[0] ||
     'User'
 
+  // True only when the cloud lookup succeeded and proved no profile row
+  // exists yet; only then is it safe to (re)create the row from local data.
+  let cloudProfileMissing = false
+
   // 1. If online, ALWAYS fetch the latest permissions and role from Supabase first
-  if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
+  if (isSupabaseConfigured && isOnline()) {
     try {
       const { data: cloudProfile, error } = await (supabase.from('profiles') as any)
         .select('*')
@@ -60,6 +145,10 @@ export async function ensureUserProfile(user: User): Promise<Profile> {
         await db.profiles.put(syncedProfile)
         return syncedProfile
       }
+
+      if (!error && !cloudProfile) {
+        cloudProfileMissing = true
+      }
     } catch (err) {
       console.warn('Could not fetch cloud profile, falling back to local:', err)
     }
@@ -71,12 +160,17 @@ export async function ensureUserProfile(user: User): Promise<Profile> {
     // The local cache is client-writable, so it must never grant
     // admin on its own. Without a cloud profile confirming the
     // role, fall back to plain user (issue #19).
-    if (existing.role !== 'user') {
-      const downgraded: Profile = { ...existing, role: 'user' }
-      await db.profiles.put(downgraded)
-      return downgraded
+    const localProfile: Profile =
+      existing.role !== 'user' ? { ...existing, role: 'user' } : existing
+    if (localProfile !== existing) {
+      await db.profiles.put(localProfile)
     }
-    return existing
+    // The server has no row for this user (e.g. an earlier upsert was
+    // rejected): retry creating it instead of diverging forever.
+    if (cloudProfileMissing) {
+      await upsertOwnProfile(localProfile)
+    }
+    return localProfile
   }
 
   // 3. Create fresh profile
@@ -92,24 +186,7 @@ export async function ensureUserProfile(user: User): Promise<Profile> {
   }
 
   await db.profiles.put(newProfile)
-
-  // Sync to Supabase profiles table if available
-  try {
-    if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
-      await (supabase.from('profiles') as any).upsert({
-        id: newProfile.id,
-        email: newProfile.email,
-        display_name: newProfile.display_name,
-        role: newProfile.role,
-        permissions: newProfile.permissions,
-        is_active: newProfile.is_active,
-        created_at: newProfile.created_at,
-        updated_at: newProfile.updated_at,
-      })
-    }
-  } catch {
-    // Silently continue offline
-  }
+  await upsertOwnProfile(newProfile)
 
   return newProfile
 }
@@ -168,30 +245,30 @@ export async function getUserProfile(userId: string): Promise<Profile | null> {
 export async function updateUserRole(userId: string, role: UserRole): Promise<Profile> {
   const existing = await db.profiles.get(userId)
   if (!existing) {
-    throw new Error('User profile not found')
+    throw new Error('Profil pengguna tidak ditemukan.')
   }
 
   const updated: Profile = {
     ...existing,
     role,
     // Admins automatically get all permissions
-    permissions: role === 'admin' ? { attendance: true, finance: true, todo: true } : existing.permissions,
+    permissions:
+      role === 'admin' ? { attendance: true, finance: true, todo: true } : existing.permissions,
     updated_at: new Date().toISOString(),
   }
 
+  // Server first: local state changes only once the server has
+  // confirmed the write, so a rejection can never look like success.
+  await updateProfileOnServer(
+    userId,
+    {
+      role: updated.role,
+      permissions: updated.permissions,
+      updated_at: updated.updated_at,
+    },
+    'Perubahan role pengguna'
+  )
   await db.profiles.put(updated)
-
-  try {
-    if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
-      await (supabase.from('profiles') as any).update({
-        role: updated.role,
-        permissions: updated.permissions,
-        updated_at: updated.updated_at,
-      }).eq('id', userId)
-    }
-  } catch {
-    // Offline sync
-  }
 
   return updated
 }
@@ -205,7 +282,7 @@ export async function updateUserPermissions(
 ): Promise<Profile> {
   const existing = await db.profiles.get(userId)
   if (!existing) {
-    throw new Error('User profile not found')
+    throw new Error('Profil pengguna tidak ditemukan.')
   }
 
   const newPermissions: UserPermissions = {
@@ -219,18 +296,15 @@ export async function updateUserPermissions(
     updated_at: new Date().toISOString(),
   }
 
+  await updateProfileOnServer(
+    userId,
+    {
+      permissions: updated.permissions,
+      updated_at: updated.updated_at,
+    },
+    'Perubahan hak akses pengguna'
+  )
   await db.profiles.put(updated)
-
-  try {
-    if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
-      await (supabase.from('profiles') as any).update({
-        permissions: updated.permissions,
-        updated_at: updated.updated_at,
-      }).eq('id', userId)
-    }
-  } catch {
-    // Offline sync
-  }
 
   return updated
 }
@@ -241,7 +315,7 @@ export async function updateUserPermissions(
 export async function toggleUserStatus(userId: string, isActive: boolean): Promise<Profile> {
   const existing = await db.profiles.get(userId)
   if (!existing) {
-    throw new Error('User profile not found')
+    throw new Error('Profil pengguna tidak ditemukan.')
   }
 
   const updated: Profile = {
@@ -250,18 +324,15 @@ export async function toggleUserStatus(userId: string, isActive: boolean): Promi
     updated_at: new Date().toISOString(),
   }
 
+  await updateProfileOnServer(
+    userId,
+    {
+      is_active: updated.is_active,
+      updated_at: updated.updated_at,
+    },
+    'Perubahan status akun pengguna'
+  )
   await db.profiles.put(updated)
-
-  try {
-    if (isSupabaseConfigured && typeof navigator !== 'undefined' && navigator.onLine) {
-      await (supabase.from('profiles') as any).update({
-        is_active: updated.is_active,
-        updated_at: updated.updated_at,
-      }).eq('id', userId)
-    }
-  } catch {
-    // Offline sync
-  }
 
   return updated
 }
