@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { isPermanentAdmin } from '@/lib/permanentAdmin'
 
 export function AdminPage() {
   const { user: currentUser, refreshProfile } = useAuth()
@@ -261,6 +262,12 @@ export function AdminPage() {
                       {userItem.role === 'admin' ? '👑 Admin' : '👤 User'}
                     </span>
 
+                    {isPermanentAdmin(userItem) && (
+                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800/50">
+                        Administrator tetap
+                      </span>
+                    )}
+
                     <span
                       className={cn(
                         'text-[10px] font-bold px-2 py-0.5 rounded-full',
@@ -329,7 +336,7 @@ export function AdminPage() {
                     <span>Atur Izin</span>
                   </button>
 
-                  {!isSelf && (
+                  {!isSelf && !isPermanentAdmin(userItem) && (
                     <button
                       type="button"
                       onClick={() => handleToggleStatus(userItem.id, userItem.is_active)}
@@ -379,12 +386,19 @@ export function AdminPage() {
               <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">
                 Pilih Role Akun
               </label>
+              {isPermanentAdmin(selectedUser) && (
+                <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/40 text-xs text-indigo-800 dark:text-indigo-300 font-medium">
+                  Akun ini administrator tetap: role-nya tidak dapat diubah menjadi user dan
+                  akunnya tidak dapat ditangguhkan.
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
+                  disabled={isPermanentAdmin(selectedUser)}
                   onClick={() => handleRoleChange(selectedUser.id, 'user')}
                   className={cn(
-                    'p-3 rounded-2xl border text-left font-bold text-xs transition-all cursor-pointer flex items-center justify-between',
+                    'p-3 rounded-2xl border text-left font-bold text-xs transition-all cursor-pointer flex items-center justify-between disabled:opacity-40 disabled:cursor-not-allowed',
                     selectedUser.role === 'user'
                       ? 'border-[#2563EB] bg-blue-50/70 dark:bg-blue-950/40 text-[#2563EB] dark:text-blue-300'
                       : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'
@@ -401,7 +415,7 @@ export function AdminPage() {
                   type="button"
                   onClick={() => handleRoleChange(selectedUser.id, 'admin')}
                   className={cn(
-                    'p-3 rounded-2xl border text-left font-bold text-xs transition-all cursor-pointer flex items-center justify-between',
+                    'p-3 rounded-2xl border text-left font-bold text-xs transition-all cursor-pointer flex items-center justify-between disabled:opacity-40 disabled:cursor-not-allowed',
                     selectedUser.role === 'admin'
                       ? 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
                       : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'
