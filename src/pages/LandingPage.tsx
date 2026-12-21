@@ -62,7 +62,7 @@ export function LandingPage() {
             </div>
             <div className="flex flex-col">
               <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-[#2563EB] to-[#4F46E5] bg-clip-text text-transparent">
-                WorkSphere
+                Worksphere
               </span>
               <span className="text-[10px] text-gray-500 dark:text-gray-400 font-semibold leading-none">
                 Mobile All-in-One
@@ -112,7 +112,7 @@ export function LandingPage() {
               </div>
               <div>
                 <h4 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white">
-                  Pasang Aplikasi WorkSphere
+                  Pasang Aplikasi Worksphere
                 </h4>
                 <p className="text-[11px] text-gray-500 dark:text-gray-400">
                   Akses instan di layar utama ponsel Anda
@@ -257,7 +257,7 @@ export function LandingPage() {
 
       {/* ─── Footer ───────────────────────────────────────────────────────── */}
       <footer className="w-full py-6 text-center text-xs font-medium text-gray-600 dark:text-gray-200 border-t border-gray-300/70 dark:border-gray-600/70 mt-auto">
-        <p>© 2026 WorkSphere Mobile. Hak cipta dilindungi undang-undang.</p>
+        <p>© 2026 Worksphere. Hak cipta dilindungi undang-undang.</p>
         <p className="mt-2">
           <Link to="/changelog" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
             Apa yang Baru
