@@ -81,8 +81,8 @@ export function AdminPage() {
         await refreshProfile()
       }
       toast.success(`Role pengguna diubah menjadi "${newRole === 'admin' ? 'Admin' : 'User'}"`)
-    } catch {
-      toast.error('Gagal memperbarui role pengguna')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui role pengguna')
     }
   }
 
@@ -101,8 +101,8 @@ export function AdminPage() {
         await refreshProfile()
       }
       toast.success('Hak akses fitur berhasil diperbarui!')
-    } catch {
-      toast.error('Gagal memperbarui hak akses')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui hak akses')
     }
   }
 
@@ -116,8 +116,8 @@ export function AdminPage() {
       toast.success(
         !currentStatus ? 'Akun pengguna diaktifkan' : 'Akun pengguna ditangguhkan (suspended)'
       )
-    } catch {
-      toast.error('Gagal memperbarui status akun')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui status akun')
     }
   }
 

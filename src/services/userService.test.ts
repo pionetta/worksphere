@@ -1,5 +1,30 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { db } from '@/lib/db'
+
+const { mockMaybeSingle, mockOrder, mockUpsert, mockUpdateSelect, mockUpdate, mockFrom } =
+  vi.hoisted(() => {
+    const mockMaybeSingle = vi.fn()
+    const mockOrder = vi.fn()
+    const mockUpsert = vi.fn()
+    const mockUpdateSelect = vi.fn()
+    const mockUpdate = vi.fn(() => ({
+      eq: vi.fn(() => ({ select: mockUpdateSelect })),
+    }))
+    const mockFrom = vi.fn(() => ({
+      select: vi.fn(() => ({
+        eq: vi.fn(() => ({ maybeSingle: mockMaybeSingle })),
+        order: mockOrder,
+      })),
+      upsert: mockUpsert,
+      update: mockUpdate,
+    }))
+    return { mockMaybeSingle, mockOrder, mockUpsert, mockUpdateSelect, mockUpdate, mockFrom }
+  })
+
+vi.mock('@/lib/supabase', () => ({
+  isSupabaseConfigured: true,
+  supabase: { from: mockFrom },
+}))
 import {
   ensureUserProfile,
   getAllUsers,
@@ -13,7 +38,26 @@ import type { User } from '@supabase/supabase-js'
 describe('userService', () => {
   beforeEach(async () => {
     await db.profiles.clear()
+    vi.clearAllMocks()
+    // Default: no cloud profile row, writes accepted by the server.
+    mockMaybeSingle.mockResolvedValue({ data: null, error: null })
+    mockOrder.mockResolvedValue({ data: [], error: null })
+    mockUpsert.mockResolvedValue({ error: null })
+    mockUpdateSelect.mockResolvedValue({ data: [{ id: 'user-2' }], error: null })
   })
+
+  async function seedUser(id = 'user-2') {
+    await db.profiles.put({
+      id,
+      email: `${id}@company.com`,
+      display_name: 'Staff 2',
+      role: 'user',
+      permissions: { attendance: true, finance: true, todo: true },
+      is_active: true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+  }
 
   it('never grants admin from email or user_metadata (issue #19)', async () => {
     const mockAdminUser: User = {
@@ -106,5 +150,69 @@ describe('userService', () => {
 
     const fetched = await getUserProfile('user-2')
     expect(fetched?.is_active).toBe(false)
+  })
+
+  // Bug #3: a server rejection must fail the operation and leave local
+  // state untouched, never resolve as a false success.
+  it('fails and keeps local state when the server rejects a role change', async () => {
+    await seedUser()
+    mockUpdateSelect.mockResolvedValue({
+      data: null,
+      error: { message: 'new row violates row-level security policy' },
+    })
+
+    await expect(updateUserRole('user-2', 'admin')).rejects.toThrow(/Server menolak perubahan/)
+    expect((await db.profiles.get('user-2'))?.role).toBe('user')
+  })
+
+  it('fails when RLS silently filters the update to zero rows', async () => {
+    await seedUser()
+    mockUpdateSelect.mockResolvedValue({ data: [], error: null })
+
+    await expect(updateUserPermissions('user-2', { finance: false })).rejects.toThrow(
+      /Server tidak menerapkan perubahan/
+    )
+    expect((await db.profiles.get('user-2'))?.permissions.finance).toBe(true)
+  })
+
+  it('fails without touching local state while offline', async () => {
+    await seedUser()
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    try {
+      await expect(toggleUserStatus('user-2', false)).rejects.toThrow(/Tidak ada koneksi internet/)
+    } finally {
+      onLine.mockRestore()
+    }
+    expect((await db.profiles.get('user-2'))?.is_active).toBe(true)
+    expect(mockUpdate).not.toHaveBeenCalled()
+  })
+
+  it('writes local state only after the server confirms', async () => {
+    await seedUser()
+    const updated = await updateUserRole('user-2', 'admin')
+    expect(updated.role).toBe('admin')
+    expect((await db.profiles.get('user-2'))?.role).toBe('admin')
+    expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({ role: 'admin' }))
+  })
+
+  it('logs instead of swallowing a rejected own-profile upsert', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mockUpsert.mockResolvedValue({ error: { message: 'permission denied' } })
+    const mockUser: User = {
+      id: 'user-9',
+      email: 'staff9@company.com',
+      app_metadata: {},
+      user_metadata: { full_name: 'Staff 9' },
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+    }
+
+    const profile = await ensureUserProfile(mockUser)
+    expect(profile.role).toBe('user')
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('belum tersimpan di server'),
+      'permission denied'
+    )
+    warn.mockRestore()
   })
 })
