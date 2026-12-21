@@ -131,4 +131,31 @@ describe('pullCloudData local duplicate categories', () => {
     expect(await db.categories.get('cat-pending')).toBeTruthy()
     expect(await db.sync_queue.get('q-cat-pending')).toBeTruthy()
   })
+
+  it('does not overwrite a newer local row with a server row lacking updated_at', async () => {
+    const newer = '2026-12-21T10:00:00.000Z'
+    await db.categories.put({ ...keeper, name: 'Nama Lokal Baru', updated_at: newer } as never)
+    fake.tables.categories = [
+      { id: keeper.id, user_id: 'me', name: 'Nama Server Lama', type: 'expense', icon: null, is_active: true, created_at: ts },
+    ]
+
+    const { pullCloudData } = await import('./syncEngine')
+    await pullCloudData('me', 'me@example.com')
+
+    const local = await db.categories.get(keeper.id)
+    expect(local?.name).toBe('Nama Lokal Baru')
+    expect(local?.updated_at).toBe(newer)
+  })
+
+  it('applies a provably newer server row over the local row', async () => {
+    await db.categories.put({ ...keeper, name: 'Nama Lokal Lama' } as never)
+    fake.tables.categories = [
+      { ...keeper, name: 'Nama Server Baru', updated_at: '2026-12-21T10:00:00.000Z' },
+    ]
+
+    const { pullCloudData } = await import('./syncEngine')
+    await pullCloudData('me', 'me@example.com')
+
+    expect((await db.categories.get(keeper.id))?.name).toBe('Nama Server Baru')
+  })
 })

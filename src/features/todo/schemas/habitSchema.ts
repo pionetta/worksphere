@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { dateStringSchema } from '@/features/attendance/schemas/shared'
 
 export const createHabitSchema = z.object({
   title: z
@@ -25,9 +26,7 @@ export const updateHabitSchema = createHabitSchema.partial().extend({
 
 export const logHabitSchema = z.object({
   habit_id: z.string().uuid('ID kebiasaan tidak valid'),
-  completed_date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal harus YYYY-MM-DD'),
+  completed_date: dateStringSchema,
   count: z.number().int().min(1).default(1),
   notes: z.string().max(300).optional().nullable().transform(v => v?.trim() || null),
 })
