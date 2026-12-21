@@ -30,11 +30,11 @@ export function AttendanceRow({
           {index !== undefined ? index + 1 : member.name.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+          <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 break-words">
             {member.name}
           </p>
           {member.note ? (
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{member.note}</p>
+            <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 break-words">{member.note}</p>
           ) : (
             <p className="text-[11px] text-slate-400 dark:text-slate-400 truncate">Anggota Tim</p>
           )}

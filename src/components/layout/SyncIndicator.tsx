@@ -60,10 +60,10 @@ export function SyncIndicator({
         onClick={() => setShowDetail(prev => !prev)}
         aria-expanded={showDetail}
         aria-label={`Status sinkronisasi: ${label}. Ketuk untuk detail.`}
-        className="flex max-w-[11rem] items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800/60 sm:max-w-none"
+        className="flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 max-w-[11rem] items-center justify-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800/60 sm:max-w-none"
       >
         {icon}
-        <span role="status" aria-live="polite" className="truncate">
+        <span role="status" aria-live="polite" className="hidden truncate sm:inline">
           {label}
         </span>
       </button>

@@ -37,6 +37,18 @@ describe('AttendanceList tanggal mendatang', () => {
     expect(onStatusChange).toHaveBeenCalledWith('member-1', 'holiday')
   })
 
+  it('target sentuh tombol presensi minimal 44px di ponsel', () => {
+    render(
+      <AttendanceList members={[member]} attendance={[]} onStatusChange={vi.fn()} onSave={vi.fn()} />
+    )
+    for (const name of ['Hadir', 'Absen', 'Libur']) {
+      expect(screen.getByRole('button', { name })).toHaveClass('w-11', 'h-11')
+    }
+    for (const name of ['Semua Hadir', 'Semua Libur']) {
+      expect(screen.getByRole('button', { name })).toHaveClass('min-h-[44px]')
+    }
+  })
+
   it('hari ini Hadir/Absen tetap aktif tanpa penjelasan mendatang', () => {
     render(
       <AttendanceList

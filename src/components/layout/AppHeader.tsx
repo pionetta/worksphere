@@ -134,7 +134,7 @@ export function AppHeader({
     >
       <div className="relative flex items-center justify-between max-w-6xl mx-auto w-full">
         {/* Sisi Kiri: Avatar dengan sync dot & Teks Sapaan Bertumpuk */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           <div className="relative shrink-0">
             <button
               type="button"
@@ -164,7 +164,7 @@ export function AppHeader({
           </div>
 
           <div className="flex flex-col min-w-0 leading-tight">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
               {isCustomPage ? subtitle || 'Worksphere' : `${getGreeting()},`}
             </span>
             <span className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight truncate">
@@ -174,7 +174,7 @@ export function AppHeader({
         </div>
 
         {/* Sisi Kanan: indikator sync berlabel + tombol aksi */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <SyncIndicator
             syncStatus={syncStatus}
             networkStatus={networkStatus}
@@ -193,7 +193,7 @@ export function AppHeader({
                 window.dispatchEvent(new CustomEvent('worksphere:open-calendar'))
               }
             }}
-            className="w-9 h-9 rounded-full bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.35)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.03),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="hidden sm:flex w-9 h-9 rounded-full bg-[#F0F3F8] dark:bg-[#1E232D] border border-white/70 dark:border-white/10 shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(163,177,198,0.35)] dark:shadow-[-2px_-2px_5px_rgba(255,255,255,0.03),2px_2px_5px_rgba(0,0,0,0.4)] active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.9),inset_2px_2px_4px_rgba(163,177,198,0.35)] dark:active:shadow-[inset_-2px_-2px_4px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(0,0,0,0.45)] items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all cursor-pointer"
             aria-label="Kalender"
             title="Buka Kalender"
           >

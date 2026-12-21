@@ -827,13 +827,13 @@ export function FinancePage() {
             className="p-4 rounded-[26px] bg-[#F0F3F8] dark:bg-slate-800 border border-white/80 dark:border-white/10 shadow-[-5px_-5px_10px_rgba(255,255,255,0.85),5px_5px_10px_rgba(163,177,198,0.22)] dark:shadow-[-5px_-5px_10px_rgba(255,255,255,0.04),5px_5px_10px_rgba(0,0,0,0.45)] my-3 space-y-3"
           >
             {/* Baris 1 (Judul & Switcher) - Posisi Terkunci Statis Tanpa Layout Shift */}
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               {/* Kiri: Ikon jam dan teks judul dinamis */}
               <div className="flex items-center gap-2 min-w-0">
                 <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-inner shrink-0">
                   <Clock className="w-4 h-4" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
                   {recentSectionTab === 'transactions' ? 'Transaksi Terbaru' : 'Daftar Dompet'}
                 </h3>
                 {recentSectionTab === 'transactions' && summaryTypeFilter !== 'all' && (
@@ -850,7 +850,7 @@ export function FinancePage() {
               </div>
 
               {/* Kanan: Segmented Pill Switcher "Transaksi | Dompet" terkunci di sisi kanan atas */}
-              <div className="flex items-center p-1 bg-slate-200/70 dark:bg-slate-700/60 rounded-xl shrink-0">
+              <div className="flex items-center p-1 bg-slate-200/70 dark:bg-slate-700/60 rounded-xl shrink-0 ml-auto">
                 <button
                   type="button"
                   onClick={() => setRecentSectionTab('transactions')}
