@@ -287,7 +287,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
               'flex-1 py-2.5 text-sm font-semibold border-b-2 text-center transition-colors cursor-pointer',
               activeTab === 'profile'
                 ? 'border-[#171717] text-[#171717] dark:border-[#F5F5F5] dark:text-[#F5F5F5]'
-                : 'border-transparent text-[#737373] hover:text-[#171717] dark:text-[#A3A3A3] dark:hover:text-[#F5F5F5]'
+                : 'border-transparent text-[#666666] hover:text-[#171717] dark:text-[#A3A3A3] dark:hover:text-[#F5F5F5]'
             )}
           >
             Informasi Profil
@@ -302,7 +302,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
               'flex-1 py-2.5 text-sm font-semibold border-b-2 text-center transition-colors cursor-pointer',
               activeTab === 'password'
                 ? 'border-[#171717] text-[#171717] dark:border-[#F5F5F5] dark:text-[#F5F5F5]'
-                : 'border-transparent text-[#737373] hover:text-[#171717] dark:text-[#A3A3A3] dark:hover:text-[#F5F5F5]'
+                : 'border-transparent text-[#666666] hover:text-[#171717] dark:text-[#A3A3A3] dark:hover:text-[#F5F5F5]'
             )}
           >
             Ganti Password
@@ -331,7 +331,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
             <div>
               <label
                 htmlFor="profile-email"
-                className="block text-xs font-semibold text-[#737373] dark:text-[#A3A3A3] mb-1"
+                className="block text-xs font-semibold text-[#666666] dark:text-[#A3A3A3] mb-1"
               >
                 Email Terdaftar
               </label>
@@ -341,7 +341,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
                 value={user?.email || ''}
                 readOnly
                 disabled
-                className="w-full py-2 px-3 bg-[#F1F1EF] dark:bg-[#1C1C1C] border border-[#E6E6E3] dark:border-[#272727] rounded-xl text-[#737373] dark:text-[#A3A3A3] text-sm cursor-not-allowed"
+                className="w-full py-2 px-3 bg-[#F1F1EF] dark:bg-[#1C1C1C] border border-[#E6E6E3] dark:border-[#272727] rounded-xl text-[#666666] dark:text-[#A3A3A3] text-sm cursor-not-allowed"
               />
             </div>
 
@@ -369,7 +369,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#737373] dark:text-[#A3A3A3] mb-1.5">
+              <label className="block text-xs font-semibold text-[#666666] dark:text-[#A3A3A3] mb-1.5">
                 Tema Tampilan
               </label>
               <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F1F1EF] dark:bg-[#181818] border border-[#E6E6E3] dark:border-[#272727]">
@@ -380,7 +380,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
                     'flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer',
                     theme === 'light'
                       ? 'bg-white text-[#171717] shadow-xs dark:bg-[#262626] dark:text-[#F5F5F5]'
-                      : 'text-[#737373] dark:text-[#A3A3A3] hover:text-[#171717] dark:hover:text-[#F5F5F5]'
+                      : 'text-[#666666] dark:text-[#A3A3A3] hover:text-[#171717] dark:hover:text-[#F5F5F5]'
                   )}
                 >
                   <Sun className="w-4 h-4 text-amber-500" />
@@ -393,7 +393,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
                     'flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer',
                     theme === 'dark'
                       ? 'bg-white text-[#171717] shadow-xs dark:bg-[#262626] dark:text-[#F5F5F5]'
-                      : 'text-[#737373] dark:text-[#A3A3A3] hover:text-[#171717] dark:hover:text-[#F5F5F5]'
+                      : 'text-[#666666] dark:text-[#A3A3A3] hover:text-[#171717] dark:hover:text-[#F5F5F5]'
                   )}
                 >
                   <Moon className="w-4 h-4 text-indigo-400" />
@@ -404,7 +404,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
 
             {/* Web Push Notifications Settings */}
             <div>
-              <label className="block text-xs font-semibold text-[#737373] dark:text-[#A3A3A3] mb-1.5">
+              <label className="block text-xs font-semibold text-[#666666] dark:text-[#A3A3A3] mb-1.5">
                 Notifikasi Web & Pengingat
               </label>
               <div className="p-3 rounded-xl bg-[#F7F7F5] dark:bg-[#181818] border border-[#E6E6E3] dark:border-[#272727] space-y-2.5">
@@ -413,7 +413,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
                     <BellRing className="w-4 h-4 text-[#2563EB]" />
                     <div>
                       <p className="text-xs font-bold text-[#171717] dark:text-[#F5F5F5]">Notifikasi Peramban</p>
-                      <p className="text-[10px] text-[#737373] dark:text-[#A3A3A3]">Pengingat presensi, utang, dan tugas</p>
+                      <p className="text-[10px] text-[#666666] dark:text-[#A3A3A3]">Pengingat presensi, utang, dan tugas</p>
                     </div>
                   </div>
                   <span className={cn(
@@ -470,7 +470,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
                       />
                     </div>
                   ))}
-                  <p className="text-[10px] text-[#737373] dark:text-[#A3A3A3]">
+                  <p className="text-[10px] text-[#666666] dark:text-[#A3A3A3]">
                     Tanpa server push, pengingat diperiksa saat aplikasi dibuka dan
                     tampil di lonceng notifikasi; notifikasi peramban menyusul bila
                     izin diberikan. Bila izin diblokir, aktifkan lewat pengaturan
@@ -516,7 +516,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
 
             {/* Ekspor & cadangan data mandiri (A2) */}
             <div>
-              <label className="block text-xs font-semibold text-[#737373] dark:text-[#A3A3A3] mb-1.5">
+              <label className="block text-xs font-semibold text-[#666666] dark:text-[#A3A3A3] mb-1.5">
                 Data Saya
               </label>
               <button
@@ -532,7 +532,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
                 )}
                 <span>{exporting ? 'Menyiapkan berkas…' : 'Unduh Data Saya (JSON)'}</span>
               </button>
-              <p className="text-[10px] text-[#737373] dark:text-[#A3A3A3] mt-1.5">
+              <p className="text-[10px] text-[#666666] dark:text-[#A3A3A3] mt-1.5">
                 Seluruh data milik Anda dalam satu berkas cadangan bertanggal.
                 Data pengguna lain tidak ikut.
               </p>
@@ -540,7 +540,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
 
             {/* Changelog publik (C15) */}
             <div>
-              <label className="block text-xs font-semibold text-[#737373] dark:text-[#A3A3A3] mb-1.5">
+              <label className="block text-xs font-semibold text-[#666666] dark:text-[#A3A3A3] mb-1.5">
                 Tentang Aplikasi
               </label>
               <Link
@@ -555,7 +555,7 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
 
             {canInstall && (
               <div>
-                <label className="block text-xs font-semibold text-[#737373] dark:text-[#A3A3A3] mb-1.5">
+                <label className="block text-xs font-semibold text-[#666666] dark:text-[#A3A3A3] mb-1.5">
                   Aplikasi Mandiri
                 </label>
                 <button

@@ -193,7 +193,7 @@ export function AdminPage() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Cari user berdasarkan nama atau email..."
-          className="block w-full pl-10 pr-4 py-2.5 bg-white/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700/70 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs transition-all"
+          className="block w-full pl-10 pr-4 py-2.5 bg-white/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700/70 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs transition-all"
         />
       </div>
 

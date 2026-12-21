@@ -231,7 +231,7 @@ export function TransactionFilter({
               value={localFilters.search}
               onChange={e => updateLocal({ search: e.target.value })}
               placeholder="Cari catatan, kategori, atau dompet..."
-              className="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder-gray-400"
+              className="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
               aria-label="Cari transaksi"
             />
           </div>

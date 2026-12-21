@@ -31,7 +31,7 @@ export function TaskAnalyticsCard({ tasks }: TaskAnalyticsCardProps) {
             <h3 className="text-xs sm:text-sm font-bold text-[#171717] dark:text-[#F5F5F5]">
               Analisis Beban Tugas
             </h3>
-            <p className="text-[10px] text-[#737373] dark:text-[#A3A3A3]">
+            <p className="text-[10px] text-[#666666] dark:text-[#A3A3A3]">
               Jumlah tugas per prioritas (atas) dan proporsi statusnya (bar di bawah), dari total {total} tugas
             </p>
           </div>
@@ -127,7 +127,7 @@ export function TaskAnalyticsCard({ tasks }: TaskAnalyticsCardProps) {
             Belum dikerjakan: {todo} ({pct(todo)}%)
           </li>
         </ul>
-        <p className="text-[10px] leading-relaxed text-[#737373] dark:text-[#A3A3A3]">
+        <p className="text-[10px] leading-relaxed text-[#666666] dark:text-[#A3A3A3]">
           Panjang tiap warna pada bar menunjukkan porsi status tersebut dari total {total} tugas — bukan tingkat kesulitan atau prioritasnya.
         </p>
       </div>

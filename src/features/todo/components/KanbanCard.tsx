@@ -28,6 +28,16 @@ export function KanbanCard({
   const completedSubtasks = subtasks.filter(s => s.is_completed).length
   const subtaskPercent = totalSubtasks > 0 ? Math.round((completedSubtasks / totalSubtasks) * 100) : 0
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    // Hanya kartu itu sendiri: Enter/Space pada tombol status di dalamnya
+    // tidak boleh ikut membuka detail.
+    if (e.target !== e.currentTarget) return
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onSelect(task)
+    }
+  }
+
   const handleDragStart = (e: React.DragEvent) => {
     e.dataTransfer.setData('text/plain', task.id)
     e.dataTransfer.effectAllowed = 'move'
@@ -36,10 +46,14 @@ export function KanbanCard({
   return (
     <div
       draggable
+      role="button"
+      tabIndex={0}
+      aria-label={`Buka detail tugas: ${task.title}`}
       onDragStart={handleDragStart}
       onClick={() => onSelect(task)}
+      onKeyDown={handleKeyDown}
       className={cn(
-        'group relative p-3 rounded-2xl bg-white dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 shadow-xs hover:shadow-md transition-all duration-200 cursor-grab active:cursor-grabbing space-y-2.5 active:scale-[0.99]',
+        'group relative p-3 rounded-2xl bg-white dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 shadow-xs hover:shadow-md transition-all duration-200 cursor-grab active:cursor-grabbing space-y-2.5 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900',
         isCompleted && 'opacity-75 bg-gray-50/80 dark:bg-gray-800/50'
       )}
     >
@@ -123,7 +137,7 @@ export function KanbanCard({
             {formatDate(task.due_date)}
           </span>
         ) : (
-          <span className="text-[10px] text-gray-400">Tanpa batas</span>
+          <span className="text-[10px] text-gray-500 dark:text-gray-400">Tanpa batas</span>
         )}
 
         {/* Touch-friendly Quick Move buttons */}

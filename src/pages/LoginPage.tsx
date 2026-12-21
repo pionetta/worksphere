@@ -268,40 +268,12 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
                 </div>
               )}
               <div>
-                <label
-                  htmlFor="new-password"
-                  className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5"
-                >
-                  Kata Sandi Baru
-                </label>
-                <input
-                  id="new-password"
-                  type="password"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                  autoComplete="new-password"
-                  className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Minimal 6 karakter, huruf dan angka"
-                />
+                <label htmlFor="new-password" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Kata Sandi Baru</label>
+                <input id="new-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Minimal 6 karakter, huruf dan angka" />
               </div>
               <div>
-                <label
-                  htmlFor="confirm-new-password"
-                  className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5"
-                >
-                  Konfirmasi Kata Sandi Baru
-                </label>
-                <input
-                  id="confirm-new-password"
-                  type="password"
-                  value={confirmPassword}
-                  onChange={e => setConfirmPassword(e.target.value)}
-                  required
-                  autoComplete="new-password"
-                  className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Ulangi kata sandi baru"
-                />
+                <label htmlFor="confirm-new-password" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Konfirmasi Kata Sandi Baru</label>
+                <input id="confirm-new-password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required autoComplete="new-password" className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ulangi kata sandi baru" />
               </div>
               <button
                 type="submit"
@@ -363,7 +335,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
                     onChange={e => setEmail(e.target.value)}
                     required
                     autoComplete="email"
-                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                     placeholder="email@contoh.com"
                   />
                 </div>
@@ -434,7 +406,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
                       autoComplete="username"
                       aria-invalid={fieldErrors.username ? true : undefined}
                       aria-describedby={fieldErrors.username ? 'username-error' : undefined}
-                      className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.username ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
+                      className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.username ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
                       placeholder="Nama lengkap atau username"
                     />
                   </div>
@@ -474,7 +446,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
                     autoComplete="email"
                     aria-invalid={fieldErrors.email ? true : undefined}
                     aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-                    className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.email ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
+                    className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.email ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
                     placeholder="email@contoh.com"
                   />
                 </div>
@@ -520,7 +492,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                     aria-invalid={fieldErrors.password ? true : undefined}
                     aria-describedby={fieldErrors.password ? 'password-error' : undefined}
-                    className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.password ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
+                    className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.password ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
                     placeholder={
                       mode === 'login' ? 'Masukkan kata sandi' : 'Min. 6 karakter (huruf & angka)'
                     }
@@ -564,7 +536,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
                       aria-describedby={
                         fieldErrors.confirmPassword ? 'confirmPassword-error' : undefined
                       }
-                      className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.confirmPassword ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
+                      className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.confirmPassword ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
                       placeholder="Ulangi kata sandi"
                     />
                   </div>

@@ -134,7 +134,7 @@ export function DurationPicker({
               value={customValue}
               onChange={e => handleCustomValueChange(e.target.value)}
               placeholder="Misal: 45"
-              className="w-2/5 px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              className="w-2/5 px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-primary-500"
             />
             <div className="w-3/5 grid grid-cols-3 gap-1">
               {(['days', 'weeks', 'months'] as const).map(u => {

@@ -114,7 +114,7 @@ export function TaskCard({
             <h3
               className={cn(
                 'text-sm font-semibold text-[#171717] dark:text-[#F5F5F5]',
-                task.status === 'completed' && 'line-through text-[#737373] dark:text-[#A3A3A3]'
+                task.status === 'completed' && 'line-through text-[#666666] dark:text-[#A3A3A3]'
               )}
             >
               {task.title}
@@ -161,13 +161,13 @@ export function TaskCard({
           <div className="mt-2.5 flex items-center gap-2.5 flex-wrap">
             {assigneeName && (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#171717] dark:text-[#F5F5F5] bg-[#F1F1EF] dark:bg-[#1C1C1C] border border-[#E6E6E3] dark:border-[#272727] px-2 py-0.5 rounded-md">
-                <User className="w-3 h-3 text-[#737373] dark:text-[#A3A3A3]" />
+                <User className="w-3 h-3 text-[#666666] dark:text-[#A3A3A3]" />
                 <span className="truncate max-w-[120px]">{assigneeName}</span>
               </span>
             )}
 
             {task.category && (
-              <span className="text-xs text-[#737373] dark:text-[#A3A3A3] bg-[#F1F1EF] dark:bg-[#1C1C1C] border border-[#E6E6E3] dark:border-[#272727] px-2 py-0.5 rounded-md font-medium">
+              <span className="text-xs text-[#666666] dark:text-[#A3A3A3] bg-[#F1F1EF] dark:bg-[#1C1C1C] border border-[#E6E6E3] dark:border-[#272727] px-2 py-0.5 rounded-md font-medium">
                 {task.category}
               </span>
             )}
