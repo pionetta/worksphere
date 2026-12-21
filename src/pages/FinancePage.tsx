@@ -292,7 +292,13 @@ export function FinancePage() {
   const [templatePrefill, setTemplatePrefill] = useState<TransactionTemplate | null>(null)
   const refreshTemplates = useCallback(async () => {
     if (!userId) return
-    setTemplates(await templateService.listTemplates(userId))
+    try {
+      setTemplates(await templateService.listTemplates(userId))
+    } catch (err) {
+      console.error('Gagal memuat template transaksi:', err)
+      setTemplates([])
+      toast.error('Gagal memuat template transaksi')
+    }
   }, [userId])
   useEffect(() => { void refreshTemplates() }, [refreshTemplates])
 

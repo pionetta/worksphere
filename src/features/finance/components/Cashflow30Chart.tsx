@@ -58,9 +58,14 @@ export function Cashflow30Chart({ userId, refreshSignal }: Cashflow30ChartProps)
         setData([])
         return
       }
-      const transactions = await financeSummaryService.getCashflowTransactions(userId)
-      if (!cancelled) {
-        setData(aggregateCashflowLast30Days(transactions, todayLocalISO()))
+      try {
+        const transactions = await financeSummaryService.getCashflowTransactions(userId)
+        if (!cancelled) {
+          setData(aggregateCashflowLast30Days(transactions, todayLocalISO()))
+        }
+      } catch (err) {
+        console.error('Gagal memuat grafik arus kas:', err)
+        if (!cancelled) setData([])
       }
     }
     load()
