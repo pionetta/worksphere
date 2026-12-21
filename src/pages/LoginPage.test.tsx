@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { LoginPage } from '@/pages/LoginPage'
 import { mapAuthError } from '@/lib/authErrors'
+import { isEmailFormat } from '@/lib/emailFormat'
 
 const mocks = vi.hoisted(() => ({
   signIn: vi.fn(),
@@ -37,6 +38,31 @@ describe('LoginPage (#14)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.signIn.mockResolvedValue({ error: null })
+  })
+
+  it('label kolom masuk hanya Email, tanpa janji nomor HP', () => {
+    renderLogin()
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
+    expect(screen.queryByText(/nomor hp/i)).not.toBeInTheDocument()
+  })
+
+  it('mengetik nomor HP memberi pesan email dan tidak memanggil backend', async () => {
+    renderLogin()
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: '081234567890' } })
+    fireEvent.change(screen.getByLabelText('Kata Sandi'), { target: { value: 'rahasia1' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Masuk$/i }))
+    expect(
+      await screen.findByText(/Masuk memakai alamat email, bukan nomor HP/i)
+    ).toBeInTheDocument()
+    expect(mocks.signIn).not.toHaveBeenCalled()
+  })
+
+  it('isEmailFormat menerima email dan menolak nomor HP', () => {
+    expect(isEmailFormat('tuan@contoh.com')).toBe(true)
+    expect(isEmailFormat('  tuan@contoh.co.id ')).toBe(true)
+    expect(isEmailFormat('081234567890')).toBe(false)
+    expect(isEmailFormat('+6281234567890')).toBe(false)
+    expect(isEmailFormat('bukan-email')).toBe(false)
   })
 
   it('menyediakan tautan kembali ke halaman utama', () => {

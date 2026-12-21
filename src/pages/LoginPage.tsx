@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/authCore'
 import { mapAuthError } from '@/lib/authErrors'
+import { isEmailFormat } from '@/lib/emailFormat'
 import { Mail, Lock, User, Loader2, Zap, ArrowLeft, KeyRound } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -96,6 +97,10 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
       setError('Masukkan alamat email Anda terlebih dahulu.')
       return
     }
+    if (!isEmailFormat(email)) {
+      setError('Pemulihan kata sandi memakai alamat email, bukan nomor HP. Periksa kembali email Anda.')
+      return
+    }
 
     setError(null)
     setSuccessMsg(null)
@@ -129,10 +134,18 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: AuthMode } 
       return handleForgotPassword(e)
     }
 
-    // Validasi sisi klien: jangan panggil backend bila kolom wajib kosong.
+    // Validasi sisi klien: jangan panggil backend bila kolom wajib kosong
+    // atau email bukan format email (mis. nomor HP — masuk hanya memakai email).
     const errors: FieldErrors = {}
     if (mode === 'signup' && !username.trim()) errors.username = 'Nama pengguna wajib diisi.'
-    if (!email.trim()) errors.email = 'Email wajib diisi.'
+    if (!email.trim()) {
+      errors.email = 'Email wajib diisi.'
+    } else if (!isEmailFormat(email)) {
+      errors.email =
+        mode === 'login'
+          ? 'Masuk memakai alamat email, bukan nomor HP. Periksa kembali email Anda.'
+          : 'Pendaftaran memakai alamat email, bukan nomor HP. Periksa kembali email Anda.'
+    }
     if (!password) errors.password = 'Kata sandi wajib diisi.'
     if (mode === 'signup' && password) {
       const hasLetter = /[a-zA-Z]/.test(password)
