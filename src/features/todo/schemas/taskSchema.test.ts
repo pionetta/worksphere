@@ -129,6 +129,33 @@ describe('Task Schemas', () => {
       })
       expect(result.due_date).toBeNull()
     })
+
+    it('should reject impossible due_date and reminder_at', () => {
+      for (const due_date of ['2026-02-31', '2026-13-01', 'besok', '2026-02-31T09:00:00.000Z']) {
+        expect(() => validate(createTaskSchema, { title: 'Beli beras', due_date })).toThrow()
+      }
+      for (const reminder_at of ['2026-02-31T09:00', '2026-08-25T25:00', 'nanti']) {
+        expect(() => validate(createTaskSchema, { title: 'Beli beras', reminder_at })).toThrow()
+      }
+      expect(() => validate(updateTaskSchema, { due_date: '2026-02-31' })).toThrow()
+      expect(() => validate(updateTaskSchema, { reminder_at: '2026-02-31T09:00' })).toThrow()
+    })
+
+    it('should accept leap day and full date-time due_date/reminder_at', () => {
+      const result = validate(createTaskSchema, {
+        title: 'Beli beras',
+        due_date: '2024-02-29',
+        reminder_at: '2024-02-29T09:00',
+      })
+      expect(result.due_date).toBe('2024-02-29')
+      expect(result.reminder_at).toBe('2024-02-29T09:00')
+      const iso = validate(createTaskSchema, {
+        title: 'Beli beras',
+        due_date: '2026-08-25T09:00:00.000Z',
+        reminder_at: '2026-08-25T09:00:00.000Z',
+      })
+      expect(iso.due_date).toBe('2026-08-25T09:00:00.000Z')
+    })
   })
 
   describe('updateTaskSchema', () => {

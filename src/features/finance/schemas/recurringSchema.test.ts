@@ -56,4 +56,19 @@ describe('recurringSchema', () => {
     const result = updateRecurringSchema.safeParse(updateData)
     expect(result.success).toBe(true)
   })
+
+  it('rejects impossible calendar dates', () => {
+    const base = {
+      wallet_id: '11111111-1111-4111-8111-111111111111',
+      type: 'expense',
+      amount: 100000,
+      frequency: 'monthly',
+      start_date: '2026-09-01',
+    }
+    expect(createRecurringSchema.safeParse({ ...base, start_date: '2026-02-31' }).success).toBe(false)
+    expect(createRecurringSchema.safeParse({ ...base, end_date: '2026-02-31' }).success).toBe(false)
+    expect(updateRecurringSchema.safeParse({ end_date: '2026-02-31' }).success).toBe(false)
+    expect(updateRecurringSchema.safeParse({ next_due_date: '2026-02-31' }).success).toBe(false)
+    expect(createRecurringSchema.safeParse({ ...base, start_date: '2024-02-29' }).success).toBe(true)
+  })
 })

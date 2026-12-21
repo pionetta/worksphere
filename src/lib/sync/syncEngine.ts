@@ -74,6 +74,30 @@ export function isSyncInProgress(): boolean {
   return isSyncing
 }
 
+/**
+ * Whether a pulled server row may overwrite the local row.
+ *
+ * Every pulled table has updated_at, so a server row without a usable
+ * updated_at is incomplete: it must never overwrite an existing local
+ * row, which may hold a newer edit whose queue entry already cleared.
+ * (Rows with unsynced queue entries are skipped before this check.)
+ * A server row wins only when it is provably newer than the local row;
+ * a local row without updated_at has no claim to being newer.
+ */
+export function shouldApplyRemoteRow(
+  local: { updated_at?: unknown } | undefined | null,
+  remote: { updated_at?: unknown }
+): boolean {
+  if (!local) return true
+  const remoteTime =
+    typeof remote.updated_at === 'string' ? new Date(remote.updated_at).getTime() : NaN
+  if (Number.isNaN(remoteTime)) return false
+  const localTime =
+    typeof local.updated_at === 'string' ? new Date(local.updated_at).getTime() : NaN
+  if (Number.isNaN(localTime)) return true
+  return remoteTime > localTime
+}
+
 // ─── Exponential Backoff ──────────────────────────────────────────────────────
 
 const MAX_RETRY_COUNT = 5
@@ -496,7 +520,6 @@ export interface SyncResult {
 }
 
 async function executeSyncQueue(userId: string): Promise<SyncResult> {
-  isSyncing = true
   const result: SyncResult = { processed: 0, succeeded: 0, failed: 0, errors: [] }
 
   try {
@@ -539,47 +562,55 @@ async function executeSyncQueue(userId: string): Promise<SyncResult> {
     // #27 schedule the next automatic retry for anything still failed.
     scheduleRetryTimer(userId)
   } finally {
-    isSyncing = false
+    // The isSyncing guard is owned and released by processSyncQueue.
   }
 
   return result
 }
 
 export async function processSyncQueue(userId: string): Promise<SyncResult> {
-  // Mode demo tidak pernah menyinkronkan ke cloud. Entri antrean demo lama
-  // (dari sebelum penjaga ini ada) dibuang agar indikator tidak lagi
-  // menampilkan gagal sinkron untuk data yang memang hanya lokal.
-  if (isDemoUserId(userId)) {
-    const { db } = await import('@/lib/db')
-    await db.sync_queue.where('user_id').equals(userId).delete()
-    return { processed: 0, succeeded: 0, failed: 0, errors: [] }
-  }
-
-  // In-memory concurrency guard
+  // In-memory concurrency guard, claimed synchronously before the first
+  // await. Setting it only inside executeSyncQueue left a window while
+  // awaiting navigator.locks.request (or its error fallback) in which a
+  // second call also passed the check and both processed the queue.
   if (isSyncing) {
     return { processed: 0, succeeded: 0, failed: 0, errors: [] }
   }
+  isSyncing = true
 
-  // Cross-tab mutex guard via Web Locks API when available in browser
-  if (typeof navigator !== 'undefined' && 'locks' in navigator) {
-    try {
-      return await navigator.locks.request(
-        `worksphere_sync_${userId}`,
-        { ifAvailable: true },
-        async lock => {
-          if (!lock) {
-            // Another tab is currently processing the sync queue
-            return { processed: 0, succeeded: 0, failed: 0, errors: [] }
-          }
-          return await executeSyncQueue(userId)
-        }
-      )
-    } catch {
-      return await executeSyncQueue(userId)
+  try {
+    // Mode demo tidak pernah menyinkronkan ke cloud. Entri antrean demo lama
+    // (dari sebelum penjaga ini ada) dibuang agar indikator tidak lagi
+    // menampilkan gagal sinkron untuk data yang memang hanya lokal.
+    if (isDemoUserId(userId)) {
+      const { db } = await import('@/lib/db')
+      await db.sync_queue.where('user_id').equals(userId).delete()
+      return { processed: 0, succeeded: 0, failed: 0, errors: [] }
     }
-  }
 
-  return await executeSyncQueue(userId)
+    // Cross-tab mutex guard via Web Locks API when available in browser
+    if (typeof navigator !== 'undefined' && 'locks' in navigator) {
+      try {
+        return await navigator.locks.request(
+          `worksphere_sync_${userId}`,
+          { ifAvailable: true },
+          async lock => {
+            if (!lock) {
+              // Another tab is currently processing the sync queue
+              return { processed: 0, succeeded: 0, failed: 0, errors: [] }
+            }
+            return await executeSyncQueue(userId)
+          }
+        )
+      } catch {
+        return await executeSyncQueue(userId)
+      }
+    }
+
+    return await executeSyncQueue(userId)
+  } finally {
+    isSyncing = false
+  }
 }
 
 // ─── Automatic Retry (#27) ────────────────────────────────────────────────────
@@ -762,12 +793,7 @@ export async function pullCloudData(userId: string, userEmail?: string | null): 
     for (const item of rows) {
       if (queuedEntityIds.has(item.id)) continue
       const local = await (db as any)[dexieKey].get(item.id)
-      if (
-        !local ||
-        !local.updated_at ||
-        !item.updated_at ||
-        new Date(item.updated_at).getTime() > new Date(local.updated_at).getTime()
-      ) {
+      if (shouldApplyRemoteRow(local, item)) {
         await (db as any)[dexieKey].put(item)
         hasUpdates = true
       }
