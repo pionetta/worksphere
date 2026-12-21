@@ -2,13 +2,17 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/authCore'
+import { mapAuthError } from '@/lib/authErrors'
 import { Mail, Lock, User, Loader2, Zap, ArrowLeft, KeyRound } from 'lucide-react'
 import { toast } from 'sonner'
 
 type AuthMode = 'login' | 'signup' | 'forgot_password' | 'reset_password'
 
+type FieldErrors = Partial<Record<'username' | 'email' | 'password' | 'confirmPassword', string>>
+
 export function LoginPage() {
-  const { signIn, signUp, signInWithGoogle, signInDemo, resetPassword, updateUserPassword } = useAuth()
+  const { signIn, signUp, signInWithGoogle, signInDemo, resetPassword, updateUserPassword } =
+    useAuth()
   const navigate = useNavigate()
   const [mode, setMode] = useState<AuthMode>('login')
   const [username, setUsername] = useState('')
@@ -16,6 +20,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [loading, setLoading] = useState(false)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
@@ -47,13 +52,15 @@ export function LoginPage() {
     try {
       const { error } = await updateUserPassword(password)
       if (error) {
-        setError(error.message || 'Gagal memperbarui kata sandi. Minta tautan pemulihan baru.')
+        setError(
+          mapAuthError(error.message, 'Gagal memperbarui kata sandi. Minta tautan pemulihan baru.')
+        )
       } else {
         toast.success('Kata sandi berhasil diperbarui!')
         navigate('/app', { replace: true })
       }
     } catch (err: any) {
-      setError(err?.message || 'Terjadi kesalahan saat memperbarui kata sandi.')
+      setError(mapAuthError(err?.message, 'Terjadi kesalahan saat memperbarui kata sandi.'))
     } finally {
       setLoading(false)
     }
@@ -66,13 +73,10 @@ export function LoginPage() {
     try {
       const { error } = await signInWithGoogle()
       if (error) {
-        setError(
-          error.message ||
-            'Gagal terhubung ke Google. Pastikan Google Auth sudah aktif di Dashboard Supabase.'
-        )
+        setError(mapAuthError(error.message, 'Gagal terhubung ke Google. Silakan coba lagi.'))
       }
     } catch (err: any) {
-      setError(err?.message || 'Terjadi kesalahan saat menghubungkan ke Google.')
+      setError(mapAuthError(err?.message, 'Terjadi kesalahan saat menghubungkan ke Google.'))
     } finally {
       setLoading(false)
     }
@@ -92,11 +96,10 @@ export function LoginPage() {
     try {
       const { error } = await resetPassword(email.trim())
       if (error) {
-        const msg = error.message?.toLowerCase() || ''
-        let errText = error.message || 'Gagal mengirim instruksi reset kata sandi.'
-        if (msg.includes('rate limit')) {
-          errText = 'Batas pengiriman email tercapai. Tunggu beberapa saat sebelum mencoba lagi.'
-        }
+        const errText = mapAuthError(
+          error.message,
+          'Gagal mengirim instruksi reset kata sandi. Silakan coba lagi.'
+        )
         setError(errText)
         toast.error(errText)
       } else {
@@ -106,7 +109,7 @@ export function LoginPage() {
         toast.success('Tautan reset kata sandi telah dikirim!')
       }
     } catch (err: any) {
-      setError(err?.message || 'Terjadi kesalahan saat meminta reset kata sandi.')
+      setError(mapAuthError(err?.message, 'Terjadi kesalahan saat meminta reset kata sandi.'))
     } finally {
       setLoading(false)
     }
@@ -118,54 +121,41 @@ export function LoginPage() {
       return handleForgotPassword(e)
     }
 
+    // Validasi sisi klien: jangan panggil backend bila kolom wajib kosong.
+    const errors: FieldErrors = {}
+    if (mode === 'signup' && !username.trim()) errors.username = 'Nama pengguna wajib diisi.'
+    if (!email.trim()) errors.email = 'Email wajib diisi.'
+    if (!password) errors.password = 'Kata sandi wajib diisi.'
+    if (mode === 'signup' && password) {
+      const hasLetter = /[a-zA-Z]/.test(password)
+      const hasNumber = /[0-9]/.test(password)
+      if (password.length < 6 || !hasLetter || !hasNumber) {
+        errors.password =
+          'Kata sandi minimal 6 karakter dan wajib mengandung kombinasi huruf dan angka.'
+      } else if (password !== confirmPassword) {
+        errors.confirmPassword = 'Konfirmasi kata sandi tidak cocok.'
+      }
+    }
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) {
+      setError(null)
+      return
+    }
+
     setError(null)
     setSuccessMsg(null)
     setLoading(true)
 
     try {
       if (mode === 'login') {
-        const { error } = await signIn(email, password)
+        const { error } = await signIn(email.trim(), password)
         if (error) {
-          const msg = error.message || ''
-          if (msg.includes('Invalid login')) {
-            setError('Email atau password salah.')
-          } else if (msg.includes('network') || msg.includes('fetch')) {
-            setError('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.')
-          } else {
-            setError(error.message || 'Terjadi kesalahan saat masuk.')
-          }
+          setError(mapAuthError(error.message, 'Terjadi kesalahan saat masuk. Silakan coba lagi.'))
         }
       } else {
-        if (!username.trim()) {
-          setError('Nama pengguna / username wajib diisi.')
-          return
-        }
-
-        const hasLetter = /[a-zA-Z]/.test(password)
-        const hasNumber = /[0-9]/.test(password)
-
-        if (password.length < 6 || !hasLetter || !hasNumber) {
-          setError('Password minimal 6 karakter dan wajib mengandung kombinasi huruf dan angka.')
-          return
-        }
-
-        if (password !== confirmPassword) {
-          setError('Konfirmasi password tidak cocok dengan password.')
-          return
-        }
-
-        const { error, data } = await signUp(email, password, { username })
+        const { error, data } = await signUp(email.trim(), password, { username })
         if (error) {
-          const msg = error.message?.toLowerCase() || ''
-          let errText = error.message || 'Gagal mendaftar. Silakan coba lagi.'
-          if (msg.includes('rate limit')) {
-            errText =
-              'Batas pengiriman email Supabase tercapai (rate limit). Tunggu beberapa menit atau matikan "Confirm email" di Dashboard Supabase.'
-          } else if (msg.includes('already registered')) {
-            errText = 'Email sudah terdaftar. Silakan langsung masuk.'
-          } else if (msg.includes('password should be at least')) {
-            errText = 'Password minimal 6 karakter dan wajib mengandung kombinasi huruf dan angka.'
-          }
+          const errText = mapAuthError(error.message, 'Gagal mendaftar. Silakan coba lagi.')
           setError(errText)
           toast.error(errText)
         } else {
@@ -181,8 +171,9 @@ export function LoginPage() {
         }
       }
     } catch (err: any) {
-      setError(err?.message || 'Terjadi kesalahan sistem. Silakan coba lagi.')
-      toast.error(err?.message || 'Terjadi kesalahan sistem. Silakan coba lagi.')
+      const errText = mapAuthError(err?.message, 'Terjadi kesalahan sistem. Silakan coba lagi.')
+      setError(errText)
+      toast.error(errText)
     } finally {
       setLoading(false)
     }
@@ -255,8 +246,12 @@ export function LoginPage() {
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Kata Sandi Baru</h3>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400">Masukkan kata sandi baru untuk akun Anda</p>
+                  <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                    Kata Sandi Baru
+                  </h3>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                    Masukkan kata sandi baru untuk akun Anda
+                  </p>
                 </div>
               </div>
               {error && (
@@ -265,14 +260,46 @@ export function LoginPage() {
                 </div>
               )}
               <div>
-                <label htmlFor="new-password" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Kata Sandi Baru</label>
-                <input id="new-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Minimal 6 karakter, huruf dan angka" />
+                <label
+                  htmlFor="new-password"
+                  className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5"
+                >
+                  Kata Sandi Baru
+                </label>
+                <input
+                  id="new-password"
+                  type="password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  autoComplete="new-password"
+                  className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Minimal 6 karakter, huruf dan angka"
+                />
               </div>
               <div>
-                <label htmlFor="confirm-new-password" className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">Konfirmasi Kata Sandi Baru</label>
-                <input id="confirm-new-password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required autoComplete="new-password" className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ulangi kata sandi baru" />
+                <label
+                  htmlFor="confirm-new-password"
+                  className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5"
+                >
+                  Konfirmasi Kata Sandi Baru
+                </label>
+                <input
+                  id="confirm-new-password"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={e => setConfirmPassword(e.target.value)}
+                  required
+                  autoComplete="new-password"
+                  className="block w-full px-3.5 py-2.5 min-h-11 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Ulangi kata sandi baru"
+                />
               </div>
-              <button type="submit" disabled={loading} className="w-full min-h-11 flex items-center justify-center py-3 px-4 rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#3B82F6] text-white font-extrabold text-sm shadow-md shadow-blue-500/25 disabled:opacity-50 cursor-pointer">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full min-h-11 flex items-center justify-center py-3 px-4 rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#3B82F6] text-white font-extrabold text-sm shadow-md shadow-blue-500/25 disabled:opacity-50 cursor-pointer"
+              >
                 {loading ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}
               </button>
             </form>
@@ -399,13 +426,27 @@ export function LoginPage() {
                       id="username"
                       type="text"
                       value={username}
-                      onChange={e => setUsername(e.target.value)}
+                      onChange={e => {
+                        setUsername(e.target.value)
+                        setFieldErrors(prev => ({ ...prev, username: undefined }))
+                      }}
                       required
                       autoComplete="username"
-                      className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                      aria-invalid={fieldErrors.username ? true : undefined}
+                      aria-describedby={fieldErrors.username ? 'username-error' : undefined}
+                      className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.username ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
                       placeholder="Nama lengkap atau username"
                     />
                   </div>
+                  {fieldErrors.username && (
+                    <p
+                      id="username-error"
+                      role="alert"
+                      className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400"
+                    >
+                      {fieldErrors.username}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -425,13 +466,27 @@ export function LoginPage() {
                     id="email"
                     type="email"
                     value={email}
-                    onChange={e => setEmail(e.target.value)}
+                    onChange={e => {
+                      setEmail(e.target.value)
+                      setFieldErrors(prev => ({ ...prev, email: undefined }))
+                    }}
                     required
                     autoComplete="email"
-                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    aria-invalid={fieldErrors.email ? true : undefined}
+                    aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+                    className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.email ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
                     placeholder="email@contoh.com"
                   />
                 </div>
+                {fieldErrors.email && (
+                  <p
+                    id="email-error"
+                    role="alert"
+                    className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400"
+                  >
+                    {fieldErrors.email}
+                  </p>
+                )}
               </div>
 
               {/* Password Field */}
@@ -441,7 +496,7 @@ export function LoginPage() {
                     htmlFor="password"
                     className="block text-xs font-bold text-gray-700 dark:text-gray-300"
                   >
-                    Password
+                    Kata Sandi
                   </label>
                   {mode === 'login' && (
                     <button
@@ -465,15 +520,29 @@ export function LoginPage() {
                     id="password"
                     type="password"
                     value={password}
-                    onChange={e => setPassword(e.target.value)}
+                    onChange={e => {
+                      setPassword(e.target.value)
+                      setFieldErrors(prev => ({ ...prev, password: undefined }))
+                    }}
                     required
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    aria-invalid={fieldErrors.password ? true : undefined}
+                    aria-describedby={fieldErrors.password ? 'password-error' : undefined}
+                    className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.password ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
                     placeholder={
-                      mode === 'login' ? 'Masukkan password' : 'Min. 6 karakter (huruf & angka)'
+                      mode === 'login' ? 'Masukkan kata sandi' : 'Min. 6 karakter (huruf & angka)'
                     }
                   />
                 </div>
+                {fieldErrors.password && (
+                  <p
+                    id="password-error"
+                    role="alert"
+                    className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400"
+                  >
+                    {fieldErrors.password}
+                  </p>
+                )}
               </div>
 
               {/* Confirm Password Field (Sign up only) */}
@@ -483,7 +552,7 @@ export function LoginPage() {
                     htmlFor="confirmPassword"
                     className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5"
                   >
-                    Konfirmasi Password
+                    Konfirmasi Kata Sandi
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -493,13 +562,29 @@ export function LoginPage() {
                       id="confirmPassword"
                       type="password"
                       value={confirmPassword}
-                      onChange={e => setConfirmPassword(e.target.value)}
+                      onChange={e => {
+                        setConfirmPassword(e.target.value)
+                        setFieldErrors(prev => ({ ...prev, confirmPassword: undefined }))
+                      }}
                       required
                       autoComplete="new-password"
-                      className="block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                      placeholder="Ulangi password"
+                      aria-invalid={fieldErrors.confirmPassword ? true : undefined}
+                      aria-describedby={
+                        fieldErrors.confirmPassword ? 'confirmPassword-error' : undefined
+                      }
+                      className={`block w-full pl-10 pr-3.5 py-2.5 bg-white/70 dark:bg-gray-900/50 border ${fieldErrors.confirmPassword ? 'border-rose-500 dark:border-rose-500' : 'border-gray-300 dark:border-gray-600'} rounded-2xl text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
+                      placeholder="Ulangi kata sandi"
                     />
                   </div>
+                  {fieldErrors.confirmPassword && (
+                    <p
+                      id="confirmPassword-error"
+                      role="alert"
+                      className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400"
+                    >
+                      {fieldErrors.confirmPassword}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -584,6 +669,7 @@ export function LoginPage() {
                 setSuccessMsg(null)
                 setUsername('')
                 setConfirmPassword('')
+                setFieldErrors({})
               }}
               className="text-[#2563EB] dark:text-blue-400 hover:underline font-bold focus:outline-none cursor-pointer"
             >
