@@ -66,20 +66,20 @@ describe('PWA Manifest', () => {
     if (!distManifest) return
     const m = JSON.parse(distManifest)
     expect(m.theme_color).toBe('#6366f1')
-    expect(m.background_color).toBe('#0f0f13')
+    expect(m.background_color).toBe('#F0F3F8')
   })
 
   it('should have correct start_url and scope', () => {
     if (!distManifest) return
     const m = JSON.parse(distManifest)
-    expect(m.start_url).toBe('/')
+    expect(m.start_url).toBe('/app')
     expect(m.scope).toBe('/')
   })
 
-  it('should have portrait orientation', () => {
+  it('should not lock orientation to portrait', () => {
     if (!distManifest) return
     const m = JSON.parse(distManifest)
-    expect(m.orientation).toBe('portrait')
+    expect(m.orientation).toBe('any')
   })
 
   it('should have at least 2 icons', () => {

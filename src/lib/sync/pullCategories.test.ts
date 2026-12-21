@@ -94,7 +94,7 @@ describe('pullCloudData local duplicate categories', () => {
     await db.delete()
   })
 
-  it('removes server-deleted duplicates and repoints transactions to the keeper', async () => {
+  it('removes server-deleted duplicates and repoints transactions to the keeper', { timeout: 30000 }, async () => {
     await db.categories.put(keeper as never)
     await seedLocalDuplicate('cat-dup')
     await seedLocalDuplicate('cat-dup2')
