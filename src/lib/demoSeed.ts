@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { DEMO_USER_ID } from '@/lib/demoUser'
 import { todayLocalISO } from '@/utils/date'
 import type {
   Attendance,
@@ -23,8 +24,8 @@ import type {
 
 export const DEMO_SEED_FLAG_KEY = 'worksphere_demo_seeded'
 
-/** ID pengguna demo tetap (sama dengan DEMO_USER di lib/auth). */
-export const DEMO_USER_ID = '00000000-0000-4000-8000-000000000001'
+/** ID pengguna demo tetap (sumber tunggal di lib/demoUser). */
+export { DEMO_USER_ID }
 
 function demoId(n: number): string {
   return `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`

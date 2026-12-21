@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import { sanitizeSyncPayload } from './payloadColumns'
+import { isDemoUserId } from '@/lib/demoUser'
 import type { Database } from '@/types'
 
 // ─── Entity to Supabase table mapping ─────────────────────────────────────────
@@ -545,6 +546,15 @@ async function executeSyncQueue(userId: string): Promise<SyncResult> {
 }
 
 export async function processSyncQueue(userId: string): Promise<SyncResult> {
+  // Mode demo tidak pernah menyinkronkan ke cloud. Entri antrean demo lama
+  // (dari sebelum penjaga ini ada) dibuang agar indikator tidak lagi
+  // menampilkan gagal sinkron untuk data yang memang hanya lokal.
+  if (isDemoUserId(userId)) {
+    const { db } = await import('@/lib/db')
+    await db.sync_queue.where('user_id').equals(userId).delete()
+    return { processed: 0, succeeded: 0, failed: 0, errors: [] }
+  }
+
   // In-memory concurrency guard
   if (isSyncing) {
     return { processed: 0, succeeded: 0, failed: 0, errors: [] }
@@ -681,6 +691,8 @@ export async function cleanupCompletedItems(userId: string): Promise<number> {
 export async function pullCloudData(userId: string, userEmail?: string | null): Promise<void> {
   if (typeof navigator !== 'undefined' && !navigator.onLine) return
   if (!userId) return
+  // Mode demo: tidak ada data cloud untuk ditarik.
+  if (isDemoUserId(userId)) return
 
   const { db } = await import('@/lib/db')
   const PAGE_SIZE = 1000
@@ -986,6 +998,8 @@ export async function pullCloudData(userId: string, userEmail?: string | null): 
  */
 export function subscribeToUserRealtime(userId: string): () => void {
   if (typeof window === 'undefined' || !userId) return () => {}
+  // Mode demo: tidak ada perubahan cloud untuk diikuti.
+  if (isDemoUserId(userId)) return () => {}
 
   const tables = [
     'workspaces',
