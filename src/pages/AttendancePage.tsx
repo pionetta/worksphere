@@ -17,6 +17,7 @@ import { toast } from 'sonner'
 import type { AttendanceStatus } from '@/types'
 import { isSameDay } from 'date-fns'
 import * as attendanceService from '@/features/attendance/services/attendanceService'
+import { isFutureISODate, toISODate } from '@/utils/date'
 
 type Tab = 'daily' | 'members' | 'weekly'
 
@@ -42,6 +43,7 @@ export function AttendancePage() {
   } | null>(null)
 
   const hasChanges = pendingStatuses.size > 0
+  const isFutureDate = isFutureISODate(toISODate(date))
 
   const handleStatusChange = useCallback((memberId: string, status: AttendanceStatus) => {
     setPendingStatuses(prev => {
@@ -62,8 +64,8 @@ export function AttendancePage() {
       setPendingStatuses(new Map())
       await weeklyHook.refresh()
       toast.success('Data absensi berhasil disimpan!')
-    } catch {
-      toast.error('Gagal menyimpan data absensi.')
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Gagal menyimpan data absensi.')
     } finally {
       setSaving(false)
     }
@@ -134,7 +136,11 @@ export function AttendancePage() {
   return (
     <div className="max-w-5xl mx-auto space-y-4 sm:space-y-5 pb-32">
       {/* Tab Navigation: Segmented Pill Control */}
-      <div role="tablist" aria-label="Bagian absensi" className="bg-slate-200/50 dark:bg-slate-800/50 p-1.5 rounded-2xl flex items-center justify-between gap-1 border border-white/60 dark:border-white/10 shadow-inner">
+      <div
+        role="tablist"
+        aria-label="Bagian absensi"
+        className="bg-slate-200/50 dark:bg-slate-800/50 p-1.5 rounded-2xl flex items-center justify-between gap-1 border border-white/60 dark:border-white/10 shadow-inner"
+      >
         {tabs.map(t => (
           <button
             key={t.key}
@@ -192,6 +198,7 @@ export function AttendancePage() {
               loading={membersHook.loading || attendanceHook.loading}
               saving={saving}
               hasChanges={hasChanges}
+              futureDate={isFutureDate}
               onAddMember={() => {
                 setTab('members')
                 setOpenAddMemberSignal(signal => signal + 1)
@@ -272,7 +279,9 @@ export function AttendancePage() {
             />
 
             {exportError && (
-              <p className="text-xs text-rose-600 dark:text-rose-400 font-semibold">{exportError}</p>
+              <p className="text-xs text-rose-600 dark:text-rose-400 font-semibold">
+                {exportError}
+              </p>
             )}
 
             {/* 2. & 3. Perbaikan Tabel Mobile (Anti-Cutoff) & Legenda */}
@@ -285,10 +294,7 @@ export function AttendancePage() {
           </div>
 
           {/* Attendance Trend Chart */}
-          <AttendanceTrendChart
-            recap={weeklyHook.recap}
-            attendance={weeklyHook.attendance}
-          />
+          <AttendanceTrendChart recap={weeklyHook.recap} attendance={weeklyHook.attendance} />
         </div>
       )}
 
