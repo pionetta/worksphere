@@ -90,6 +90,66 @@ describe('LoginPage (#14)', () => {
     expect(mocks.signIn).not.toHaveBeenCalled()
   })
 
+  it('galat per kolom tidak basi setelah pindah ke lupa kata sandi dan kembali', () => {
+    const { rerender } = renderLogin()
+    fireEvent.click(screen.getByRole('button', { name: /^Masuk$/i }))
+    expect(screen.getByText('Email wajib diisi.')).toBeInTheDocument()
+    expect(screen.getByText('Kata sandi wajib diisi.')).toBeInTheDocument()
+
+    rerender(
+      <MemoryRouter initialEntries={['/lupa-kata-sandi']}>
+        <LoginPage initialMode="forgot_password" />
+      </MemoryRouter>
+    )
+    expect(screen.queryByText('Email wajib diisi.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Kata sandi wajib diisi.')).not.toBeInTheDocument()
+
+    rerender(
+      <MemoryRouter initialEntries={['/login']}>
+        <LoginPage />
+      </MemoryRouter>
+    )
+    expect(screen.queryByText('Email wajib diisi.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Kata sandi wajib diisi.')).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/Kata Sandi/i)).not.toHaveAttribute('aria-invalid')
+
+    // Mengisi email sah juga tidak menghidupkan kembali galat lama.
+    fireEvent.change(screen.getByLabelText(/^Email$/i), {
+      target: { value: 'tuan@contoh.com' },
+    })
+    expect(screen.queryByText('Kata sandi wajib diisi.')).not.toBeInTheDocument()
+  })
+
+  it('galat formulir lupa kata sandi bersih saat kolom diisi dan saat kembali ke login', () => {
+    const { rerender } = render(
+      <MemoryRouter initialEntries={['/lupa-kata-sandi']}>
+        <LoginPage initialMode="forgot_password" />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Kirim Tautan Pemulihan/i }))
+    expect(screen.getByText('Masukkan alamat email Anda terlebih dahulu.')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText(/Email Terdaftar/i), {
+      target: { value: 'tuan@contoh.com' },
+    })
+    expect(
+      screen.queryByText('Masukkan alamat email Anda terlebih dahulu.')
+    ).not.toBeInTheDocument()
+
+    // Galat formulir mode sebelumnya juga tidak terbawa saat pindah rute.
+    fireEvent.change(screen.getByLabelText(/Email Terdaftar/i), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: /Kirim Tautan Pemulihan/i }))
+    expect(screen.getByText('Masukkan alamat email Anda terlebih dahulu.')).toBeInTheDocument()
+    rerender(
+      <MemoryRouter initialEntries={['/login']}>
+        <LoginPage />
+      </MemoryRouter>
+    )
+    expect(
+      screen.queryByText('Masukkan alamat email Anda terlebih dahulu.')
+    ).not.toBeInTheDocument()
+  })
+
   it('error kredensial backend tampil dalam Bahasa Indonesia', async () => {
     mocks.signIn.mockResolvedValue({ error: { message: 'Invalid login credentials' } })
     renderLogin()
